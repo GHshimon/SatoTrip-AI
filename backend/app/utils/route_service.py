@@ -43,6 +43,21 @@ def _duration_for_mode(profile: str, distance_m: float, car_duration_s: float) -
     return car_duration_s, "osrm"
 
 
+def pick_route_duration(route_result: Optional[Dict[str, Any]], fallback_minutes: int) -> int:
+    """OSRMバッチ結果から移動時間（分）を選ぶ。
+
+    実測が取れないとき（None、または座標欠損/API失敗で返る source=="default" のダミー）は
+    fallback_minutes（例: Geminiの推測値）を返す。これにより「OSRMが応答すれば実距離ベース、
+    失敗しても一律20分に潰さずGemini値を維持」という段階的フォールバックになる。
+    """
+    if route_result and route_result.get("source") not in (None, "", "default"):
+        try:
+            return int(round(float(route_result.get("duration_minutes", fallback_minutes))))
+        except (TypeError, ValueError):
+            return fallback_minutes
+    return fallback_minutes
+
+
 def get_route_from_osrm(
     coordinates: List[Tuple[float, float]],
     profile: str = "driving"
