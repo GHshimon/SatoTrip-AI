@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Layout } from './components/Shared';
 import { Home, NotFound, UserProfile, Settings, LoginPage } from './pages/PublicPages';
 import { PlanList, PrefectureSpots, HotelList, FavoriteSpots, MySpots } from './pages/FeaturePages';
@@ -18,6 +18,16 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 const AppContent: React.FC = () => {
   const [route, setRoute] = useState(window.location.hash.replace('#', '') || '/');
   const { isAuthenticated, user, logout: handleLogout } = useAuth();
+  const path = route.split('?')[0];
+  const previousPath = useRef(path);
+  useEffect(() => {
+    if (previousPath.current === path) return;
+    previousPath.current = path;
+    if (path === '/' || path === '/create' || path === '/favorites' || path.startsWith('/prefecture/')) {
+      window.scrollTo(0, 0);
+      document.querySelector<HTMLElement>('[data-manga-route-title]')?.focus({ preventScroll: true });
+    }
+  }, [path]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -41,9 +51,6 @@ const AppContent: React.FC = () => {
   };
 
   const renderPage = () => {
-    // クエリ(?hobby=... 等)はルート一致判定から除外する
-    const path = route.split('?')[0];
-
     // Admin Routes - Protect
     if (path.startsWith('/admin')) {
       if (!isAuthenticated || user?.role !== 'admin') {
@@ -64,7 +71,7 @@ const AppContent: React.FC = () => {
     if (path.startsWith('/reset-password')) return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><ResetPasswordPage onNavigate={navigate} /></Layout>;
 
     // 新デザインのランディング（自前ヘッダを持つため Layout 外・DESIGN_PROPOSAL §8-3）
-    if (path === '/') return <LandingPage onNavigate={navigate} isAuthenticated={isAuthenticated} />;
+    if (path === '/') return <LandingPage isAuthenticated={isAuthenticated} />;
     // デザインシステムのレビュー用ショーケース（開発者向け）
     if (path === '/design-preview') return <DesignPreview />;
 
