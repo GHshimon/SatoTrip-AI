@@ -9,6 +9,9 @@ from app.config import settings
 from app.utils.database import init_db
 from app.utils.storage import ensure_upload_dir
 from app.api import auth, plans, spots, users, data_collection, admin, hotels, folders, ai_agent, api_keys, favorites, payments
+from contextlib import asynccontextmanager
+from sqlalchemy.exc import OperationalError
+import asyncio
 import logging
 
 # ロギング設定
@@ -18,6 +21,35 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# データベース初期化
+# DB（Supabase 無料枠）は使われないと自動停止する。起動処理の中で接続失敗をそのまま
+# 外へ出すと uvicorn が終了コード3で落ちるため、起動とは切り離して裏で再試行する。
+DB_RETRY_MAX_DELAY_SEC = 60
+
+
+async def _init_db_with_retry(app: FastAPI):
+    delay = 2
+    while True:
+        try:
+            await asyncio.to_thread(init_db)
+            logger.info("データベース初期化完了")
+            return
+        except OperationalError as exc:
+            logger.error("データベースに接続できません。%s秒後に再試行します: %s", delay, exc.orig)
+        except Exception:
+            logger.exception("データベース初期化に失敗しました。%s秒後に再試行します", delay)
+        await asyncio.sleep(delay)
+        delay = min(delay * 2, DB_RETRY_MAX_DELAY_SEC)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """アプリケーション起動・終了時の処理"""
+    task = asyncio.create_task(_init_db_with_retry(app))
+    yield
+    task.cancel()
+
+
 # FastAPIアプリケーション作成
 # 本番では API ドキュメント（/docs, /redoc, /openapi.json）を無効化する
 _is_production = getattr(settings, "ENVIRONMENT", "development") == "production"
@@ -25,6 +57,7 @@ app = FastAPI(
     title="SatoTrip API",
     description="SatoTrip旅行プラン生成API",
     version="1.0.0",
+    lifespan=lifespan,
     docs_url=None if _is_production else "/docs",
     redoc_url=None if _is_production else "/redoc",
     openapi_url=None if _is_production else "/openapi.json",
@@ -41,15 +74,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# データベース初期化
-@app.on_event("startup")
-async def startup_event():
-    """アプリケーション起動時の処理"""
-    logger.info("データベースを初期化しています...")
-    init_db()
-    logger.info("データベース初期化完了")
-
 
 # ルーター登録
 app.include_router(auth.router)
@@ -70,6 +94,16 @@ app.mount("/uploads", StaticFiles(directory=ensure_upload_dir()), name="uploads"
 
 
 # エラーハンドリング
+@app.exception_handler(OperationalError)
+async def database_unavailable_handler(request: Request, exc: OperationalError):
+    """DBに接続できないときは、落ちずに503を返す"""
+    logger.error("データベースに接続できません: %s", exc.orig)
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": "データベースに接続できません。しばらくしてからお試しください"},
+    )
+
+
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """グローバル例外ハンドラー"""

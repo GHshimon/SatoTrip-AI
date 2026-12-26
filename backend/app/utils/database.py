@@ -16,7 +16,13 @@ if db_path != settings.DATABASE_URL:  # SQLiteの場合
 # SQLAlchemyエンジン
 engine = create_engine(
     settings.DATABASE_URL,
-    connect_args={"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
+    connect_args=(
+        {"check_same_thread": False}
+        if "sqlite" in settings.DATABASE_URL
+        else {"connect_timeout": 10}
+    ),
+    # DBの停止・再開をまたいで切れた接続を使い回さない
+    pool_pre_ping=True,
 )
 
 # セッションファクトリ
