@@ -106,7 +106,10 @@ class PlanGenerateRequest(BaseModel):
     preferences: Optional[str] = None
     start_time: Optional[str] = Field(default="09:00", pattern=r"^([0-1][0-9]|2[0-3]):[0-5][0-9]$")
     end_time: Optional[str] = Field(default="18:00", pattern=r"^([0-1][0-9]|2[0-3]):[0-5][0-9]$")
-    transportation: Optional[str] = Field(default="train", pattern="^(車|電車|バス|徒歩|その他)$")
+    # デフォルトは pattern に合致する日本語値にする。以前の "train" は pattern 違反だが
+    # Pydantic はデフォルト値を検証しないため素通りし、profile_map（日本語キー）でヒットせず
+    # 常に車プロファイルに落ち、プロンプトにも「交通手段: train」と英語混入していた。
+    transportation: Optional[str] = Field(default="電車", pattern="^(車|電車|バス|徒歩|その他)$")
     
     # 宿泊先情報（オプション）
     check_in_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")

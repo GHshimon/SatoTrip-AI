@@ -32,7 +32,7 @@ import uuid
 from datetime import datetime
 from app.utils.geocoding import get_coordinates
 from app.utils.spot_matcher import create_spot_index, match_spot
-from app.utils.route_service import get_route_info, get_route_info_batch
+from app.utils.route_service import get_route_info, get_route_info_batch, pick_route_duration
 from app.models.spot import Spot
 from typing import Dict, Any
 
@@ -465,10 +465,9 @@ async def generate_ai_plan(
                 current_spot = day_spots[i]
                 next_spot = day_spots[i + 1]
                 
-                # 既にtransportDurationが設定されている場合はスキップ
-                if current_spot.get("transportDuration", 0) > 0:
-                    continue
-                
+                # 生成時はGeminiの推測移動時間を信用せず、座標があればOSRM実測で上書きする。
+                # （以前は transportDuration>0 で早期スキップしていたため、convert段階で必ず
+                #   >0 が入る本経路では OSRM 再計算が事実上デッド＝徒歩/電車の距離補正も未適用だった）
                 loc1 = current_spot.get("spot", {}).get("location", {})
                 loc2 = next_spot.get("spot", {}).get("location", {})
                 
@@ -477,11 +476,11 @@ async def generate_ai_plan(
                 lat2 = loc2.get("lat") or loc2.get("latitude")
                 lng2 = loc2.get("lng") or loc2.get("longitude")
                 
-                # 位置情報がない場合はデフォルト値を設定してスキップ
+                # 座標欠損: OSRM不可。Geminiの推測値があれば維持し、無ければ既定20分。
                 if not lat1 or not lng1 or not lat2 or not lng2 or lat1 == 0.0 or lng1 == 0.0 or lat2 == 0.0 or lng2 == 0.0:
-                    current_spot["transportDuration"] = default_transport_duration
+                    current_spot["transportDuration"] = current_spot.get("transportDuration") or default_transport_duration
                     continue
-                
+
                 # 距離を計算（移動手段の自動選択のため）
                 from math import radians, cos, sin, asin, sqrt
                 
@@ -531,16 +530,12 @@ async def generate_ai_plan(
             if route_requests:
                 route_results = await asyncio.to_thread(get_route_info_batch, route_requests, max_workers=10)
                 
-                # 結果を適用
+                # 結果を適用（OSRM実測が取れた区間のみ上書き。失敗/座標欠損時はGemini推測値を維持）
                 for idx, route_result in enumerate(route_results):
                     spot_idx = route_request_indices[idx]
                     current_spot = day_spots[spot_idx]
-                    
-                    if route_result:
-                        transport_duration = int(route_result.get("duration_minutes", default_transport_duration))
-                        current_spot["transportDuration"] = transport_duration
-                    else:
-                        current_spot["transportDuration"] = default_transport_duration
+                    fallback = current_spot.get("transportDuration") or default_transport_duration
+                    current_spot["transportDuration"] = pick_route_duration(route_result, fallback)
             
             # 時刻を再計算
             start_time_str = request.start_time or "09:00"
@@ -572,12 +567,14 @@ async def generate_ai_plan(
                 note = ps.get("note", "")
                 
                 if category == "Hotel" and note == "出発":
-                    transport_duration = ps.get("transportDuration", 0)
-                    current_time_minutes += transport_duration
+                    # 宿泊施設（出発）は滞在時間0。ホテル→次スポットの移動時間は次スポット処理時
+                    # （i>0の prev_spot.transportDuration 加算）で計上されるため、ここでは足さない。
+                    # 以前は加算していたため2日目以降の初回スポット開始が移動時間ぶん二重にずれていた。
+                    pass
                 else:
                     current_time_minutes += duration_minutes
 
-        
+
         plan_data = {
             "title": cached_plan_data.get("title", f"{request.destination}の{request.days}日間旅行"),
             "area": cached_plan_data.get("area", request.destination),
@@ -639,9 +636,13 @@ async def generate_ai_plan(
     # スポット間の距離・時間を計算（プロンプトに含めるため）
     from app.utils.time_calculator import calculate_spot_distances
     all_spots_for_distance = db_spots_data[:20]  # 最大20件まで計算（パフォーマンス考慮）
-    spot_distances = calculate_spot_distances(
+    # calculate_spot_distances は内部で同期の OSRM HTTP を最大19回逐次実行する。
+    # async エンドポイント上で直接呼ぶとイベントループが数十秒止まり、Render の
+    # ヘルスチェック失敗→インスタンス強制再起動→502 を招く（CLAUDE.md 参照）。必ずスレッドへ。
+    spot_distances = await asyncio.to_thread(
+        calculate_spot_distances,
         all_spots_for_distance,
-        transportation=request.transportation
+        transportation=request.transportation,
     )
     
     # Gemini APIでプラン生成（フィルタリングされたpending_spotsのみ使用）
@@ -752,10 +753,9 @@ async def generate_ai_plan(
             current_spot = day_spots[i]
             next_spot = day_spots[i + 1]
             
-            # 既にtransportDurationが設定されている場合はスキップ
-            if current_spot.get("transportDuration", 0) > 0:
-                continue
-            
+            # 生成時はGeminiの推測移動時間を信用せず、座標があればOSRM実測で上書きする。
+            # （以前は transportDuration>0 で早期スキップしていたため、convert段階で必ず
+            #   >0 が入る本経路では OSRM 再計算が事実上デッド＝徒歩/電車の距離補正も未適用だった）
             # 位置情報を取得
             loc1 = current_spot.get("spot", {}).get("location", {})
             loc2 = next_spot.get("spot", {}).get("location", {})
@@ -765,9 +765,9 @@ async def generate_ai_plan(
             lat2 = loc2.get("lat") or loc2.get("latitude")
             lng2 = loc2.get("lng") or loc2.get("longitude")
             
-            # 位置情報がない場合はデフォルト値を設定してスキップ
+            # 座標欠損: OSRM不可。Geminiの推測値があれば維持し、無ければ既定20分。
             if not lat1 or not lng1 or not lat2 or not lng2 or lat1 == 0.0 or lng1 == 0.0 or lat2 == 0.0 or lng2 == 0.0:
-                current_spot["transportDuration"] = default_transport_duration
+                current_spot["transportDuration"] = current_spot.get("transportDuration") or default_transport_duration
                 continue
             
             # 距離を計算（移動手段の自動選択のため）
@@ -821,16 +821,12 @@ async def generate_ai_plan(
         if route_requests:
             route_results = await asyncio.to_thread(get_route_info_batch, route_requests, max_workers=10)
             
-            # 結果を適用
+            # 結果を適用（OSRM実測が取れた区間のみ上書き。失敗/座標欠損時はGemini推測値を維持）
             for idx, route_result in enumerate(route_results):
                 spot_idx = route_request_indices[idx]
                 current_spot = day_spots[spot_idx]
-                
-                if route_result:
-                    transport_duration = int(route_result.get("duration_minutes", default_transport_duration))
-                    current_spot["transportDuration"] = transport_duration
-                else:
-                    current_spot["transportDuration"] = default_transport_duration
+                fallback = current_spot.get("transportDuration") or default_transport_duration
+                current_spot["transportDuration"] = pick_route_duration(route_result, fallback)
         
         # 時刻を再計算（同じday_spotsリストを使用）
         # 開始時刻を分単位に変換
@@ -874,9 +870,10 @@ async def generate_ai_plan(
             note = ps.get("note", "")
             
             if category == "Hotel" and note == "出発":
-                # 宿泊施設（出発）のtransportDurationを次のスポットの開始時刻に加算
-                transport_duration = ps.get("transportDuration", 0)
-                current_time_minutes += transport_duration
+                # 宿泊施設（出発）は滞在時間0。ホテル→次スポットの移動時間は次スポット処理時
+                # （i>0の prev_spot.transportDuration 加算）で計上されるため、ここでは足さない。
+                # 以前は加算していたため2日目以降の初回スポット開始が移動時間ぶん二重にずれていた。
+                pass
             else:
                 # 通常のスポットの場合、滞在時間を加算
                 current_time_minutes += duration_minutes
@@ -1156,12 +1153,13 @@ async def update_plan_endpoint(
                 start_time = "09:00"
                 end_time = "18:00"
                 
-                # 時刻を再計算
-                recalculated_spots = recalculate_spot_times(
+                # 時刻を再計算（内部で同期OSRM HTTPを呼び得るためスレッドへ逃がす）
+                recalculated_spots = await asyncio.to_thread(
+                    recalculate_spot_times,
                     spots_for_recalc,
                     start_time=start_time,
                     end_time=end_time,
-                    transportation=None
+                    transportation=None,
                 )
                 
                 # 再計算された時刻を反映
@@ -1351,11 +1349,13 @@ async def get_plan_route(
         )
     
     # ルート情報を取得（フロントの移動手段切替を profile に反映）
-    # OSRM に transit プロファイルは無いため、公共交通機関は driving 経路で近似する
+    # 公共交通機関は "transit" を渡し、route_service._duration_for_mode の
+    # 近似補正（車の所要時間×1.5＋待ち/乗換15分）を効かせる。以前は driving に
+    # マップしていたため、地図で「公共」を選んでも純粋な車の所要時間が返っていた。
     profile_map = {
         "car": "driving", "車": "driving",
         "walk": "walking", "徒歩": "walking",
-        "public": "driving", "公共交通機関": "driving", "電車": "driving", "バス": "driving",
+        "public": "transit", "公共交通機関": "transit", "電車": "transit", "バス": "transit",
     }
     profile = profile_map.get(transportation or "", "driving")
     # 同期HTTP（OSRM）はイベントループを塞がないようスレッドへ（CLAUDE.md 参照）
