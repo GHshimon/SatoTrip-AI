@@ -1,4 +1,7 @@
-"""スポットの写真の中継（GET /api/spots/photo）。Google へはつながない"""
+"""スポットの写真の中継（GET /api/spots/photo）。Google へはつながない。
+
+準備（database）を共有するため、旅程のテストと同じ場所に置く。
+"""
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
