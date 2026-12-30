@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../src/hooks/useAuth';
 import { resolveAvatarUrl } from '../src/api/users';
+import brandMark from '../assets/manga/brand-mark.png';
 
 interface HeaderProps {
   onNavigate: (path: string) => void;
@@ -18,14 +19,10 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate, currentPath, isAuthe
     <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => onNavigate('/')}>
-            <img 
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfMSI_vEQcW6uWaOllfqi75Njj5epUUHan7iKYq2ddAZoSthgXSLKdhXLtyvGQeDOWHCvMIb9zHR29P6R1MHTCyE0GBmQFcmGptEhCWUuL8GTANN3rvEBzwrgvyl2srrrUMRms1iDYE5uxYWZET7_hlJDkiMX5A9SRf5w0qYmIJZMQq94roefVcSp5yXCk6-cjB3diA5SN8xBWRjHxaLVpf_bvPHdIi4cn84z3ACcaFosupiz3lF_kn0umIyl14BROFmriQ29o9iI" 
-              alt="SatoTrip Logo" 
-              className="h-8 w-8"
-            />
+          <a href="#/" className="flex min-h-11 items-center gap-2">
+            <img src={brandMark} width={177} height={76} alt="" className="h-auto w-10" />
             <span className="font-display font-bold text-xl text-text-light">SatoTrip</span>
-          </div>
+          </a>
 
           <nav className="hidden md:flex items-center gap-8">
             <button 
@@ -98,8 +95,9 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate, currentPath, isAuthe
              )}
           </div>
 
-          <button className="md:hidden p-2" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-            <span className="material-symbols-outlined text-2xl text-text-light">menu</span>
+          <button type="button" className="md:hidden h-11 w-11 place-items-center grid text-text-light"
+            aria-label="メニュー" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)}>
+            <span className="manga-menu-icon" aria-hidden="true" />
           </button>
         </div>
       </div>

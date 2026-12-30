@@ -913,10 +913,10 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
   }
 
   return (
-    <div className="min-h-screen bg-background-light py-12 px-4">
+    <div className="st-manga min-h-screen bg-background-light py-12 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-10">
-          <h1 className="text-3xl md:text-4xl mb-3" style={{ fontFamily: 'var(--st-serif)', fontWeight: 600 }}>しおりを編む</h1>
+          <h1 className="manga-route-title manga-route-title--center text-3xl md:text-4xl mb-3" data-manga-route-title tabIndex={-1} style={{ fontFamily: 'var(--st-serif)', fontWeight: 600 }}>しおりを編む</h1>
           <p className="text-sm" style={{ color: 'var(--st-ink-soft)' }}>すべての項目はこのページでいつでも直せます。入力は自動保存されます。</p>
           {draftRestored && (
             <div className="mt-3 inline-flex items-center gap-3 text-xs px-4 py-2 rounded-full" style={{ background: 'var(--st-paper-2)', border: '1px solid var(--st-line)', color: 'var(--st-ink-soft)' }}>
@@ -1773,7 +1773,7 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
   const pinColorName = ['赤', '青', '緑', 'オレンジ', '紫', '金', '灰', '黒'][(selectedDay - 1) % 8];
 
   return (
-    <div className="min-h-screen bg-background-light pb-20">
+    <div className="st-manga min-h-screen bg-background-light pb-20">
       {/* Header & Hero */}
       <div className="bg-white border-b border-primary/10">
         <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -1794,7 +1794,7 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
                 className="shrink-0"
               />
               <div>
-                <h1 className="text-4xl lg:text-5xl mb-1 tracking-tight" style={{ fontFamily: 'var(--st-serif)', fontWeight: 600 }}>{plan.title}</h1>
+                <h1 className="manga-route-title text-4xl lg:text-5xl mb-1 tracking-tight" style={{ fontFamily: 'var(--st-serif)', fontWeight: 600 }}>{plan.title}</h1>
                 <p className="text-text-muted text-lg" style={{ fontFamily: 'var(--st-gothic)' }}>{plan.area} ・ {plan.days}日間のしおり</p>
                 {/* AI生成情報の免責（商用監査 1-3 対応・常設） */}
                 <p className="text-xs mt-2" style={{ color: 'var(--st-ink-soft, #718096)' }}>

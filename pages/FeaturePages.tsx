@@ -3,13 +3,14 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { plans, spots, hotels } from '../mockData';
 import * as hotelApi from '../src/api/hotels';
 import { HotelCategory, HotelSearchRequest, HotelSearchResult } from '../types';
-import { AppConfig } from '../config';
+import { AppConfig, SPOT_DISCOVERY_PATH } from '../config';
 import * as planApi from '../src/api/plans';
 import * as spotApi from '../src/api/spots';
 import * as favoritesApi from '../src/api/favorites';
 import { Plan, Spot } from '../types';
 import { SpotMap } from '../components/SpotMap';
 import { useToast } from '../components/Toast';
+import { useAuth } from '../src/hooks/useAuth';
 import { FolderTree } from '../components/FolderTree';
 import * as folderApi from '../src/api/folders';
 import { PlanFolder } from '../types';
@@ -533,6 +534,7 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
   const [error, setError] = useState<string | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const { showSuccess, showError } = useToast();
+  const { isAuthenticated } = useAuth();
 
   const categoryMap: { [key: string]: string } = {
     '歴史': 'History',
@@ -577,18 +579,17 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
     fetchSpots();
   }, [area]);
 
-  // お気に入りスポットIDを取得（失敗しても画面は壊さない）
   useEffect(() => {
-    const fetchFavoriteIds = async () => {
-      try {
-        const ids = await favoritesApi.getFavoriteSpotIds();
-        setFavoriteIds(new Set(ids));
-      } catch (err) {
-        console.error('Failed to fetch favorite spot ids:', err);
-      }
-    };
-    fetchFavoriteIds();
-  }, []);
+    if (!isAuthenticated) {
+      setFavoriteIds(new Set());
+      return;
+    }
+    let current = true;
+    favoritesApi.getFavoriteSpotIds()
+      .then(ids => { if (current) setFavoriteIds(new Set(ids)); })
+      .catch(error => console.error('Failed to fetch favorite spot ids:', error));
+    return () => { current = false; };
+  }, [isAuthenticated]);
 
   const filteredSpots = useMemo(() => {
     const result = areaSpots.filter(s => {
@@ -616,6 +617,10 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
 
   const handleFavorite = async (e: React.MouseEvent, spotId: string) => {
     e.stopPropagation();
+    if (!isAuthenticated) {
+      onNavigate('/login');
+      return;
+    }
 
     const isFavorite = favoriteIds.has(spotId);
 
@@ -668,43 +673,28 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
     onNavigate('/create');
   };
 
-  if (isLoading) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-10">
-        <div className="flex justify-center items-center min-h-[400px]">
-          <div className="text-center">
-            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-text-muted">スポットを読み込み中...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error && !AppConfig.IS_DEMO_MODE) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-10">
-        <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-          <p className="text-red-600 font-bold mb-2">エラーが発生しました</p>
-          <p className="text-red-500 text-sm">{error}</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 pb-32">
+    <div className="st-manga max-w-7xl mx-auto px-4 sm:px-8 py-10 pb-32">
       <header className="mb-8">
-        <h1 className="text-5xl md:text-6xl font-bold mb-2">{area}</h1>
-        <p className="text-text-muted">千年の都で、心に残る旅を。</p>
+        <h1 className="manga-route-title text-3xl md:text-5xl font-bold mb-2" data-manga-route-title tabIndex={-1}>{area}のスポット</h1>
+        <p className="text-text-muted">名前やキーワードから、旅で立ち寄りたい場所を探せます。</p>
       </header>
 
+      {isLoading ? (
+        <p role="status" className="text-text-muted py-10">スポットを読み込み中...</p>
+      ) : error && !AppConfig.IS_DEMO_MODE ? (
+        <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+          <p className="text-red-600 font-bold mb-2">エラーが発生しました</p>
+          <p className="text-red-600 text-sm">{error}</p>
+        </div>
+      ) : <>
       <div className="flex flex-col md:flex-row gap-4 mb-8">
         <div className="flex-grow relative">
           <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-text-muted">search</span>
           <input
             type="text"
             placeholder="気になるスポットを検索！"
+            aria-label="スポットを検索"
             className="w-full pl-12 pr-4 py-3 rounded-full border-none bg-white shadow-sm focus:ring-2 focus:ring-primary"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -712,6 +702,7 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
         </div>
         <div className="flex-shrink-0 relative w-full md:w-48">
           <select
+            aria-label="スポットの並び順"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'rating' | 'name')}
             className="w-full appearance-none pl-4 pr-10 py-3 rounded-full border-none bg-white shadow-sm focus:ring-2 focus:ring-primary"
@@ -727,6 +718,7 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
         {['すべて', '歴史', '自然', 'グルメ', '文化体験', 'ショッピング', 'アート'].map((cat, i) => (
           <button
             key={i}
+            aria-pressed={selectedCategory === cat}
             onClick={() => setSelectedCategory(cat)}
             className={`px-6 py-2 rounded-full whitespace-nowrap font-medium text-sm transition-colors ${selectedCategory === cat ? 'bg-primary text-white shadow-md' : 'bg-white border border-gray-200 hover:border-primary text-text-light'}`}
           >
@@ -742,22 +734,24 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
           filteredSpots.map(spot => {
             const isSelected = selectedIds.includes(spot.id);
             return (
-              <div
+              <article
                 key={spot.id}
                 onClick={() => toggleSelection(spot.id)}
-                className={`bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border cursor-pointer relative ${isSelected ? 'ring-4 ring-primary ring-offset-2 border-primary' : 'border-gray-100 hover:-translate-y-1'}`}
+                className={`manga-spot-card bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border cursor-pointer relative ${isSelected ? 'ring-4 ring-primary ring-offset-2 border-primary' : 'border-gray-100 hover:-translate-y-1'}`}
               >
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <img src={spot.image} alt={spot.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
+                  {spot.image && <img src={spot.image} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />}
 
                   {/* Selection Indicator Overlay */}
-                  <div className={`absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all z-10 ${isSelected ? 'bg-primary border-primary text-white' : 'bg-black/30 border-white text-transparent'}`}>
+                  <div aria-hidden="true" className={`absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all z-10 ${isSelected ? 'bg-primary border-primary text-white' : 'bg-black/30 border-white text-transparent'}`}>
                     <span className="material-symbols-outlined text-lg">check</span>
                   </div>
 
                   <button
                     onClick={(e) => handleFavorite(e, spot.id)}
-                    className={`absolute top-3 right-3 w-10 h-10 backdrop-blur-sm rounded-full flex items-center justify-center transition-colors z-10 ${favoriteIds.has(spot.id) ? 'bg-primary text-white hover:bg-primary/90' : 'bg-black/30 text-white hover:bg-black/50'}`}
+                    className={`absolute top-3 right-3 w-11 h-11 backdrop-blur-sm rounded-full flex items-center justify-center transition-colors z-10 ${favoriteIds.has(spot.id) ? 'bg-primary text-white hover:bg-primary/90' : 'bg-black/30 text-white hover:bg-black/50'}`}
+                    aria-label={spot.name + (favoriteIds.has(spot.id) ? 'のクリップを取り消す' : 'をクリップする')}
+                    aria-pressed={favoriteIds.has(spot.id)}
                     title={favoriteIds.has(spot.id) ? 'お気に入りから削除' : 'お気に入りに追加'}
                   >
                     <span className={`material-symbols-outlined ${favoriteIds.has(spot.id) ? 'fill' : ''}`}>
@@ -776,8 +770,18 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
                     <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full font-medium">{spot.category}</span>
                   </div>
                   <SpotFactInfo spot={spot} />
+                  <button
+                    type="button"
+                    className="manga-spot-select"
+                    aria-label={spot.name + 'を旅の候補にする'}
+                    aria-pressed={isSelected}
+                    onClick={event => {
+                      event.stopPropagation();
+                      toggleSelection(spot.id);
+                    }}
+                  >{isSelected ? '旅の候補から外す' : '旅の候補に入れる'}</button>
                 </div>
-              </div>
+              </article>
             );
           })
         ) : (
@@ -790,7 +794,7 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
 
       {/* Floating Action Bar */}
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white pl-6 pr-2 py-2 rounded-full shadow-2xl flex items-center gap-6 z-50 animate-bounce-in border border-gray-700">
+        <div className="manga-spot-selection fixed bottom-4 left-1/2 -translate-x-1/2 w-max max-w-[calc(100%-1.5rem)] bg-gray-900 text-white px-3 py-2 rounded-xl shadow-2xl flex flex-wrap items-center justify-center gap-3 z-50 border border-gray-700">
           <div className="flex flex-col">
             <span className="font-bold text-sm">{selectedIds.length}件選択中</span>
             <span className="text-xs text-gray-400">プラン作成に使用</span>
@@ -799,11 +803,12 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
             onClick={handleCreatePlan}
             className="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-bold text-sm shadow-lg transition-all flex items-center gap-2"
           >
-            <span className="material-symbols-outlined">auto_awesome</span>
+            <span className="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
             プランを作成
           </button>
         </div>
       )}
+      </>}
     </div>
   );
 };
@@ -940,7 +945,7 @@ export const FavoriteSpots: React.FC<{ onNavigate: (path: string) => void }> = (
           <h3 className="text-xl font-bold text-text-light mb-2">お気に入りスポットがありません</h3>
           <p className="text-text-muted mb-6">気になるスポットをお気に入りに追加すると、ここに表示されます。</p>
           <button
-            onClick={() => onNavigate('/myspots')}
+            onClick={() => onNavigate(SPOT_DISCOVERY_PATH)}
             className="bg-primary text-white px-6 py-3 rounded-full font-bold shadow-lg hover:opacity-90 transition-opacity"
           >
             スポットを探す
