@@ -12,6 +12,8 @@
  *   VITE_API_BASE_URL=http://localhost:8000
  *   VITE_IS_DEMO_MODE=false
  */
+export const SPOT_DISCOVERY_PATH = '/prefecture/' + encodeURIComponent('鹿児島県');
+
 export const AppConfig = {
   // App Details
   NAME: 'SatoTrip Commercial',
