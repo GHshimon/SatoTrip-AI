@@ -44,7 +44,7 @@
 | category | [A] | AI＋型マッピング | `primaryType`(Pro,無料)で裏取り可 | — | 非事実系。継続 |
 | duration_minutes | [A] | AI/カテゴリ別ヒューリスティック | （Places非公開） | 「所要時間の目安（AI推定）・約N分」 | 一律60廃止しカテゴリ別既定へ。表示に「約」「目安」 |
 | tags | [A] | AI | `types`は裏取りのみ | — | 非事実系。継続 |
-| image | [S] | Places写真（プロキシ） | `photos[].name` / Pro | — | 照合合格時のみ採用。`placehold.co`は「画像なし」扱い |
+| image | [S] | Places写真（参照だけを保存。表示時に取得） | `photos[].name` / Pro | — | 照合合格時のみ採用。`placehold.co`は「画像なし」扱い |
 | **rating** | [S] | Placesのみ | `rating` / Enterprise | 「Googleの評価 ★4.2（123件）」 | **デフォルト4.0全廃・null許容**。件数無しの星は出さない |
 | **rating_count**（新） | [S] | Places | `userRatingCount` / Enterprise(取得済) | ratingと常にセット | **保存カラム新設**（現在取得して捨てている） |
 | price（再設計） | [S]/[D] | Places priceLevel(序数) | `priceLevel` / Enterprise | 「価格帯の目安 ¥〜¥¥（Google水準）」 | **`_PRICE_LEVEL_TO_YEN`廃止**。AI実額は保存禁止 |

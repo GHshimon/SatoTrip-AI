@@ -84,18 +84,18 @@ def get_photos_used_this_month(db: Session) -> int:
     )
 
 
-def photo_budget_left(db: Session) -> bool:
-    """今月まだ写真を取得してよいか。回数を読めないときは、課金を避けるため False"""
+def photos_left_this_month(db: Session) -> int:
+    """今月あと何枚の写真を取得してよいか。回数を読めないときは、課金を避けるため 0"""
     try:
         used = get_photos_used_this_month(db)
     except Exception as e:
         logger.warning("写真の月次使用量を読めませんでした: %s", e)
-        return False
-    return used < settings.PLACES_MONTHLY_PHOTO_SOFT_LIMIT
+        return 0
+    return max(0, settings.PLACES_MONTHLY_PHOTO_SOFT_LIMIT - used)
 
 
-def add_photo_usage(db: Session) -> None:
-    """今月の写真の取得回数に1を足す。
+def add_photo_usage(db: Session, count: int) -> None:
+    """今月の写真の取得回数に count を足す。
 
     一覧を開くと同時に何枚も届くので、読んでから書かずに DB 側で足す。
     """
@@ -106,7 +106,7 @@ def add_photo_usage(db: Session) -> None:
             db.query(PlacesMonthlyUsage)
             .filter(PlacesMonthlyUsage.year_month == key)
             .update(
-                {PlacesMonthlyUsage.photo_call_count: PlacesMonthlyUsage.photo_call_count + 1},
+                {PlacesMonthlyUsage.photo_call_count: PlacesMonthlyUsage.photo_call_count + count},
                 synchronize_session=False,
             )
         )
@@ -114,7 +114,7 @@ def add_photo_usage(db: Session) -> None:
     try:
         if not increment():
             try:
-                db.add(PlacesMonthlyUsage(year_month=key, details_call_count=0, photo_call_count=1))
+                db.add(PlacesMonthlyUsage(year_month=key, details_call_count=0, photo_call_count=count))
                 db.flush()
             except IntegrityError:
                 # 同時に来た別の写真が、先に今月の行を作った

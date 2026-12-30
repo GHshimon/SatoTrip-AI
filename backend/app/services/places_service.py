@@ -24,6 +24,7 @@ Text Search で店舗候補を絞り、Place Details で住所・緯度経度・
 from __future__ import annotations
 
 import re
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional, Tuple
 from difflib import SequenceMatcher
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
@@ -38,8 +39,8 @@ PLACES_TEXT_SEARCH_URL = "https://places.googleapis.com/v1/places:searchText"
 PLACES_DETAILS_URL = "https://places.googleapis.com/v1/places/{place_id}"
 PLACE_PHOTO_URL = "https://places.googleapis.com/v1/{photo_name}/media"
 
-# 写真配信用の自前プロキシ（APIキーをクライアントへ露出させないため、
-# DB・レスポンスにはこのプロキシURLだけを載せる）
+# スポットの image に入れる写真参照。画像のアドレスではなく「Google の写真がある」しるしで、
+# 画面はこれを見て GET /api/spots/photos に写真の場所と撮影者を聞く
 PHOTO_PROXY_PATH = "/api/spots/photo"
 
 # Places の photo resource name 形式（places/<place_id>/photos/<token>）
@@ -485,20 +486,18 @@ def place_id_from_photo_name(photo_resource_name: str) -> Optional[str]:
     return photo_resource_name.split("/")[1]
 
 
-def fetch_place_photo(place_id: str, max_width_px: Optional[int] = None) -> Tuple[bytes, str]:
+def fetch_place_photos(place_id: str, limit: int, max_width_px: Optional[int] = None) -> List[Dict[str, Any]]:
     """
-    place_id の1枚目の写真を取得する（プロキシ配信用・API キーはサーバ側でのみ付与）
+    place_id の写真を先頭から最大 limit 枚、画像の場所と撮影者の名前つきで返す
 
-    写真の名前（photos/<token>）は期限が切れるうえ、Google の決まりで保存して使い回せない。
-    そのため毎回 Place Details で新しい名前を受け取ってから取得する。
-    photos だけの Details は Essentials (IDs Only) で、無料・回数の上限なし。
-    課金の対象は、そのあとの Place Photos（無料枠 月1,000回）。
-
-    Returns:
-        ``(画像バイト, Content-Type)``
+    - 写真の名前（photos/<token>）は期限が切れるうえ、Google の決まりで保存して使い回せない。
+      そのため毎回 Place Details で新しい名前を受け取る。photos だけの Details は
+      Essentials (IDs Only) で、無料・回数の上限なし。
+    - 課金の対象は Place Photos（1枚で1回。無料枠 月1,000回）。返した枚数＝使った回数。
+    - 画像そのものは中継も保存もしない。ブラウザが Google の短期アドレス（photoUri）から直接読む。
 
     Raises:
-        PhotoUnavailable: キー未設定、写真なし、Google 側の失敗
+        PhotoUnavailable: キー未設定、写真なし、Google 側の失敗（1枚も取れなかったとき）
     """
     api_key = _api_key_or_none()
     if api_key is None:
@@ -516,30 +515,61 @@ def fetch_place_photo(place_id: str, max_width_px: Optional[int] = None) -> Tupl
         if details.status_code == 404:
             raise PhotoUnavailable("not_found")
         details.raise_for_status()
-        photos = details.json().get("photos") or []
-        photo_name = photos[0].get("name") if photos else None
-        if not is_valid_photo_resource_name(photo_name):
-            raise PhotoUnavailable("not_found")
-
-        # 転送先へキーのヘッダーを送らないよう、画像の場所だけを先に受け取る
-        media = requests.get(
-            PLACE_PHOTO_URL.format(photo_name=photo_name),
-            headers=headers,
-            params={
-                "maxWidthPx": int(max_width_px or settings.PLACES_PHOTO_MAX_WIDTH_PX),
-                "skipHttpRedirect": "true",
-            },
-            timeout=timeout,
-        )
-        media.raise_for_status()
-        image = requests.get(media.json()["photoUri"], timeout=timeout)
-        image.raise_for_status()
-        return image.content, image.headers.get("Content-Type") or "image/jpeg"
+        photos = [p for p in details.json().get("photos") or [] if is_valid_photo_resource_name(p.get("name"))]
     except PhotoUnavailable:
         raise
     except Exception as e:
-        log_error("PLACES_PHOTO_FETCH_ERROR", f"Places 写真取得失敗: {e}", {"place_id": place_id})
+        log_error("PLACES_PHOTO_FETCH_ERROR", f"Places 写真の一覧の取得失敗: {e}", {"place_id": place_id})
         raise PhotoUnavailable("upstream") from e
+    if not photos:
+        raise PhotoUnavailable("not_found")
+
+    def load(photo: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        try:
+            media = requests.get(
+                PLACE_PHOTO_URL.format(photo_name=photo["name"]),
+                headers=headers,
+                params={
+                    "maxWidthPx": int(max_width_px or settings.PLACES_PHOTO_MAX_WIDTH_PX),
+                    "skipHttpRedirect": "true",
+                },
+                timeout=timeout,
+            )
+            media.raise_for_status()
+            url = _https_url(media.json().get("photoUri"))
+        except Exception as e:
+            log_error("PLACES_PHOTO_FETCH_ERROR", f"Places 写真取得失敗: {e}", {"place_id": place_id})
+            return None
+        if url is None:
+            return None
+        return {
+            "url": url,
+            "authors": [
+                {
+                    "name": author["displayName"],
+                    "url": _https_url(author.get("uri")),
+                    "avatar": _https_url(author.get("photoUri")),
+                }
+                for author in photo.get("authorAttributions") or []
+                if author.get("displayName")
+            ],
+        }
+
+    wanted = photos[:limit]
+    with ThreadPoolExecutor(max_workers=len(wanted)) as pool:
+        loaded = [photo for photo in pool.map(load, wanted) if photo is not None]
+    if not loaded:
+        raise PhotoUnavailable("upstream")
+    return loaded
+
+
+def _https_url(url: Any) -> Optional[str]:
+    """https のアドレスだけを通す（Google は「//」で始まる形も返す）"""
+    if not isinstance(url, str):
+        return None
+    if url.startswith("//"):
+        url = f"https:{url}"
+    return url if url.startswith("https://") else None
 
 
 def enrich_spot_with_places(

@@ -1,4 +1,4 @@
-"""スポットの写真の中継（GET /api/spots/photo）。Google へはつながない。
+"""スポットの写真（GET /api/spots/photos）。Google へはつながない。
 
 準備（database）を共有するため、旅程のテストと同じ場所に置く。
 """
@@ -9,14 +9,12 @@ import requests
 from fastapi.testclient import TestClient
 
 OLD_NAME = "places/PLACE1/photos/OLD"
-NEW_NAME = "places/PLACE1/photos/NEW"
 KEY = "test-google-key"
 
 
 class FakeResponse:
-    def __init__(self, status=200, body=None, content=b"", content_type="application/json"):
-        self.status_code, self._body, self.content = status, body, content
-        self.headers = {"Content-Type": content_type}
+    def __init__(self, status=200, body=None):
+        self.status_code, self._body = status, body
 
     def json(self):
         return self._body
@@ -24,6 +22,20 @@ class FakeResponse:
     def raise_for_status(self):
         if self.status_code >= 400:
             raise requests.HTTPError(f"{self.status_code}")
+
+
+def details(count):
+    return FakeResponse(body={"photos": [
+        {
+            "name": f"places/PLACE1/photos/NEW{i}",
+            "authorAttributions": [{
+                "displayName": f"撮影者{i}",
+                "uri": f"//maps.google.com/maps/contrib/{i}",
+                "photoUri": f"https://images.example/avatar{i}",
+            }],
+        }
+        for i in range(count)
+    ]})
 
 
 @pytest.fixture()
@@ -40,20 +52,19 @@ def google(database, monkeypatch):
 
     class Google:
         calls = []
-        details = FakeResponse(body={"photos": [{"name": NEW_NAME}]})
-        media = FakeResponse(body={"photoUri": "https://images.example/1"})
+        details = None
+        broken = set()
 
     def get(url, headers=None, params=None, timeout=None):
         Google.calls.append((url, headers or {}, params or {}))
         if url.endswith("/v1/places/PLACE1"):
             return Google.details
-        if url.endswith(f"/{NEW_NAME}/media"):
-            return Google.media
-        if url == "https://images.example/1":
-            return FakeResponse(content=b"JPEG", content_type="image/jpeg")
-        raise AssertionError(f"想定していない呼び出し: {url}")
+        name = url.split("/photos/")[1].removesuffix("/media")
+        if name in Google.broken:
+            return FakeResponse(status=403)
+        return FakeResponse(body={"photoUri": f"https://images.example/{name}"})
 
-    Google.calls = []
+    Google.calls, Google.details, Google.broken = [], details(8), set()
     monkeypatch.setattr("requests.get", get)
     return Google
 
@@ -64,8 +75,8 @@ def client(google):
     return TestClient(app.main.app)
 
 
-def photo(client, ref=OLD_NAME):
-    return client.get("/api/spots/photo", params={"ref": ref})
+def photos(client, limit=1, ref=OLD_NAME):
+    return client.get("/api/spots/photos", params={"ref": ref, "limit": limit})
 
 
 def used():
@@ -75,56 +86,82 @@ def used():
         return sum(row.photo_call_count for row in db.query(PlacesMonthlyUsage))
 
 
-def test_expired_name_is_replaced_with_a_new_one(client, google):
-    res = photo(client)
-    assert (res.status_code, res.content, res.headers["content-type"]) == (200, b"JPEG", "image/jpeg")
-    assert "max-age" in res.headers["cache-control"]
+def test_list_gets_one_photo_with_its_author(client, google):
+    res = photos(client)
+    assert res.json() == [{
+        "url": "https://images.example/NEW0",
+        "authors": [{
+            "name": "撮影者0",
+            "url": "https://maps.google.com/maps/contrib/0",
+            "avatar": "https://images.example/avatar0",
+        }],
+    }]
+    assert res.headers["cache-control"] == "no-store"
+    # 期限切れの名前は使わない。photos だけなら Details は無料
     assert not any("OLD" in url for url, _, _ in google.calls)
-    # photos だけなら Details は無料。項目を足すと課金の区分が上がる
     assert google.calls[0][1]["X-Goog-FieldMask"] == "photos"
     assert used() == 1
 
 
-def test_key_stays_out_of_urls_and_other_hosts(client, google):
-    photo(client)
+def test_detail_gets_five_in_order_and_no_more(client, google):
+    assert [p["url"][-1] for p in photos(client, 5).json()] == list("01234")
+    assert used() == 5
+    assert photos(client, 6).status_code == 422
+    google.details = details(2)
+    assert len(photos(client, 5).json()) == 2
+    assert used() == 7
+
+
+def test_one_broken_photo_does_not_hide_the_others(client, google):
+    google.broken = {"NEW1"}
+    assert [p["url"][-1] for p in photos(client, 3).json()] == ["0", "2"]
+    assert used() == 2
+
+
+def test_key_stays_out_of_urls_and_answers(client, google):
+    assert KEY not in photos(client, 5).text
     for url, headers, params in google.calls:
+        assert url.startswith("https://places.googleapis.com/")
         assert KEY not in url and KEY not in str(params)
-        assert ("X-Goog-Api-Key" in headers) == url.startswith("https://places.googleapis.com/")
 
 
 def test_only_registered_places_can_use_the_quota(client, google):
-    assert photo(client, "places/OTHER/photos/X").status_code == 404
-    assert photo(client, "https://evil.example/x").status_code == 400
+    assert photos(client, ref="places/OTHER/photos/X").status_code == 404
+    assert photos(client, ref="https://evil.example/x").status_code == 400
     assert google.calls == []
 
 
 def test_stops_at_the_monthly_limit(client, google, monkeypatch):
     from app.config import settings
-    monkeypatch.setattr(settings, "PLACES_MONTHLY_PHOTO_SOFT_LIMIT", 2)
-    assert [photo(client).status_code for _ in range(3)] == [200, 200, 503]
-    assert used() == 2
+    monkeypatch.setattr(settings, "PLACES_MONTHLY_PHOTO_SOFT_LIMIT", 7)
+    assert len(photos(client, 5).json()) == 5
+    assert len(photos(client, 5).json()) == 2
+    assert photos(client).status_code == 503
+    assert used() == 7
 
     from app.services.places_usage_service import check_details_budget
     from app.utils.database import SessionLocal
     with SessionLocal() as db:
         usage = check_details_budget(db)
-    assert (usage["photos_used"], usage["photos_soft_limit"], usage["used"]) == (2, 2, 0)
+    assert (usage["photos_used"], usage["photos_soft_limit"], usage["used"]) == (7, 7, 0)
 
 
 def test_failures_are_told_apart_and_not_counted(client, google, monkeypatch):
     from app.config import settings
-    google.media = FakeResponse(status=403)
-    assert photo(client).status_code == 502
+    google.broken = {"NEW0"}
+    assert photos(client).status_code == 502
+    google.details = FakeResponse(status=403)
+    assert photos(client).status_code == 502
     google.details = FakeResponse(body={})
-    assert photo(client).status_code == 404
+    assert photos(client).status_code == 404
     monkeypatch.setattr(settings, "GOOGLE_MAPS_API_KEY", "")
-    assert photo(client).status_code == 503
+    assert photos(client).status_code == 503
     assert used() == 0
 
 
 def test_photos_loaded_together_are_all_counted(client, google):
     with ThreadPoolExecutor(8) as pool:
-        codes = list(pool.map(lambda _: photo(client).status_code, range(16)))
+        codes = list(pool.map(lambda _: photos(client).status_code, range(16)))
     assert codes == [200] * 16
     assert used() == 16
 

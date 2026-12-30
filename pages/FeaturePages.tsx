@@ -14,7 +14,7 @@ import { useAuth } from '../src/hooks/useAuth';
 import { FolderTree } from '../components/FolderTree';
 import * as folderApi from '../src/api/folders';
 import { PlanFolder } from '../types';
-import { SpotPhoto } from '../components/SpotPhoto';
+import { GoogleMapsMark, SpotPhoto, SpotThumb } from '../components/SpotPhoto';
 
 // ── スポット表示ラベル（docs/design/SPOT_FIELD_SPEC.md §6 準拠）─────────────
 
@@ -378,12 +378,12 @@ export const PlanList: React.FC<{ onNavigate: (path: string) => void }> = ({ onN
                         onClick={() => isSelectionMode ? toggleSelection(plan.id) : onNavigate(`/plan/${plan.id}`)}
                         className={`group bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer border relative ${isSelected ? 'ring-4 ring-primary ring-offset-2 border-primary' : 'border-transparent hover:border-primary/20 hover:-translate-y-1'}`}
                     >
-                        <div className="relative aspect-[4/3] overflow-hidden">
                         <SpotPhoto
                             src={plan.thumbnail}
                             alt={plan.title}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                        />
+                            frameClassName="relative aspect-[4/3] overflow-hidden"
+                            className="transition-transform duration-500 group-hover:scale-110"
+                        >
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
 
                         {/* Selection Checkbox Overlay */}
@@ -423,7 +423,7 @@ export const PlanList: React.FC<{ onNavigate: (path: string) => void }> = ({ onN
                                 <span className="material-symbols-outlined text-sm">group</span> {plan.people}名
                             </span>
                         </div>
-                        </div>
+                        </SpotPhoto>
                         <div className="p-4 flex flex-col gap-2">
                         <h3 className="text-lg font-bold leading-tight group-hover:text-primary transition-colors flex items-start gap-1">
                             {plan.title}
@@ -740,8 +740,7 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
                 onClick={() => toggleSelection(spot.id)}
                 className={`manga-spot-card bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border cursor-pointer relative ${isSelected ? 'ring-4 ring-primary ring-offset-2 border-primary' : 'border-gray-100 hover:-translate-y-1'}`}
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
-                  <SpotPhoto src={spot.image} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <SpotPhoto src={spot.image} alt="" galleryName={spot.name} frameClassName="relative aspect-[4/3] overflow-hidden bg-stone-200" className="transition-transform duration-500 group-hover:scale-110">
 
                   {/* Selection Indicator Overlay */}
                   <div aria-hidden="true" className={`absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all z-10 ${isSelected ? 'bg-primary border-primary text-white' : 'bg-black/30 border-white text-transparent'}`}>
@@ -762,7 +761,7 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
                   <div className="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/70 to-transparent">
                     <h3 className="text-xl font-bold text-white">{spot.name}</h3>
                   </div>
-                </div>
+                </SpotPhoto>
                 <div className="p-4">
                   <p className="text-sm text-text-muted mb-3 line-clamp-2">{spot.description}</p>
                   <div className="flex items-center gap-4 text-sm text-text-muted">
@@ -1056,8 +1055,7 @@ export const FavoriteSpots: React.FC<{ onNavigate: (path: string) => void }> = (
               onClick={(e) => toggleSelection(e, spot.id)}
               className={`bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border flex flex-col cursor-pointer relative ${selectedIds.includes(spot.id) ? 'ring-4 ring-primary ring-offset-2 border-primary' : 'border-gray-100 hover:-translate-y-1'}`}
             >
-              <div className="relative aspect-[16/9] overflow-hidden">
-                <SpotPhoto src={spot.image} alt={spot.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+              <SpotPhoto src={spot.image} alt={spot.name} galleryName={spot.name} frameClassName="relative aspect-[16/9] overflow-hidden" className="transition-transform duration-500 group-hover:scale-110">
 
                 {/* Selection Indicator */}
                 <div className={`absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${selectedIds.includes(spot.id) ? 'bg-primary border-primary text-white' : 'bg-black/30 border-white text-transparent'}`}>
@@ -1078,7 +1076,7 @@ export const FavoriteSpots: React.FC<{ onNavigate: (path: string) => void }> = (
                     {spot.area}
                   </span>
                 </div>
-              </div>
+              </SpotPhoto>
               <div className="p-5 flex-1 flex flex-col">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="text-lg font-bold text-text-light line-clamp-1">{spot.name}</h3>
@@ -1641,12 +1639,13 @@ export const MySpots: React.FC<{ onNavigate: (path: string) => void }> = ({ onNa
 
           {!isSearching && searchResults.length > 0 && (
             <div className="space-y-3 max-h-96 overflow-y-auto">
+              {viewMode === 'list' && <p className="text-right text-xs text-stone-600">写真 <GoogleMapsMark /></p>}
               {searchResults.map(spot => (
                 <div
                   key={spot.id}
                   className="flex items-center gap-4 p-4 border border-gray-200 rounded-xl hover:border-primary hover:bg-primary/5 transition-all group"
                 >
-                  <SpotPhoto src={spot.image} className="w-16 h-16 rounded-lg object-cover shadow-sm" alt="" />
+                  <SpotThumb src={spot.image} name={spot.name} className="w-16 h-16 rounded-lg shadow-sm" hideGooglePhoto={viewMode === 'map' && !AppConfig.MAP.IS_GOOGLE} />
                   <div className="flex-1">
                     <h3 className="font-bold text-text-light">{spot.name}</h3>
                     <div className="flex items-center gap-3 text-sm text-text-muted mt-1">
@@ -1732,7 +1731,7 @@ export const MySpots: React.FC<{ onNavigate: (path: string) => void }> = ({ onNa
                           </div>
                         </td>
                         <td className="p-4 flex items-center gap-3">
-                          <SpotPhoto src={spot.image} className="w-12 h-12 rounded-lg object-cover shadow-sm" alt="" />
+                          <SpotThumb src={spot.image} name={spot.name} className="w-12 h-12 rounded-lg shadow-sm" />
                           <span className="font-bold">{spot.name}</span>
                         </td>
                         <td className="p-4">{spot.area}</td>
@@ -1755,6 +1754,7 @@ export const MySpots: React.FC<{ onNavigate: (path: string) => void }> = ({ onNa
               </tbody>
             </table>
           </div>
+          <p className="px-4 py-2 text-right text-xs text-stone-600">写真 <GoogleMapsMark /></p>
         </div>
       )}
 

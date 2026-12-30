@@ -9,7 +9,7 @@ from typing import List, Optional
 from app.utils.database import SessionLocal, get_db
 from app.dependencies import get_current_user, get_current_admin_user
 from app.models.user import User
-from app.schemas.spot import SpotCreate, SpotUpdate, SpotResponse, BulkAddRequest, BulkAddResponse
+from app.schemas.spot import SpotCreate, SpotUpdate, SpotPhoto, SpotResponse, BulkAddRequest, BulkAddResponse
 from app.schemas.tag import TagResponse, TagNormalizeRequest, TagNormalizeResponse, TagStats
 from app.utils.tag_normalizer import (
     normalize_tags,
@@ -78,14 +78,15 @@ async def list_spots(
     return spots
 
 
-@router.get("/photo")
-async def get_spot_photo(
-    ref: str = Query(..., description="Places の photo resource name（places/<id>/photos/<token>）")
+@router.get("/photos", response_model=List[SpotPhoto])
+async def get_spot_photos(
+    response: Response,
+    ref: str = Query(..., description="スポットの image に入っている写真参照（places/<id>/photos/<token>）"),
+    limit: int = Query(1, ge=1, le=5, description="枚数。一覧は1、詳細を開いたときは5"),
 ):
-    """Google Places 写真プロキシ
+    """スポットの写真（Google Places）の場所と、撮影者の名前を返す
 
-    API キーをクライアントへ露出させないため、サーバ側で写真を取得してそのまま返す。
-    写真の名前は期限が切れるので、ref からは place_id だけを使う。
+    画像は中継しない。写真の名前は期限が切れるので、ref からは place_id だけを使う。
     ※ /{spot_id} より先に定義すること（パスマッチ順の都合）
     """
     from app.services.places_service import place_id_from_photo_name
@@ -98,31 +99,29 @@ async def get_spot_photo(
             detail="不正な写真参照です"
         )
 
+    # Places の内容は保存できない。写真の場所も短い時間で切れる
+    response.headers["Cache-Control"] = "no-store"
     # DB と requests はブロッキングなのでスレッドへ逃がす
-    content, content_type = await asyncio.to_thread(_load_spot_photo, place_id)
-    return Response(
-        content=content,
-        media_type=content_type,
-        headers={"Cache-Control": "public, max-age=86400"},
-    )
+    return await asyncio.to_thread(_load_spot_photos, place_id, limit)
 
 
-def _load_spot_photo(place_id: str):
+def _load_spot_photos(place_id: str, limit: int):
     """登録済みスポットの写真を、月の上限の中で取得する（スレッドで動かす）"""
     from app.models.spot import Spot
-    from app.services.places_service import PhotoUnavailable, fetch_place_photo
-    from app.services.places_usage_service import add_photo_usage, photo_budget_left
+    from app.services.places_service import PhotoUnavailable, fetch_place_photos
+    from app.services.places_usage_service import add_photo_usage, photos_left_this_month
 
     # Google を待つ間に接続を持ち続けないよう、DB は前後で短く使う
     with SessionLocal() as db:
         # 誰でも呼べる窓口なので、登録済みスポット以外の写真には料金枠を使わせない
         if db.query(Spot.id).filter(Spot.place_id == place_id).first() is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "写真が見つかりません")
-        if not photo_budget_left(db):
-            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "今月の写真の表示回数が上限に達しました")
+        left = photos_left_this_month(db)
+    if left <= 0:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "今月の写真の表示回数が上限に達しました")
 
     try:
-        photo = fetch_place_photo(place_id)
+        photos = fetch_place_photos(place_id, min(limit, left))
     except PhotoUnavailable as e:
         code, detail = {
             "not_configured": (status.HTTP_503_SERVICE_UNAVAILABLE, "写真の取得が設定されていません"),
@@ -131,8 +130,8 @@ def _load_spot_photo(place_id: str):
         raise HTTPException(code, detail)
 
     with SessionLocal() as db:
-        add_photo_usage(db)
-    return photo
+        add_photo_usage(db, len(photos))
+    return photos
 
 
 @router.get("/places-usage", status_code=status.HTTP_200_OK)
