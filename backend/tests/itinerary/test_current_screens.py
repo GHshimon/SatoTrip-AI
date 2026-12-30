@@ -48,6 +48,17 @@ def test_saving_no_longer_resets_the_start_to_nine(screen):
     assert screen.times() == [("A", "10:00"), ("B", "11:50"), ("C", "13:10")]
 
 
+def test_a_changed_day_start_survives_a_save_from_the_edit_mode(screen, client):
+    """プラン詳細の「時刻を変える」で決めた始まりが、編集モードの「更新」で消えない"""
+    client.post(f"/api/plans/{screen.id}/itinerary/changes", headers=screen.headers, json={
+        "base_revision": 1, "request_id": "request-0001",
+        "changes": [{"type": "fix_start", "visit_id": "A", "start_time": "08:30", "fixed": False}]})
+    a, b, c = screen.get()["spots"]
+    assert not a.get("fixedStart")
+    screen.put(spots=[b, a, c], base_revision=2)
+    assert screen.times() == [("B", "08:30"), ("A", "09:50"), ("C", "11:10")]
+
+
 def test_dragging(screen):
     """画面は並べ替えると、9:00から数え直した時刻を付けて送る"""
     a, b, c = screen.get()["spots"]

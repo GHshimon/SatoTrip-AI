@@ -7,6 +7,7 @@ import * as planApi from '../src/api/plans';
 import * as hotelApi from '../src/api/hotels';
 import * as spotApi from '../src/api/spots';
 import { warmupBackend } from '../src/api/health';
+import { DayStartEditor } from '../components/DayStartEditor';
 import { SpotAddModal } from '../components/SpotAddModal';
 import WeavingLoader from '../components/design/WeavingLoader';
 import RouteCrest from '../components/RouteCrest';
@@ -1173,6 +1174,10 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
   );
 };
 
+/** 保存されている移動手段を、画面の3択に直す */
+const toModeChoice = (mode: PlanSpot['transportMode']): 'public' | 'car' | 'walk' =>
+  mode === 'walk' || mode === 'car' ? mode : 'public';
+
 export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) => void }> = ({ planId, onNavigate }) => {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -1239,19 +1244,7 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
     // Initialize with default modes from plan data
     const initial: Record<string, 'public' | 'car' | 'walk'> = {};
     plan.spots.forEach(s => {
-      if (s.transportMode) {
-        let m: 'public' | 'car' | 'walk' = 'public';
-        if (s.transportMode === 'walk') {
-          m = 'walk';
-        } else if (s.transportMode === 'car') {
-          m = 'car';
-        } else if (s.transportMode === 'train' || s.transportMode === 'bus') {
-          m = 'public';
-        }
-        initial[s.id] = m;
-      } else {
-        initial[s.id] = 'public';
-      }
+      initial[s.id] = toModeChoice(s.transportMode);
     });
     setTransportModes(initial);
   }, [plan]);
@@ -1648,11 +1641,18 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
     }
   };
 
+  // 保存されている、その日の始まりの時刻
+  const dayStartTime = (day: number): string =>
+    (plan?.spots || [])
+      .filter(s => s.day === day && s.startTime)
+      .map(s => s.startTime as string)
+      .sort()[0] || '09:00';
+
   // 日ごとの時刻を再計算
   const recalculateTimesForDay = (spots: PlanSpot[], day: number): PlanSpot[] => {
     if (spots.length === 0) return spots;
 
-    const startTime = "09:00"; // デフォルト開始時間
+    const startTime = dayStartTime(day);
     const recalculated: PlanSpot[] = [];
 
     let currentTime = timeToMinutes(startTime);
@@ -1767,6 +1767,28 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
   const sortedCurrentDaySpots = [...currentDaySpots].sort((a, b) => {
     return (a.startTime || '00:00').localeCompare(b.startTime || '00:00');
   });
+
+  // 編集モードで、まだ「更新」していない変更があるか
+  const hasUnsavedEdits = isEditMode && !!plan && (
+    reorderedSpots.length > 0
+    || JSON.stringify(localPlanSpots) !== JSON.stringify(plan.spots)
+    || plan.spots.some(s => {
+      const edits = editedSpots[s.id];
+      return (transportModes[s.id] ?? 'public') !== toModeChoice(s.transportMode)
+        || (!!edits && (edits.durationMinutes !== s.spot.durationMinutes || edits.transportDuration !== s.transportDuration));
+    })
+  );
+
+  // 始まりの時刻を保存したあと、最新の旅程を読み直す（編集モードの入力も、最新の値にそろえる）
+  const reloadPlan = async () => {
+    const latest = await planApi.getPlan(planId);
+    setPlan(latest);
+    setLocalPlanSpots(JSON.parse(JSON.stringify(latest.spots)));
+    setReorderedSpots([]);
+    setEditedSpots(Object.fromEntries(latest.spots.map((s: PlanSpot) => [
+      s.id, { durationMinutes: s.spot.durationMinutes, transportDuration: s.transportDuration },
+    ])));
+  };
 
   // Get color for current day selection
   const currentColor = TAILWIND_COLORS[(selectedDay - 1) % TAILWIND_COLORS.length] || TAILWIND_COLORS[0];
@@ -1930,6 +1952,17 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
             </div>
           </div>
 
+          {/* その日の始まりの時刻 */}
+          {plan.revision !== undefined && plan.spots.some(s => s.day === selectedDay) && (
+            <DayStartEditor
+              planId={plan.id}
+              day={selectedDay}
+              revision={plan.revision}
+              startTime={dayStartTime(selectedDay)}
+              hasUnsavedEdits={hasUnsavedEdits}
+              onChanged={reloadPlan}
+            />
+          )}
 
           {/* Timeline */}
           <div className={`relative pl-12 border-l-2 ml-6 space-y-8 py-4 transition-colors ${currentColor.border} border-opacity-30`}>
