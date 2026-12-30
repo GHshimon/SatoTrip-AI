@@ -7,6 +7,7 @@ import { getUsers, updateUserRole, updateUserStatus, getSystemSettings, updateSy
 import { getTags, getRecommendedTags, normalizeTags, TagResponse, TagStats } from '../src/api/spots';
 import { useToast } from '../components/Toast';
 import { SpotMap } from '../components/SpotMap';
+import { SpotPhoto } from '../components/SpotPhoto';
 
 // 47 Prefectures Data grouped by Region
 const regions = [
@@ -986,7 +987,7 @@ export const AdminSpots: React.FC = () => {
                     {displayedSpots.map(spot => (
                       <tr key={spot.id} className="hover:bg-gray-50 transition-colors">
                         <td className="p-4">
-                          <img src={spot.image} className="w-10 h-10 rounded-md object-cover bg-gray-200 border border-gray-200" alt="" />
+                          <SpotPhoto src={spot.image} className="w-10 h-10 rounded-md object-cover bg-gray-200 border border-gray-200" alt="" />
                         </td>
                         <td className="p-4">
                           <div className="font-bold text-text-light">{spot.name}</div>
@@ -1028,7 +1029,7 @@ export const AdminSpots: React.FC = () => {
                 {displayedSpots.map(spot => (
                   <div key={spot.id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow bg-white flex flex-col">
                     <div className="relative aspect-video bg-gray-100">
-                      <img src={spot.image} alt={spot.name} className="w-full h-full object-cover" />
+                      <SpotPhoto src={spot.image} alt={spot.name} className="w-full h-full object-cover" />
                       <div className="absolute top-2 right-2 flex gap-1">
                         {!spot.location && <span className="p-1 bg-red-500 text-white rounded shadow-sm" title="位置情報なし"><span className="material-symbols-outlined text-xs">wrong_location</span></span>}
                       </div>
@@ -1519,7 +1520,7 @@ export const AdminSpots: React.FC = () => {
                   </div>
                   {editForm.image && (
                     <div className="mt-2 h-32 w-full bg-gray-100 rounded-lg overflow-hidden">
-                      <img src={editForm.image} alt="Preview" className="w-full h-full object-contain" />
+                      <SpotPhoto src={editForm.image} alt="Preview" className="w-full h-full object-contain" />
                     </div>
                   )}
                 </div>

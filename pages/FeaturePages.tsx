@@ -14,6 +14,7 @@ import { useAuth } from '../src/hooks/useAuth';
 import { FolderTree } from '../components/FolderTree';
 import * as folderApi from '../src/api/folders';
 import { PlanFolder } from '../types';
+import { SpotPhoto } from '../components/SpotPhoto';
 
 // ── スポット表示ラベル（docs/design/SPOT_FIELD_SPEC.md §6 準拠）─────────────
 
@@ -378,7 +379,7 @@ export const PlanList: React.FC<{ onNavigate: (path: string) => void }> = ({ onN
                         className={`group bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer border relative ${isSelected ? 'ring-4 ring-primary ring-offset-2 border-primary' : 'border-transparent hover:border-primary/20 hover:-translate-y-1'}`}
                     >
                         <div className="relative aspect-[4/3] overflow-hidden">
-                        <img
+                        <SpotPhoto
                             src={plan.thumbnail}
                             alt={plan.title}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
@@ -740,7 +741,7 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
                 className={`manga-spot-card bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border cursor-pointer relative ${isSelected ? 'ring-4 ring-primary ring-offset-2 border-primary' : 'border-gray-100 hover:-translate-y-1'}`}
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
-                  {spot.image && <img src={spot.image} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />}
+                  <SpotPhoto src={spot.image} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
 
                   {/* Selection Indicator Overlay */}
                   <div aria-hidden="true" className={`absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all z-10 ${isSelected ? 'bg-primary border-primary text-white' : 'bg-black/30 border-white text-transparent'}`}>
@@ -1056,7 +1057,7 @@ export const FavoriteSpots: React.FC<{ onNavigate: (path: string) => void }> = (
               className={`bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border flex flex-col cursor-pointer relative ${selectedIds.includes(spot.id) ? 'ring-4 ring-primary ring-offset-2 border-primary' : 'border-gray-100 hover:-translate-y-1'}`}
             >
               <div className="relative aspect-[16/9] overflow-hidden">
-                <img src={spot.image} alt={spot.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <SpotPhoto src={spot.image} alt={spot.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
 
                 {/* Selection Indicator */}
                 <div className={`absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all ${selectedIds.includes(spot.id) ? 'bg-primary border-primary text-white' : 'bg-black/30 border-white text-transparent'}`}>
@@ -1645,7 +1646,7 @@ export const MySpots: React.FC<{ onNavigate: (path: string) => void }> = ({ onNa
                   key={spot.id}
                   className="flex items-center gap-4 p-4 border border-gray-200 rounded-xl hover:border-primary hover:bg-primary/5 transition-all group"
                 >
-                  <img src={spot.image} className="w-16 h-16 rounded-lg object-cover shadow-sm" alt="" />
+                  <SpotPhoto src={spot.image} className="w-16 h-16 rounded-lg object-cover shadow-sm" alt="" />
                   <div className="flex-1">
                     <h3 className="font-bold text-text-light">{spot.name}</h3>
                     <div className="flex items-center gap-3 text-sm text-text-muted mt-1">
@@ -1731,7 +1732,7 @@ export const MySpots: React.FC<{ onNavigate: (path: string) => void }> = ({ onNa
                           </div>
                         </td>
                         <td className="p-4 flex items-center gap-3">
-                          <img src={spot.image} className="w-12 h-12 rounded-lg object-cover shadow-sm" alt="" />
+                          <SpotPhoto src={spot.image} className="w-12 h-12 rounded-lg object-cover shadow-sm" alt="" />
                           <span className="font-bold">{spot.name}</span>
                         </td>
                         <td className="p-4">{spot.area}</td>

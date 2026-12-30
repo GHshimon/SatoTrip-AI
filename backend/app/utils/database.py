@@ -82,6 +82,8 @@ def _apply_simple_migrations():
         "ALTER TABLE spots ADD COLUMN rejected_reason VARCHAR",
         # 旅程の版（docs/design/ITINERARY_FOUNDATION.md）。既存のプランは版1になる
         "ALTER TABLE plans ADD COLUMN revision INTEGER NOT NULL DEFAULT 1",
+        # 写真の月ごとの表示回数（Place Photos の無料枠を超えないため）
+        "ALTER TABLE places_monthly_usage ADD COLUMN photo_call_count INTEGER NOT NULL DEFAULT 0",
         # Supabase の公開APIから読めないようにする（SQLite では失敗して何もしない）
         "ALTER TABLE plan_revisions ENABLE ROW LEVEL SECURITY",
     ]

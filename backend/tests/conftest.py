@@ -1,10 +1,10 @@
 """
-旅程の土台のテスト
+サーバーのテストの共通の準備
 
 外部API（経路、AI、決済）は呼ばない。DBは既定で一時ファイルの SQLite。
 PostgreSQL でも確かめるときは TEST_DATABASE_URL に、空のテスト用DBを指定する:
 
-    cd backend && TEST_DATABASE_URL=postgresql://localhost/satotrip_test python -m pytest tests/itinerary
+    cd backend && TEST_DATABASE_URL=postgresql://localhost/satotrip_test python -m pytest tests
 
 本番のDBは指定しないこと（テーブルを消して作り直す）。
 """

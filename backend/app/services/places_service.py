@@ -470,42 +470,76 @@ def to_public_image_url(image_url: Optional[str]) -> Optional[str]:
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
 
 
-def fetch_photo_media(
-    photo_resource_name: str,
-    max_width_px: Optional[int] = None,
-) -> Optional[Tuple[bytes, str]]:
-    """
-    Places Photo API から画像バイトを取得する（プロキシ配信用・API キーはサーバ側でのみ付与）
+class PhotoUnavailable(Exception):
+    """写真を返せない理由。reason は not_configured / not_found / upstream のどれか"""
 
-    Args:
-        photo_resource_name: ``places/<id>/photos/<token>``
-        max_width_px: 最大幅
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def place_id_from_photo_name(photo_resource_name: str) -> Optional[str]:
+    """``places/<id>/photos/<token>`` から place_id を取り出す（形式が違えば None）"""
+    if not is_valid_photo_resource_name(photo_resource_name):
+        return None
+    return photo_resource_name.split("/")[1]
+
+
+def fetch_place_photo(place_id: str, max_width_px: Optional[int] = None) -> Tuple[bytes, str]:
+    """
+    place_id の1枚目の写真を取得する（プロキシ配信用・API キーはサーバ側でのみ付与）
+
+    写真の名前（photos/<token>）は期限が切れるうえ、Google の決まりで保存して使い回せない。
+    そのため毎回 Place Details で新しい名前を受け取ってから取得する。
+    photos だけの Details は Essentials (IDs Only) で、無料・回数の上限なし。
+    課金の対象は、そのあとの Place Photos（無料枠 月1,000回）。
 
     Returns:
-        ``(画像バイト, Content-Type)``、失敗時は None
+        ``(画像バイト, Content-Type)``
+
+    Raises:
+        PhotoUnavailable: キー未設定、写真なし、Google 側の失敗
     """
     api_key = _api_key_or_none()
-    if api_key is None or not is_valid_photo_resource_name(photo_resource_name):
-        return None
+    if api_key is None:
+        raise PhotoUnavailable("not_configured")
 
-    width = max_width_px or settings.PLACES_PHOTO_MAX_WIDTH_PX
-    url = PLACE_PHOTO_URL.format(photo_name=photo_resource_name)
+    # キーは URL に付けない（例外の文面に URL が入り、ログへ漏れるため）
+    headers = {"X-Goog-Api-Key": api_key}
+    timeout = settings.PLACES_API_TIMEOUT_SEC
     try:
-        res = requests.get(
-            url,
-            params={"maxWidthPx": int(width), "key": api_key},
-            timeout=settings.PLACES_API_TIMEOUT_SEC,
+        details = requests.get(
+            PLACES_DETAILS_URL.format(place_id=place_id),
+            headers={**headers, "X-Goog-FieldMask": "photos"},
+            timeout=timeout,
         )
-        res.raise_for_status()
-        content_type = res.headers.get("Content-Type") or "image/jpeg"
-        return res.content, content_type
+        if details.status_code == 404:
+            raise PhotoUnavailable("not_found")
+        details.raise_for_status()
+        photos = details.json().get("photos") or []
+        photo_name = photos[0].get("name") if photos else None
+        if not is_valid_photo_resource_name(photo_name):
+            raise PhotoUnavailable("not_found")
+
+        # 転送先へキーのヘッダーを送らないよう、画像の場所だけを先に受け取る
+        media = requests.get(
+            PLACE_PHOTO_URL.format(photo_name=photo_name),
+            headers=headers,
+            params={
+                "maxWidthPx": int(max_width_px or settings.PLACES_PHOTO_MAX_WIDTH_PX),
+                "skipHttpRedirect": "true",
+            },
+            timeout=timeout,
+        )
+        media.raise_for_status()
+        image = requests.get(media.json()["photoUri"], timeout=timeout)
+        image.raise_for_status()
+        return image.content, image.headers.get("Content-Type") or "image/jpeg"
+    except PhotoUnavailable:
+        raise
     except Exception as e:
-        log_error(
-            "PLACES_PHOTO_FETCH_ERROR",
-            f"Places 写真取得失敗: {e}",
-            {"photo_resource_name": photo_resource_name},
-        )
-        return None
+        log_error("PLACES_PHOTO_FETCH_ERROR", f"Places 写真取得失敗: {e}", {"place_id": place_id})
+        raise PhotoUnavailable("upstream") from e
 
 
 def enrich_spot_with_places(

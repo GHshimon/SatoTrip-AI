@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Spot } from '../types';
 import * as spotApi from '../src/api/spots';
 import { useToast } from './Toast';
+import { SpotPhoto } from './SpotPhoto';
 
 interface SpotAddModalProps {
   isOpen: boolean;
@@ -191,7 +192,7 @@ export const SpotAddModal: React.FC<SpotAddModalProps> = ({
                   onClick={() => handleAddSpot(spot)}
                   className="cursor-pointer hover:bg-primary/5 hover:border-primary p-3 rounded-xl border border-gray-100 flex gap-3 items-center transition-all group"
                 >
-                  <img
+                  <SpotPhoto
                     src={spot.image}
                     className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
                     alt={spot.name}

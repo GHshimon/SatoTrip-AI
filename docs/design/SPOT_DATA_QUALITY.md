@@ -276,7 +276,7 @@ Phase 1 完了時点で needs_review は「保存されるが非公開」のま�
    さらに `enrich_spot_with_places` で **TextSearch のスコアが要レビュー閾値（0.50）未満の候補は Details 呼び出しをスキップ**する（実装済み）。低スコア候補はどのみち `rejected(low_score)` で DB 保存されず、Details（Enterprise ティア）の値は使われないため。誤同定の弱い候補に Enterprise 枠を消費しなくなる。
 4. **TextSearch のティア最適化（実装済み）**: 上記1のとおり `rating`/`priceLevel` を外し TextSearch を Enterprise→Pro に。Enterprise 無料枠（月1,000回）を Details 専用にできる。
 4. **キャッシュ**: place_id → Details レスポンスを30日キャッシュ（Phase 3）。dedup で同一 place_id の再照会を回避（`find_existing_spot` の place_id 優先が既に効く）。
-5. **写真**: 現行のプロキシ（`GET /api/spots/photo`, `fetch_photo_media`）は `Cache-Control: max-age=86400` 済み。取得は1スポット1枚（`photos[0]`）を維持し、`maxWidthPx` は用途別（一覧400px/詳細800px）に出し分けて転送量を抑える。
+5. **写真**: 現行のプロキシ（`GET /api/spots/photo`, `fetch_place_photo`）は `Cache-Control: max-age=86400` 済み。写真の名前は期限が切れるため、保存済みの名前は使わず、毎回 place_id から新しい名前を受け取る（photos だけの Details は無料）。月の取得が `PLACES_MONTHLY_PHOTO_SOFT_LIMIT`（既定900枚。無料枠は1,000枚）に達すると翌月まで出さない。取得は1スポット1枚（`photos[0]`）を維持し、`maxWidthPx` は用途別（一覧400px/詳細800px）に出し分けて転送量を抑える。
 6. **一括追加の上限**: 既存の `BULK_ADD_HARD_MAX_*`（`config.py` 96–98行）がコスト暴走の安全装置として機能しているため維持。1県あたりの想定 Places コストを管理画面の一括追加フォームに事前表示する（`max_total_videos × 平均スポット数/動画 × 単価`）。
 
 **計測**: `kpi_metrics`（`import_spots_from_youtube_data`）に `verified_count / needs_review_count / rejected_count` を追加し、「検証コスト ÷ verified 1件」を県単位でモニタリングする。

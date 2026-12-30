@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Spot } from '../types';
 import { AppConfig } from '../config';
+import { resolveImageUrl } from '../src/utils/imageUrl';
 
 // Escape HTML special characters to prevent XSS when injecting
 // external/AI-derived strings into Leaflet popup HTML.
@@ -169,7 +170,7 @@ export const SpotMap: React.FC<SpotMapProps> = ({
             <b class="text-lg">${escapeHtml(spot.name)}</b>
             ${spot.area ? `<br/><span class="text-xs text-gray-500">📍 ${escapeHtml(spot.area)}</span>` : ''}
             <br/><span class="text-xs text-gray-500">${escapeHtml(spot.category)}</span>
-            ${spot.image ? `<br/><img src="${escapeHtml(spot.image)}" style="width:100%; height:100px; object-fit:cover; margin-top:5px; border-radius:4px;" />` : ''}
+            ${spot.image ? `<br/><img src="${escapeHtml(resolveImageUrl(spot.image))}" loading="lazy" onerror="this.remove()" style="width:100%; height:100px; object-fit:cover; margin-top:5px; border-radius:4px;" />` : ''}
             ${spot.description ? `<br/><p class="text-xs text-gray-600 mt-1 text-left">${escapeHtml(descText)}</p>` : ''}
           </div>
         `;

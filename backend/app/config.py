@@ -90,6 +90,8 @@ class Settings(BaseSettings):
     # SOFT_LIMIT に達したら新規の一括追加を自動停止し、無料枠超過の課金事故を防ぐ。
     PLACES_MONTHLY_DETAILS_BUDGET: int = 1000     # Enterprise 無料枠/月
     PLACES_MONTHLY_DETAILS_SOFT_LIMIT: int = 900  # 新規一括追加を止める安全閾値（100回の余裕）
+    # 写真（Place Photos。無料枠 月1,000回、超過は1,000回あたり7ドル）。達したら翌月まで写真を出さない
+    PLACES_MONTHLY_PHOTO_SOFT_LIMIT: int = 900
 
     # データ収集機能の有効/無効
     # True: データ収集機能を有効にする
