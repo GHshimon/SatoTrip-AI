@@ -191,7 +191,8 @@ def export_to_ical(plan: Dict[str, Any], start_date: datetime = None) -> bytes:
                 time_str = spot_data.get("startTime", "09:00")
                 try:
                     hour, minute = map(int, time_str.split(":"))
-                    event_time = event_date.replace(hour=hour, minute=minute)
+                    # 日をまたいだ予定は "25:40" のように入っている
+                    event_time = event_date.replace(hour=0, minute=0) + timedelta(hours=hour, minutes=minute)
                 except:
                     event_time = event_date.replace(hour=9, minute=0)
                 

@@ -125,6 +125,7 @@ export interface Plan {
   excludedSpots?: Array<{ name: string; reason: string }> | null; // 除外されたスポット情報（プラン生成時のみ）
   checkInDate?: string; // チェックイン日（YYYY-MM-DD形式）
   checkOutDate?: string; // チェックアウト日（YYYY-MM-DD形式）
+  revision?: number; // 旅程の版。保存のとき base_revision に入れて送る
 }
 
 export interface PlanFolder {

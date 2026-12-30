@@ -12,6 +12,7 @@ from app.models.subscription import Subscription, Usage
 from app.models.user_preferences import UserPreferences
 from app.models.api_key import ApiKey
 from app.models.plan import Plan
+from app.models.plan_revision import PlanRevision
 from app.models.plan_folder import PlanFolder
 from app.utils import payment as payment_util
 from app.config import settings
@@ -108,6 +109,10 @@ def delete_user_account(db: Session, user: User) -> None:
         # bulk delete ではなく必ず1件ずつ db.delete() する
         for api_key in db.query(ApiKey).filter(ApiKey.user_id == user.id).all():
             db.delete(api_key)
+        # PlanRevision は plan_id の FK 参照があるため、Plan より先に削除
+        db.query(PlanRevision).filter(
+            PlanRevision.plan_id.in_(db.query(Plan.id).filter(Plan.user_id == user.id))
+        ).delete(synchronize_session=False)
         # Plan はフォルダより先に削除（folder_id の FK 参照があるため）
         db.query(Plan).filter(Plan.user_id == user.id).delete(synchronize_session=False)
         # PlanFolder は parent_id の自己参照FKがあるため、bulk delete ではなく

@@ -61,7 +61,7 @@ def _apply_simple_migrations():
     SQLite / PostgreSQL どちらも「既に存在する」場合はエラーになるので、
     素朴に try/except で握りつぶす（冪等）。
     """
-    from sqlalchemy import text
+    from sqlalchemy import inspect, text
 
     statements = [
         "ALTER TABLE subscriptions ADD COLUMN stripe_customer_id VARCHAR",
@@ -80,6 +80,10 @@ def _apply_simple_migrations():
         "ALTER TABLE spots ADD COLUMN description_source VARCHAR",
         "ALTER TABLE spots ADD COLUMN field_provenance JSON",
         "ALTER TABLE spots ADD COLUMN rejected_reason VARCHAR",
+        # 旅程の版（docs/design/ITINERARY_FOUNDATION.md）。既存のプランは版1になる
+        "ALTER TABLE plans ADD COLUMN revision INTEGER NOT NULL DEFAULT 1",
+        # Supabase の公開APIから読めないようにする（SQLite では失敗して何もしない）
+        "ALTER TABLE plan_revisions ENABLE ROW LEVEL SECURITY",
     ]
     for stmt in statements:
         # DDLごとに接続を分ける（失敗したトランザクションを持ち越さないため）
@@ -90,3 +94,8 @@ def _apply_simple_migrations():
         except Exception:
             # カラムが既に存在する等。起動を妨げない。
             pass
+
+    # plans.revision が無いとプランを1件も読めない。追加に失敗していたら、
+    # 黙って進まずに例外にする（main.py の _init_db_with_retry がやり直す）
+    if "revision" not in {column["name"] for column in inspect(engine).get_columns("plans")}:
+        raise RuntimeError("plans.revision を追加できませんでした")

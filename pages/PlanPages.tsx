@@ -1587,7 +1587,8 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
 
       // 完全なスポット配列として送信（PlanEditorと同じ形式）
       const updatedPlan = await planApi.updatePlan(plan.id, {
-        spots: spotsToUpdate
+        spots: spotsToUpdate,
+        base_revision: plan.revision
       });
 
       console.log('更新後のプラン:', updatedPlan.spots.map((s: PlanSpot) => ({
@@ -2454,6 +2455,7 @@ export const PlanEditor: React.FC<{ planId: string; onNavigate: (path: string) =
       // バックエンドAPIでプランを更新
       const updatedPlan = await planApi.updatePlan(plan.id, {
         spots: localPlanSpots,
+        base_revision: plan.revision,
       });
       setPlan(updatedPlan);
       setLocalPlanSpots(JSON.parse(JSON.stringify(updatedPlan.spots)));

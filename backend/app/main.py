@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import settings
 from app.utils.database import init_db
 from app.utils.storage import ensure_upload_dir
-from app.api import auth, plans, spots, users, data_collection, admin, hotels, folders, ai_agent, api_keys, favorites, payments
+from app.api import auth, plans, spots, users, data_collection, admin, hotels, folders, ai_agent, api_keys, favorites, payments, itineraries
 from contextlib import asynccontextmanager
 from sqlalchemy.exc import OperationalError
 import asyncio
@@ -78,6 +78,7 @@ app.add_middleware(
 # ルーター登録
 app.include_router(auth.router)
 app.include_router(plans.router)
+app.include_router(itineraries.router)
 app.include_router(spots.router)
 app.include_router(users.router)
 app.include_router(data_collection.router)

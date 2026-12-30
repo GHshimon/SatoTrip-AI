@@ -61,6 +61,8 @@ class PlanUpdate(BaseModel):
     folder_id: Optional[str] = None
     check_in_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     check_out_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    # 編集を始めたときの版。送ると、その後に旅程が変わっていた場合に 409 で止まる
+    base_revision: Optional[int] = Field(default=None, ge=1)
 
 
 class PlanResponse(PlanBase):
@@ -68,6 +70,7 @@ class PlanResponse(PlanBase):
     id: str
     user_id: str
     folder_id: Optional[str] = None
+    revision: int = 1
     created_at: datetime
     updated_at: Optional[datetime] = None
     excluded_spots: Optional[List[Dict[str, Any]]] = None  # 除外されたスポット情報（プラン生成時のみ）

@@ -3,6 +3,7 @@
 """
 from sqlalchemy.orm import Session
 from app.models.plan import Plan
+from app.models.plan_revision import PlanRevision
 from app.models.user import User
 from typing import List, Optional
 from fastapi import HTTPException, status
@@ -118,8 +119,12 @@ def get_plan(db: Session, plan_id: str, user_id: Optional[str] = None) -> Option
     return query.first()
 
 
-def update_plan(db: Session, plan_id: str, user_id: str, plan_data: dict) -> Plan:
-    """プランを更新"""
+def update_plan(db: Session, plan_id: str, user_id: str, plan_data: dict, commit: bool = True) -> Plan:
+    """プランを更新
+
+    旅程の中身（spots と days）はここでは変えない。itinerary_service.save_itinerary を使う。
+    commit=False なら、値だけ変えて保存は呼び出し側に任せる。
+    """
     plan = get_plan(db, plan_id, user_id)
     if not plan:
         raise HTTPException(
@@ -132,16 +137,12 @@ def update_plan(db: Session, plan_id: str, user_id: str, plan_data: dict) -> Pla
         plan.title = plan_data["title"]
     if "area" in plan_data:
         plan.area = plan_data["area"]
-    if "days" in plan_data:
-        plan.days = plan_data["days"]
     if "people" in plan_data:
         plan.people = plan_data["people"]
     if "budget" in plan_data:
         plan.budget = plan_data["budget"]
     if "thumbnail" in plan_data:
         plan.thumbnail = plan_data["thumbnail"]
-    if "spots" in plan_data:
-        plan.spots = plan_data["spots"]
     if "grounding_urls" in plan_data:
         plan.grounding_urls = plan_data["grounding_urls"]
     if "is_favorite" in plan_data:
@@ -163,6 +164,8 @@ def update_plan(db: Session, plan_id: str, user_id: str, plan_data: dict) -> Pla
     if "check_out_date" in plan_data:
         plan.check_out_date = plan_data["check_out_date"]
     
+    if not commit:
+        return plan
     plan.updated_at = datetime.now()
     db.commit()
     db.refresh(plan)
@@ -184,6 +187,7 @@ def delete_plan(db: Session, plan_id: str, user_id: str) -> bool:
             detail="お気に入りに登録されたプランは削除できません"
         )
     
+    db.query(PlanRevision).filter(PlanRevision.plan_id == plan.id).delete(synchronize_session=False)
     db.delete(plan)
     db.commit()
     return True

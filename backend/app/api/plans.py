@@ -1002,11 +1002,9 @@ async def update_plan_endpoint(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """プラン更新（spots配列の更新と時刻再計算をサポート）"""
-    from app.schemas.plan import PlanSpotUpdate
-    from app.utils.time_calculator import recalculate_spot_times
-    from collections import defaultdict
-    
+    """プラン更新（spots は今の編集画面の形で受け取り、時刻は itinerary_engine で計算する）"""
+    from app.services import itinerary_engine, itinerary_service
+
     # 既存のプランを取得
     plan = get_plan(db, plan_id, current_user.id)
     if not plan:
@@ -1014,173 +1012,65 @@ async def update_plan_endpoint(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="プランが見つかりません"
         )
-    
+
     plan_dict = plan_data.model_dump(exclude_unset=True)
-    
-    # spots配列の更新がある場合
-    if "spots" in plan_dict and plan_dict["spots"]:
-        # 既存のspotsを取得
-        existing_spots = plan.spots if hasattr(plan, 'spots') else []
-        existing_spot_ids = {s.get("id") or s.get("spotId", "") for s in existing_spots}
-        
-        # スポットの更新データを処理
-        # PlanSpotUpdateのリストか、完全なPlanSpotのリストかを判定
-        incoming_spots = plan_dict["spots"]
-        is_full_spot_list = any("spot" in spot for spot in incoming_spots if isinstance(spot, dict))
-        
-        if is_full_spot_list:
-            # 完全なPlanSpot配列の場合（PlanEditorから送られてくる場合）
-            updated_spots = []
-            new_spot_ids = set()
-            
-            # データベースからスポット一覧を取得（バリデーション用）
-            from app.services.spot_service import get_spots_for_plan
-            db_spots = get_spots_for_plan(
-                db=db,
-                area=plan.area or "",
-                themes=[],
-                limit=1000
-            )
-            spot_index = create_spot_index(db_spots)
-            
-            for incoming_spot in incoming_spots:
-                spot_id = incoming_spot.get("id") or incoming_spot.get("spotId", "")
-                
-                # 新しいスポットか既存のスポットかを判定
-                if spot_id not in existing_spot_ids and spot_id not in new_spot_ids:
-                    # 新しいスポットの場合、データベースに存在するかチェック
-                    spot_data = incoming_spot.get("spot", {})
-                    spot_name = spot_data.get("name", "") if isinstance(spot_data, dict) else ""
-                    
-                    if spot_name:
-                        match_result = match_spot(spot_name, spot_index)
-                        if not match_result:
-                            raise HTTPException(
-                                status_code=status.HTTP_400_BAD_REQUEST,
-                                detail=f"スポット '{spot_name}' はデータベースに存在しません。管理者画面に登録されているスポットのみ使用できます。"
-                            )
-                    
-                    new_spot_ids.add(spot_id)
-                
-                updated_spots.append(incoming_spot)
-        else:
-            # PlanSpotUpdateのリストの場合（PlanDetailから送られてくる場合）
-            # PlanSpotUpdateのリストを辞書に変換（IDをキーに）
-            # id を持たない要素はどの既存スポットにも対応しないためスキップする
-            # （id 必須を前提に spot_update["id"] とすると KeyError で500になる）
-            spot_updates = {
-                spot_update["id"]: spot_update
-                for spot_update in incoming_spots
-                if isinstance(spot_update, dict) and spot_update.get("id")
-            }
-            
-            # 既存のspotsを更新
-            updated_spots = []
-            for existing_spot in existing_spots:
-                spot_id = existing_spot.get("id") or existing_spot.get("spotId", "")
-                if spot_id in spot_updates:
-                    update_data = spot_updates[spot_id]
-                    # 更新可能なフィールドのみ更新
-                    if "startTime" in update_data and update_data["startTime"] is not None:
-                        existing_spot["startTime"] = update_data["startTime"]
-                    if "durationMinutes" in update_data and update_data["durationMinutes"] is not None:
-                        # spotオブジェクト内のdurationMinutesも更新
-                        if "spot" in existing_spot and isinstance(existing_spot["spot"], dict):
-                            existing_spot["spot"]["durationMinutes"] = update_data["durationMinutes"]
-                        existing_spot["durationMinutes"] = update_data["durationMinutes"]
-                    if "transportDuration" in update_data and update_data["transportDuration"] is not None:
-                        existing_spot["transportDuration"] = update_data["transportDuration"]
-                    if "transportMode" in update_data and update_data["transportMode"] is not None:
-                        existing_spot["transportMode"] = update_data["transportMode"]
-                updated_spots.append(existing_spot)
-        
-        # 更新されたspotsで時刻を再計算
-        # 日ごとにグループ化
-        spots_by_day = defaultdict(list)
-        for spot in updated_spots:
-            day = spot.get("day", 1)
-            spots_by_day[day].append(spot)
-        
-        # 日ごとに時刻を再計算
-        for day, day_spots in spots_by_day.items():
-            # 順序情報（order）がある場合はそれでソート、なければstartTimeでソート
-            # 完全なPlanSpot配列の場合は、startTimeでソート
-            if not is_full_spot_list:
-                has_order = any(spot_updates.get(spot.get("id") or spot.get("spotId", ""), {}).get("order") is not None for spot in day_spots)
-                if has_order:
-                    # orderフィールドでソート
-                    day_spots.sort(key=lambda x: spot_updates.get(x.get("id") or x.get("spotId", ""), {}).get("order", 999))
-                else:
-                    # 時間順にソート
-                    day_spots.sort(key=lambda x: x.get("startTime", "00:00"))
-            else:
-                # 完全なPlanSpot配列の場合は、startTimeでソート（既に順序が反映されている）
-                day_spots.sort(key=lambda x: x.get("startTime", "00:00"))
-            
-            # 完全なPlanSpot配列の場合は、編集された値（滞在時間・移動時間）を保持しつつ、startTimeのみ再計算
-            if is_full_spot_list:
-                # startTimeのみ再計算（編集された滞在時間・移動時間を使用）
-                current_time_minutes = 9 * 60  # 09:00を分単位で
-                for i, ps in enumerate(day_spots):
-                    # 前のスポットからの移動時間を取得
-                    if i > 0:
-                        prev_spot = day_spots[i - 1]
-                        transport_duration = prev_spot.get("transportDuration", 20)
-                        current_time_minutes += transport_duration
-                    
-                    # startTimeを更新
-                    hours = current_time_minutes // 60
-                    minutes = current_time_minutes % 60
-                    ps["startTime"] = f"{hours:02d}:{minutes:02d}"
-                    
-                    # 次のスポットの開始時刻を計算（滞在時間を加算）
-                    duration_minutes = 60
-                    if "spot" in ps and isinstance(ps["spot"], dict):
-                        duration_minutes = ps["spot"].get("durationMinutes", 60)
-                    current_time_minutes += duration_minutes
-            else:
-                # PlanSpotUpdateのリストの場合、通常の再計算処理
-                # spots形式に変換
-                spots_for_recalc = []
-                for ps in day_spots:
-                    spot_data = {
-                        "day": day,
-                        "name": ps.get("spot", {}).get("name", "") if isinstance(ps.get("spot"), dict) else "",
-                        "durationMinutes": ps.get("spot", {}).get("durationMinutes", ps.get("durationMinutes", 60)) if isinstance(ps.get("spot"), dict) else ps.get("durationMinutes", 60),
-                        "transportDuration": ps.get("transportDuration", 20),
-                        "location": ps.get("spot", {}).get("location", {}) if isinstance(ps.get("spot"), dict) else {}
-                    }
-                    spots_for_recalc.append(spot_data)
-                
-                # プランの開始時間・終了時間を取得（デフォルト値）
-                start_time = "09:00"
-                end_time = "18:00"
-                
-                # 時刻を再計算
-                recalculated_spots = recalculate_spot_times(
-                    spots_for_recalc,
-                    start_time=start_time,
-                    end_time=end_time,
-                    transportation=None
-                )
-                
-                # 再計算された時刻を反映
-                for i, ps in enumerate(day_spots):
-                    if i < len(recalculated_spots):
-                        recalc_spot = recalculated_spots[i]
-                        ps["startTime"] = recalc_spot.get("startTime", ps.get("startTime", "09:00"))
-                        ps["transportDuration"] = recalc_spot.get("transportDuration", ps.get("transportDuration", 20))
-                        if "durationMinutes" in recalc_spot:
-                            if "spot" in ps and isinstance(ps["spot"], dict):
-                                ps["spot"]["durationMinutes"] = recalc_spot["durationMinutes"]
-                            if "durationMinutes" not in ps:
-                                ps["durationMinutes"] = recalc_spot["durationMinutes"]
-        
-        plan_dict["spots"] = updated_spots
-    
-    # プランを更新
-    plan = update_plan(db, plan_id, current_user.id, plan_dict)
+    base_revision = plan_dict.pop("base_revision", None)
+    incoming_spots = plan_dict.pop("spots", None)
+    new_days = plan_dict.pop("days", None)
+
+    if incoming_spots is None and new_days in (None, plan.days):
+        # 旅程の中身は変わらない（お気に入り、フォルダ、日付など）
+        return update_plan(db, plan_id, current_user.id, plan_dict)
+
+    stored = itinerary_service.load(plan)
+    if incoming_spots is None:
+        days = stored
+    elif not incoming_spots or any("spot" in spot for spot in incoming_spots):
+        # 全部の予定が送られてくる場合（プラン詳細とプラン編集の画面）
+        _reject_unknown_spots(db, plan, stored, incoming_spots)
+        days = itinerary_engine.merge_editor_save(stored, incoming_spots, plan.spots)
+    else:
+        # 一部の項目だけが送られてくる場合（PlanSpotUpdate のリスト）
+        days = itinerary_engine.merge_partial_save(stored, incoming_spots)
+
+    base_revision = base_revision or plan.revision
+    spots = itinerary_engine.dump_days(days)
+    if (
+        base_revision == plan.revision
+        and new_days in (None, plan.days)
+        and spots == itinerary_engine.dump_days(stored)
+    ):
+        # 編集画面で何も変えずに保存した。版は進めない
+        return update_plan(db, plan_id, current_user.id, plan_dict)
+
+    update_plan(db, plan_id, current_user.id, plan_dict, commit=False)
+    try:
+        itinerary_service.save_itinerary(db, plan, base_revision, spots, days=new_days, kind="save")
+    except itinerary_service.StaleRevision:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="この旅程は、ほかの画面で変更されています。ページを読み込み直してから、もう一度編集してください"
+        )
     return plan
+
+
+def _reject_unknown_spots(db: Session, plan, stored: Dict[int, List[Dict[str, Any]]], incoming: List[Dict[str, Any]]):
+    """新しく足されたスポットが、データベースに登録されているものか確かめる"""
+    existing_ids = {visit["id"] for visits in stored.values() for visit in visits}
+    names = [
+        spot["spot"]["name"] for spot in incoming
+        if (spot.get("id") or spot.get("spotId", "")) not in existing_ids
+        and isinstance(spot.get("spot"), dict) and spot["spot"].get("name")
+    ]
+    if not names:
+        return
+    spot_index = create_spot_index(get_spots_for_plan(db=db, area=plan.area or "", themes=[], limit=1000))
+    for name in names:
+        if not match_spot(name, spot_index):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"スポット '{name}' はデータベースに存在しません。管理者画面に登録されているスポットのみ使用できます。"
+            )
 
 
 @router.delete("/{plan_id}", status_code=status.HTTP_204_NO_CONTENT)
