@@ -50,6 +50,8 @@ export interface PlanUpdateRequest {
   folder_id?: string | null;
   check_in_date?: string;
   check_out_date?: string;
+  /** 編集を始めたときの版。その後に旅程が変わっていると 409 になる */
+  base_revision?: number;
 }
 
 export interface RouteInfo {
@@ -212,6 +214,7 @@ function transformPlanResponse(data: any): Plan {
     excludedSpots: data.excluded_spots || null, // 除外されたスポット情報
     checkInDate: data.check_in_date || undefined,
     checkOutDate: data.check_out_date || undefined,
+    revision: data.revision,
   };
 }
 

@@ -26,6 +26,8 @@ class Plan(Base):
     folder_id = Column(String, ForeignKey("plan_folders.id"), nullable=True) # フォルダID
     check_in_date = Column(String, nullable=True)  # チェックイン日（YYYY-MM-DD形式）
     check_out_date = Column(String, nullable=True)  # チェックアウト日（YYYY-MM-DD形式）
+    # 旅程（spots と days）の版。書き換えは itinerary_service.save_itinerary を通す
+    revision = Column(Integer, nullable=False, default=1, server_default="1")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
