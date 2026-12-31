@@ -45,7 +45,7 @@
 | duration_minutes | [A] | AI/カテゴリ別ヒューリスティック | （Places非公開） | 「所要時間の目安（AI推定）・約N分」 | 一律60廃止しカテゴリ別既定へ。表示に「約」「目安」 |
 | tags | [A] | AI | `types`は裏取りのみ | — | 非事実系。継続 |
 | image | [S] | Places写真（参照だけを保存。表示時に取得） | `photos[].name` / Pro | — | 照合合格時のみ採用。`placehold.co`は「画像なし」扱い |
-| **rating** | [S] | Placesのみ | `rating` / Enterprise | 「Googleの評価 ★4.2（123件）」 | **デフォルト4.0全廃・null許容**。件数無しの星は出さない |
+| **rating** | [S] | Placesのみ | `rating` / Enterprise | 利用者の画面には出さない（§6） | **デフォルト4.0全廃・null許容**。件数無しの星は出さない |
 | **rating_count**（新） | [S] | Places | `userRatingCount` / Enterprise(取得済) | ratingと常にセット | **保存カラム新設**（現在取得して捨てている） |
 | price（再設計） | [S]/[D] | Places priceLevel(序数) | `priceLevel` / Enterprise | 「価格帯の目安 ¥〜¥¥（Google水準）」 | **`_PRICE_LEVEL_TO_YEN`廃止**。AI実額は保存禁止 |
 | **price_range**（新・任意） | [S] | Places | `priceRange`(Enterprise,無料) | 「概算 ○〜○円（Google）」揃った時のみ | 取得できた時だけ実額表示。日本では充足率低 |
@@ -150,7 +150,7 @@ _DETAILS_FIELD_MASK += ",businessStatus,primaryType,primaryTypeDisplayName,curre
 | 箇所 | 文言 |
 |---|---|
 | description | 「この紹介文はAIが生成した参考情報です。正確性・最新情報は保証されません。詳細は公式サイトでご確認ください。」＋`website`リンク |
-| rating | 「Googleの評価 ★4.2（123件）」＋「※ SatoTrip独自の評価ではありません」 |
+| rating | 利用者の画面には出さない（2026-12-31に変更。Googleの評価は長く保存できず、公開中のスポットは評価を持たないため）。管理画面の欄は残る |
 | price | 「価格帯の目安：¥〜¥¥（Googleの価格水準による）」／`price_range`があれば「概算 ○〜○円（Google）」 |
 | duration | 「所要時間の目安（AIによる推定）：約45分」 |
 | 営業時間/定休日 | 「営業時間・定休日は変動する場合があります。訪問前に公式情報でご確認ください。」（未取得時は項目非表示） |

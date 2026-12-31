@@ -28,23 +28,6 @@ const formatPriceLevel = (level?: number | null): string | null => {
 };
 
 /**
- * Google由来の評価表示。rating が null の時は何も描画しない（自社評価は持たないため）。
- * 件数があれば併記し「Googleの評価 ★4.2（123件）」形式で示す。
- */
-const SpotRating: React.FC<{ spot: Spot; className?: string }> = ({ spot, className }) => {
-  if (spot.rating == null) return null;
-  return (
-    <span className={`inline-flex items-center gap-1 ${className || ''}`} title="Googleの評価。SatoTrip独自の評価ではありません">
-      <span className="material-symbols-outlined text-yellow-400 fill text-sm">star</span>
-      <span className="font-bold text-text-light">{spot.rating.toFixed(1)}</span>
-      {spot.ratingCount != null && (
-        <span className="text-xs text-text-muted">（{spot.ratingCount}件）</span>
-      )}
-    </span>
-  );
-};
-
-/**
  * スポットの一次情報（価格帯・営業時間・公式サイト導線・AI紹介文ラベル）。
  * 値がある項目だけ描画し、断定表現を避けて公式確認を促す。
  */
@@ -535,7 +518,6 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
   const [selectedCategory, setSelectedCategory] = useState('すべて');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [areaSpots, setAreaSpots] = useState<Spot[]>([]);
-  const [sortBy, setSortBy] = useState<'rating' | 'name'>('rating');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
@@ -611,15 +593,8 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
       return matchSearch && matchCategory;
     });
 
-    // クライアント側で並び替え
-    if (sortBy === 'name') {
-      result.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
-    } else {
-      result.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
-    }
-
-    return result;
-  }, [areaSpots, searchTerm, selectedCategory, sortBy]);
+    return result.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  }, [areaSpots, searchTerm, selectedCategory]);
 
   const handleFavorite = async (e: React.MouseEvent, spotId: string) => {
     e.stopPropagation();
@@ -694,30 +669,16 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
           <p className="text-red-600 text-sm">{error}</p>
         </div>
       ) : <>
-      <div className="flex flex-col md:flex-row gap-4 mb-8">
-        <div className="flex-grow relative">
-          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-text-muted">search</span>
-          <input
-            type="text"
-            placeholder="気になるスポットを検索！"
-            aria-label="スポットを検索"
-            className="w-full pl-12 pr-4 py-3 rounded-full border-none bg-white shadow-sm focus:ring-2 focus:ring-primary"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <div className="flex-shrink-0 relative w-full md:w-48">
-          <select
-            aria-label="スポットの並び順"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'rating' | 'name')}
-            className="w-full appearance-none pl-4 pr-10 py-3 rounded-full border-none bg-white shadow-sm focus:ring-2 focus:ring-primary"
-          >
-            <option value="rating">評価が高い順</option>
-            <option value="name">名前順</option>
-          </select>
-          <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-muted">expand_more</span>
-        </div>
+      <div className="relative mb-8">
+        <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-text-muted">search</span>
+        <input
+          type="text"
+          placeholder="気になるスポットを検索！"
+          aria-label="スポットを検索"
+          className="w-full pl-12 pr-4 py-3 rounded-full border-none bg-white shadow-sm focus:ring-2 focus:ring-primary"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
       </div>
 
       <div className="flex gap-3 overflow-x-auto pb-4 mb-6 scrollbar-hide">
@@ -732,8 +693,6 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
           </button>
         ))}
       </div>
-
-      <p className="text-xs text-text-muted mb-4">※ 星評価はGoogleの評価であり、SatoTrip独自の評価ではありません。</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {filteredSpots.length > 0 ? (
@@ -770,7 +729,6 @@ export const PrefectureSpots: React.FC<{ area: string; onNavigate: (path: string
                 <div className="p-4">
                   <p className="text-sm text-text-muted mb-3 line-clamp-2">{spot.description}</p>
                   <div className="flex items-center gap-4 text-sm text-text-muted">
-                    <SpotRating spot={spot} />
                     <div className="flex items-center gap-1"><span className="material-symbols-outlined">schedule</span> {spot.durationMinutes}分</div>
                     <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full font-medium">{spot.category}</span>
                   </div>
@@ -822,7 +780,6 @@ export const FavoriteSpots: React.FC<{ onNavigate: (path: string) => void }> = (
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedArea, setSelectedArea] = useState('すべて');
   const [selectedCategory, setSelectedCategory] = useState('すべて');
-  const [sortBy, setSortBy] = useState<'rating' | 'name'>('rating');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [favoriteSpots, setFavoriteSpots] = useState<Spot[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -864,7 +821,7 @@ export const FavoriteSpots: React.FC<{ onNavigate: (path: string) => void }> = (
   };
 
   const filteredSpots = useMemo(() => {
-    let result = favoriteSpots.filter(s => {
+    const result = favoriteSpots.filter(s => {
       const matchSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         s.description.toLowerCase().includes(searchTerm.toLowerCase());
       const matchArea = selectedArea === 'すべて' || s.area === selectedArea;
@@ -873,14 +830,8 @@ export const FavoriteSpots: React.FC<{ onNavigate: (path: string) => void }> = (
       return matchSearch && matchArea && matchCategory;
     });
 
-    if (sortBy === 'rating') {
-      result.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
-    } else {
-      result.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
-    }
-
-    return result;
-  }, [favoriteSpots, searchTerm, selectedArea, selectedCategory, sortBy]);
+    return result.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  }, [favoriteSpots, searchTerm, selectedArea, selectedCategory]);
 
   const toggleSelection = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -981,29 +932,16 @@ export const FavoriteSpots: React.FC<{ onNavigate: (path: string) => void }> = (
 
       {/* Filters Section */}
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8 space-y-6">
-        {/* Search & Sort */}
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="flex-grow relative">
-            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-text-muted">search</span>
-            <input
-              type="text"
-              placeholder="スポット名やキーワードで検索"
-              className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-          <div className="flex-shrink-0 relative min-w-[200px]">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="w-full appearance-none pl-4 pr-10 py-3 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-primary focus:border-transparent"
-            >
-              <option value="rating">評価が高い順</option>
-              <option value="name">名前順</option>
-            </select>
-            <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-muted">sort</span>
-          </div>
+        {/* Search */}
+        <div className="relative">
+          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-text-muted">search</span>
+          <input
+            type="text"
+            placeholder="スポット名やキーワードで検索"
+            className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
 
         <div className="h-px bg-gray-100" />
@@ -1083,14 +1021,7 @@ export const FavoriteSpots: React.FC<{ onNavigate: (path: string) => void }> = (
                 </div>
               </SpotPhoto>
               <div className="p-5 flex-1 flex flex-col">
-                <div className="flex justify-between items-start mb-2">
-                  <h3 className="text-lg font-bold text-text-light line-clamp-1">{spot.name}</h3>
-                  {spot.rating != null && (
-                    <div className="flex items-center gap-1 text-sm font-bold bg-yellow-50 px-2 py-1 rounded-md">
-                      <SpotRating spot={spot} />
-                    </div>
-                  )}
-                </div>
+                <h3 className="text-lg font-bold text-text-light line-clamp-1 mb-2">{spot.name}</h3>
                 <p className="text-sm text-text-muted mb-4 line-clamp-2 flex-1">{spot.description}</p>
                 <SpotFactInfo spot={spot} />
 

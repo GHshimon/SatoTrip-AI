@@ -292,7 +292,7 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
             <p className="text-text-muted text-sm mb-2 line-clamp-2">{spot.spot.description}</p>
             {/* SNS Tag Display */}
             <div className="flex gap-2 flex-wrap">
-              {Array.isArray(spot.spot.tags) && spot.spot.tags.length > 0 ? (
+              {Array.isArray(spot.spot.tags) && spot.spot.tags.length > 0 && (
                 spot.spot.tags.map((tag, i) => {
                   // タグがオブジェクトの場合はvalueまたはnormalizedを使用、文字列の場合はそのまま使用
                   const tagText = typeof tag === 'string' ? tag : (tag?.value || tag?.normalized || String(tag));
@@ -302,10 +302,6 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
                     </span>
                   );
                 })
-              ) : spot.spot.rating != null && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-text-muted text-[10px] rounded-full font-bold">
-                  {spot.spot.rating.toFixed(1)} <span className="material-symbols-outlined text-[10px] text-yellow-500 fill">star</span>
-                </span>
               )}
             </div>
             <SpotTimelineInfo spot={spot.spot} />
@@ -2041,7 +2037,7 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
                       <p className="text-text-muted text-sm mb-2 line-clamp-2">{pSpot.spot.description}</p>
                       {/* SNS Tag Display */}
                       <div className="flex gap-2 flex-wrap">
-                        {Array.isArray(pSpot.spot.tags) && pSpot.spot.tags.length > 0 ? (
+                        {Array.isArray(pSpot.spot.tags) && pSpot.spot.tags.length > 0 && (
                           pSpot.spot.tags.map((tag, i) => {
                             // タグがオブジェクトの場合はvalueまたはnormalizedを使用、文字列の場合はそのまま使用
                             const tagText = typeof tag === 'string' ? tag : (tag?.value || tag?.normalized || String(tag));
@@ -2051,10 +2047,6 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
                               </span>
                             );
                           })
-                        ) : pSpot.spot.rating != null && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-text-muted text-[10px] rounded-full font-bold">
-                            {pSpot.spot.rating.toFixed(1)} <span className="material-symbols-outlined text-[10px] text-yellow-500 fill">star</span>
-                          </span>
                         )}
                       </div>
                       <SpotTimelineInfo spot={pSpot.spot} />
