@@ -1,0 +1,94 @@
+/* 過ごし方の画面（設計 04-3）。枠、ボタン、お知らせは order.css のものを使う。
+   幅の切り替えは .order-page の幅で決める。rem なので、文字を大きくすると1列に戻る。 */
+.order-name--open { min-height: 44px; text-align: start; }
+.order-name--open:disabled { opacity: 1 !important; }
+.order-more { font-size: .8125rem; font-weight: 800; text-decoration: underline; text-decoration-color: var(--manga-yellow); text-decoration-thickness: 3px; text-underline-offset: .2em; }
+.order-name--open:disabled .order-more { display: none; }
+
+.stay-notice { margin-block: .4rem; font-weight: 700; }
+.stay-place { display: grid; grid-template-columns: 2rem auto minmax(0, 1fr) auto; align-items: center; gap: .1rem .5rem; min-height: 48px; padding-block: .35rem; border-block-end: 1px solid; }
+.order-page .stay-place h2 { font-size: 1.15rem; overflow-wrap: anywhere; justify-self: start; border-block-end: 4px solid var(--manga-yellow); }
+.stay-place p { font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.stay-place strong { font-size: 1.15rem; }
+
+.stay-columns { display: grid; gap: .5rem; }
+.stay-columns > section { min-width: 0; }
+.stay-columns h3 { font-size: 1.05rem; padding-block-start: .5rem; }
+.stay-columns h3:focus { outline: none; }
+.stay-hint { font-size: .8125rem; line-height: 1.45; margin-block-end: .4rem; }
+
+/* 過ごし方のコマ */
+.stay-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.stay-choice {
+  display: grid;
+  grid-template-columns: 1rem 1.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: .25rem;
+  width: 100%;
+  height: 100%;
+  min-height: 52px;
+  padding: .3rem .4rem;
+  border: 1.5px solid var(--manga-ink);
+  border-radius: .5rem;
+  text-align: start;
+  transition: background-color 140ms;
+}
+.stay-choice[aria-pressed="true"] { background: var(--manga-yellow); color: #181510; box-shadow: inset 0 0 0 1px #181510; }
+.stay-check { font-weight: 900; }
+.stay-glyph { width: 1.5rem; height: 1.5rem; }
+.stay-choice-text { line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.stay-choice-text > * { display: inline-block; }
+.stay-choice-text strong { margin-inline-end: .2rem; }
+.stay-choice-text span { font-size: .875rem; }
+.stay-more, .stay-add { margin-block-start: .5rem; }
+.stay-add { width: 100%; border-style: dashed; }
+
+/* 書く欄と、滞在時間だけを決める欄 */
+.stay-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .5rem; margin-block-start: .5rem; padding: .6rem; border: var(--manga-edge) dashed; border-radius: .5rem; }
+.stay-form > :not(label) { grid-column: 1 / -1; font-size: .875rem; }
+.stay-form label > span { display: block; font-size: .875rem; font-weight: 700; }
+.stay-form .order-actions > * { flex: 1 1 6rem; }
+.stay-form-submit { background: var(--manga-ink); color: var(--manga-paper); }
+/* 16px 未満だと iPhone が入力のたびに画面を拡大する */
+.stay-input { width: 100%; min-height: 48px; padding-inline: .6rem; border: var(--manga-edge) solid var(--manga-ink); border-radius: .5rem; background: #fff; color: #181510; font-size: 1.05rem; font-weight: 700; }
+.stay-time { margin-block-start: .75rem; }
+.stay-time legend { font-weight: 800; }
+.stay-minutes { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-block-start: .4rem; font-weight: 800; }
+.stay-minutes .stay-input { width: 7rem; }
+
+/* 影響 */
+.stay-effect { display: grid; align-content: start; gap: .4rem; border-block-start: var(--manga-edge) solid; font-variant-numeric: tabular-nums; }
+.stay-effect del { opacity: .7; }
+.stay-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
+.stay-total strong { font-size: 1.5rem; line-height: 1.3; }
+.stay-effect details { border-block: 1px solid; }
+.stay-effect summary { min-height: 44px; display: list-item; padding-block: .6rem; font-weight: 800; cursor: pointer; }
+.stay-effect details li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; padding-block: .15rem; }
+.stay-effect details p { padding-block: .4rem; font-size: .875rem; }
+.stay-following li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-block: .2rem; }
+.stay-following strong { font-size: 1.15rem; }
+.stay-following small { display: block; }
+.stay-jump { display: none; }
+
+/* 文字200%など: 1列にして、短い合計だけを端に残す。影響が見えるところまで来たら離れる */
+@container (max-width: 17rem) {
+  .stay-place { grid-template-columns: 2rem minmax(0, 1fr); }
+  .stay-place h2, .stay-place p { grid-column: 1 / -1; }
+  .stay-choices { grid-template-columns: minmax(0, 1fr); }
+  .stay-jump { display: block; position: sticky; bottom: .25rem; z-index: 5; margin-block: .5rem; background: var(--manga-paper); border-width: 2px; }
+}
+
+@container (min-width: 48rem) {
+  .stay-place, .stay-columns { max-width: 72rem; margin-inline: auto; }
+  .stay-columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem; }
+  .stay-effect { border-block-start: 0; border-inline-start: var(--manga-edge) solid; padding-inline-start: 2rem; }
+  .stay-effect .order-actions--sticky { position: static; margin-inline: 0; padding-inline: 0; }
+}
+@container (min-width: 60rem) {
+  .stay-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stay-choice { min-height: 68px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stay-choice { transition: none; }
+}

@@ -125,6 +125,10 @@ export interface PlanSpot {
   timeUncertain?: boolean;
   /** その日の開始時刻がまだ決まっていない */
   timeUndecided?: boolean;
+  /** 滞在時間に未確認の分がある。spot.durationMinutes は分かっている分だけ */
+  stayUnknown?: boolean;
+  /** 本人が決めた過ごし方。minutes が分からなければ null */
+  activities?: { name: string; minutes: number | null }[];
   /** unknown なら transportDuration は仮の値 */
   transportStatus?: 'unknown' | 'estimated';
 }

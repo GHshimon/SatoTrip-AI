@@ -8,6 +8,7 @@ import * as hotelApi from '../src/api/hotels';
 import * as spotApi from '../src/api/spots';
 import { warmupBackend } from '../src/api/health';
 import { readOrderDraft } from '../src/api/itineraryDraft';
+import { activitiesLabel, totalLabel } from '../src/data/itineraryView';
 import { DayStartEditor } from '../components/DayStartEditor';
 import { SpotAddModal } from '../components/SpotAddModal';
 import WeavingLoader from '../components/design/WeavingLoader';
@@ -81,6 +82,12 @@ const SpotTimelineInfo: React.FC<{ spot: Spot }> = ({ spot: saved }) => {
 /** 予定の時刻が分からないときの文。分かっていれば null（仮の時刻を、確かな時刻に見せない） */
 const unknownTimeText = (planSpot: PlanSpot): string | null =>
   planSpot.timeUndecided ? '時刻は未定' : planSpot.timeUncertain ? '時刻は未確認' : null;
+
+/** 「滞在: 90分・買い物・食事」。分からない分があれば、確かな時間に見せない */
+const stayText = ({ spot, stayUnknown, activities = [] }: PlanSpot): string => {
+  const time = !stayUnknown ? `${spot.durationMinutes || 60}分` : activities.length > 0 ? totalLabel(activities) : '未定';
+  return `滞在: ${time}${activities.length > 0 ? `・${activitiesLabel(activities)}` : ''}`;
+};
 
 // 47 Prefectures Data grouped by Region
 const regions = [
@@ -250,7 +257,7 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
                       onChange={(e) => handleSpotEdit(spot.id, 'durationMinutes', parseInt(e.target.value) || 60)}
                       className="w-20 px-2 py-1 border border-gray-300 rounded text-sm"
                     />
-                    <span className="text-text-muted text-xs">分</span>
+                    <span className="text-text-muted text-xs">分{spot.stayUnknown && '＋未確認'}</span>
                   </div>
                 )}
                 <div className="flex items-center gap-2">
@@ -269,7 +276,7 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
                   {unknownTimeText(spot) ? unknownTimeText(spot) : spot.spot.category === 'Hotel' ? (
                     <>開始: {spot.startTime} - 終了: 翌日 (宿泊)</>
                   ) : (
-                    <>開始: {spot.startTime} - 終了: {calculateEndTime(spot.startTime || '09:00', editedSpots[spot.id]?.durationMinutes ?? spot.spot.durationMinutes ?? 60)}</>
+                    <>開始: {spot.startTime} - 終了: {spot.stayUnknown ? '未確認' : calculateEndTime(spot.startTime || '09:00', editedSpots[spot.id]?.durationMinutes ?? spot.spot.durationMinutes ?? 60)}</>
                   )}
                 </p>
               </div>
@@ -280,9 +287,9 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
                 </p>
               ) : (
                 <p className="text-text-muted font-medium text-sm mb-1">
-                  {unknownTimeText(spot) ?? `${spot.startTime} - ${calculateEndTime(spot.startTime || '09:00', spot.spot.durationMinutes || 60)}`}
+                  {unknownTimeText(spot) ?? (spot.stayUnknown ? `${spot.startTime} から` : `${spot.startTime} - ${calculateEndTime(spot.startTime || '09:00', spot.spot.durationMinutes || 60)}`)}
                   {' '}
-                  <span className="text-xs">(滞在: {spot.spot.durationMinutes || 60}分)</span>
+                  <span className="text-xs">({stayText(spot)})</span>
                 </p>
               )
             )}
@@ -1514,6 +1521,8 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
             ...updatedSpot.spot,
             durationMinutes: value
           };
+          // 本人が入れた時間なので、未確認ではなくなる
+          delete updatedSpot.stayUnknown;
         } else if (field === 'transportDuration') {
           updatedSpot.transportDuration = value;
         }
@@ -1975,17 +1984,17 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
             />
           )}
 
-          {/* 順番と日を変える画面へ */}
+          {/* 順番と過ごし方の画面へ */}
           {plan.revision !== undefined && plan.spots.length > 0 && (
             <div className="bg-white border border-gray-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-text-light">
-                {hasUnsavedEdits ? '編集中の変更を「更新」で保存すると、順番を変えられます。'
-                  : readOrderDraft(plan.id).length > 0 ? '順番の変更が、まだ保存されていません。'
-                  : '予定をほかの日や順番へ移せます。'}
+                {hasUnsavedEdits ? '編集中の変更を「更新」で保存すると、順番と過ごし方を変えられます。'
+                  : readOrderDraft(plan.id).length > 0 ? '順番や過ごし方の変更が、まだ保存されていません。'
+                  : '予定をほかの日や順番へ移したり、過ごし方と滞在時間を決めたりできます。'}
               </p>
               <button type="button" onClick={() => onNavigate(`/plan/${plan.id}/order`)} disabled={hasUnsavedEdits}
                 className="min-h-[48px] px-4 rounded-lg font-bold border border-gray-400 text-text-light disabled:opacity-50 disabled:cursor-not-allowed">
-                順番を変える
+                順番と過ごし方を変える
               </button>
             </div>
           )}
@@ -2043,9 +2052,9 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
                         </p>
                       ) : (
                         <p className="text-text-muted font-medium text-sm mb-1">
-                          {unknownTimeText(pSpot) ?? `${pSpot.startTime} - ${calculateEndTime(pSpot.startTime || '09:00', pSpot.spot.durationMinutes || 60)}`}
+                          {unknownTimeText(pSpot) ?? (pSpot.stayUnknown ? `${pSpot.startTime} から` : `${pSpot.startTime} - ${calculateEndTime(pSpot.startTime || '09:00', pSpot.spot.durationMinutes || 60)}`)}
                           {' '}
-                          <span className="text-xs">(滞在: {pSpot.spot.durationMinutes || 60}分)</span>
+                          <span className="text-xs">({stayText(pSpot)})</span>
                         </p>
                       )}
                       <h3 className="text-xl font-bold mb-1 flex items-center gap-2">
@@ -2677,7 +2686,7 @@ export const PlanEditor: React.FC<{ planId: string; onNavigate: (path: string) =
                     <SpotThumb src={item.spot.image} name={item.spot.name} className="w-16 h-16 rounded-lg" hideGooglePhoto={!AppConfig.MAP.IS_GOOGLE} />
                     <div className="flex-1 min-w-0 pointer-events-none">
                       <p className="font-bold truncate">{item.spot.name}</p>
-                      <p className="text-sm text-text-muted">滞在{item.spot.durationMinutes}分・{item.spot.category}</p>
+                      <p className="text-sm text-text-muted">{stayText(item)}・{item.spot.category}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button onClick={() => handleDelete(item.id)} className="w-8 h-8 flex items-center justify-center text-text-muted hover:bg-red-100 hover:text-red-500 rounded-full transition-colors"><span className="material-symbols-outlined">delete</span></button>

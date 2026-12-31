@@ -23,6 +23,13 @@ export interface TravelToNext {
   status: 'unknown' | 'estimated' | 'set';
 }
 
+/** その場所での過ごし方。本人の予定で、施設の案内ではない */
+export interface Activity {
+  name: string;
+  /** 分からなければ null */
+  minutes: number | null;
+}
+
 export interface ItineraryVisit {
   visit_id: string;
   number: number;
@@ -32,11 +39,15 @@ export interface ItineraryVisit {
   arrival: string | null;
   /** 移動や滞在が未確認で、正確な時刻を出せないときは null */
   start: string | null;
+  /** 終わる時刻。滞在が未確認なら null */
+  end: string | null;
   estimated_start: string;
   fixed_start: boolean;
   deadline: string | null;
+  /** stay_confirmed が false なら、分かっている分だけ */
   stay_minutes: number;
   stay_confirmed: boolean;
+  activities: Activity[];
   travel_to_next: TravelToNext | null;
   issues: ItineraryIssue[];
 }
@@ -65,8 +76,19 @@ export interface MoveChange {
   start_time?: string;
 }
 
+/** 滞在と過ごし方。minutes も undecided も無ければ、activities の合計が滞在になる（空なら今の滞在のまま） */
+export interface SetStayChange {
+  type: 'set_stay';
+  visit_id: string;
+  activities: Activity[];
+  minutes?: number;
+  /** 滞在時間をまだ決めない */
+  undecided?: true;
+}
+
 export type ItineraryChange =
   | MoveChange
+  | SetStayChange
   | { type: 'fix_start'; visit_id: string; start_time: string | null; fixed?: boolean };
 
 /** 1回の依頼に入れられる変更の数 */

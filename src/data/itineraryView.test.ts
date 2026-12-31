@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { ItineraryDay, ItineraryVisit } from '../api/itinerary';
-import { compareDays, dayLabel, lockedReason, readableTime, slotLabel, slotsFor, startLabel, travelLabel } from './itineraryView';
+import {
+  activitiesLabel, compareDays, dayLabel, lockedReason, readableTime, slotLabel, slotsFor, startLabel, stayEffect, stayLabel,
+  totalLabel, travelLabel,
+} from './itineraryView';
 
 const visit = (id: string, over: Partial<ItineraryVisit> = {}): ItineraryVisit => ({
   visit_id: id, number: 1, name: id, category: 'Culture', note: null, arrival: '10:00', start: '10:00',
-  estimated_start: '10:00', fixed_start: false, deadline: null, stay_minutes: 60, stay_confirmed: true,
+  estimated_start: '10:00', fixed_start: false, deadline: null, stay_minutes: 60, stay_confirmed: true, end: null, activities: [],
   travel_to_next: null, issues: [], ...over,
 });
 const day = (number: number, ...visits: ItineraryVisit[]): ItineraryDay => ({ day: number, continued_from: null, visits });
@@ -69,5 +72,30 @@ describe('変更の前と後', () => {
     expect(first.legs.map(l => [l.from.name, l.to.name, l.travel.minutes])).toEqual([['湖畔', '受付', null]]);
     expect(second.legs.map(l => [l.from.name, l.to.name])).toEqual([['港', '喫茶'], ['喫茶', '工房']]);
     expect(second.warnings).toEqual(['「工房」の締切に、20分遅れます。']);
+  });
+});
+
+describe('滞在と過ごし方', () => {
+  const shopping = { name: '買い物', minutes: 30 };
+  const meal = { name: '食事', minutes: 60 };
+  const craft = { name: '体験', minutes: null };
+  it('合計は、分からない分があれば確かな時間に見せない', () => {
+    expect([[shopping, meal], [shopping, meal, craft], [craft]].map(totalLabel)).toEqual(['90分', '90分＋時間未確認', '時間は未確認']);
+    expect(activitiesLabel([shopping, meal, craft])).toBe('買い物・食事 ほか1件');
+  });
+  it('分からない滞在に、並べるための分数を出さない', () => {
+    expect(stayLabel(visit('a'))).toBe('60分');
+    expect(stayLabel(visit('a', { stay_confirmed: false }))).toBe('時間は未定');
+    expect(stayLabel(visit('a', { stay_minutes: 60, stay_confirmed: false, activities: [meal, craft] }))).toBe('60分＋時間未確認');
+  });
+  it('すぐ次の予定は変わらなくても出し、その先は変わるものだけ。前からの遅れも残す', () => {
+    const late = { type: 'late_for_deadline' as const, minutes: 10, at_least: false };
+    const before = [day(1, visit('朝'), visit('館'), visit('受付', { fixed_start: true }), visit('店'), visit('宿', { arrival: '18:00' })), day(2, visit('市'))];
+    const after = [day(1, visit('朝'), visit('館'), visit('受付', { fixed_start: true, issues: [late] }), visit('店'), visit('宿', { arrival: '18:30' })),
+      { ...day(2, visit('市', { issues: [{ type: 'overlaps_previous_day' as const, minutes: 15, at_least: true }] })), continued_from: { visit_id: '館', until: '01:00', at_least: false } }];
+    const effect = stayEffect(before, after, '館');
+    expect(effect.following.map(f => [f.visit.name, f.before, f.after])).toEqual([['受付', '10:00', '10:00'], ['宿', '18:00', '18:30']]);
+    expect(effect.warnings).toEqual(['「受付」の締切に、10分遅れます。', '「市」が、前の日の予定と少なくとも15分重なります。']);
+    expect(effect.continues).toEqual({ day: 2, until: '01:00', atLeast: false });
   });
 });
