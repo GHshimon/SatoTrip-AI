@@ -15,7 +15,7 @@ import { FolderTree } from '../components/FolderTree';
 import * as folderApi from '../src/api/folders';
 import { PlanFolder } from '../types';
 import { GoogleMapsMark, SpotPhoto, SpotThumb } from '../components/SpotPhoto';
-import { OPEN_DATA_LICENSE_URL, openDataCredit } from '../src/data/openDataCredit';
+import { OpenDataCredit, OpenDataHours } from '../components/OpenDataInfo';
 
 // ── スポット表示ラベル（docs/design/SPOT_FIELD_SPEC.md §6 準拠）─────────────
 
@@ -52,8 +52,8 @@ const SpotFactInfo: React.FC<{ spot: Spot }> = ({ spot }) => {
   const hasPriceRange = spot.priceRangeMin != null && spot.priceRangeMax != null;
   const weekdayDescriptions = spot.openingHours?.weekdayDescriptions;
   const hasHours = Array.isArray(weekdayDescriptions) && weekdayDescriptions.length > 0;
-  const credit = openDataCredit(spot);
-  const hasAny = priceBand || hasHours || spot.website || spot.descriptionSource === 'ai' || credit;
+  const isOpenData = spot.source === 'open_data';
+  const hasAny = priceBand || hasHours || spot.website || spot.descriptionSource === 'ai' || isOpenData;
   if (!hasAny) return null;
   return (
     <div className="mt-3 space-y-2 text-xs text-text-muted" onClick={(e) => e.stopPropagation()}>
@@ -65,7 +65,8 @@ const SpotFactInfo: React.FC<{ spot: Spot }> = ({ spot }) => {
           )}
         </div>
       )}
-      {hasHours && (
+      <OpenDataHours spot={spot} />
+      {hasHours && !isOpenData && (
         <details className="rounded-md bg-gray-50 px-2 py-1">
           <summary className="cursor-pointer font-medium text-text-light">営業時間</summary>
           <ul className="mt-1 space-y-0.5">
@@ -93,13 +94,7 @@ const SpotFactInfo: React.FC<{ spot: Spot }> = ({ spot }) => {
           この紹介文はAIが生成した参考情報です。正確性・最新情報は保証されません。詳細は公式サイトでご確認ください。
         </p>
       )}
-      {credit && (
-        <p className="text-[11px] text-text-muted">
-          出典：
-          <a href={credit.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{credit.title}</a>
-          （<a href={OPEN_DATA_LICENSE_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">CC BY 4.0</a>）を加工して作成
-        </p>
-      )}
+      <OpenDataCredit spots={[spot]} />
     </div>
   );
 };

@@ -32,19 +32,23 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { SpotThumb } from '../components/SpotPhoto';
+import { OpenDataCredit, OpenDataHours, useCurrentOpenDataSpot } from '../components/OpenDataInfo';
 
 /**
  * スポットの一次情報（営業時間・公式サイト導線）をタイムライン詳細に控えめに表示する。
  * docs/design/SPOT_FIELD_SPEC.md §6 準拠。値がある項目のみ描画。
  * ページ冒頭にAI免責を常設しているため、営業時間の注記文は重複させない。
  */
-const SpotTimelineInfo: React.FC<{ spot: Spot }> = ({ spot }) => {
+const SpotTimelineInfo: React.FC<{ spot: Spot }> = ({ spot: saved }) => {
+  const spot = useCurrentOpenDataSpot(saved);
+  const isOpenData = spot.source === 'open_data';
   const weekdayDescriptions = spot.openingHours?.weekdayDescriptions;
   const hasHours = Array.isArray(weekdayDescriptions) && weekdayDescriptions.length > 0;
-  if (!hasHours && !spot.website) return null;
+  if (!hasHours && !spot.website && !isOpenData) return null;
   return (
     <div className="mt-2 space-y-1 text-xs text-text-muted">
-      {hasHours && (
+      <OpenDataHours spot={spot} />
+      {hasHours && !isOpenData && (
         <details className="rounded-md bg-gray-50 px-2 py-1">
           <summary className="cursor-pointer font-medium text-text-light">営業時間</summary>
           <ul className="mt-1 space-y-0.5">
@@ -66,6 +70,7 @@ const SpotTimelineInfo: React.FC<{ spot: Spot }> = ({ spot }) => {
           <p className="mt-1">予約可否・駐車場の有無は各施設へ直接ご確認ください。</p>
         </div>
       )}
+      <OpenDataCredit spots={[spot]} />
     </div>
   );
 };
@@ -295,9 +300,9 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
                     </span>
                   );
                 })
-              ) : (
+              ) : spot.spot.rating != null && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-text-muted text-[10px] rounded-full font-bold">
-                  4.8 <span className="material-symbols-outlined text-[10px] text-yellow-500 fill">star</span>
+                  {spot.spot.rating.toFixed(1)} <span className="material-symbols-outlined text-[10px] text-yellow-500 fill">star</span>
                 </span>
               )}
             </div>
@@ -2044,10 +2049,9 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
                               </span>
                             );
                           })
-                        ) : (
-                          // Fallback if no tags
+                        ) : pSpot.spot.rating != null && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-text-muted text-[10px] rounded-full font-bold">
-                            4.8 <span className="material-symbols-outlined text-[10px] text-yellow-500 fill">star</span>
+                            {pSpot.spot.rating.toFixed(1)} <span className="material-symbols-outlined text-[10px] text-yellow-500 fill">star</span>
                           </span>
                         )}
                       </div>

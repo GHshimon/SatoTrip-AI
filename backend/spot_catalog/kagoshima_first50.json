@@ -1275,13 +1275,7 @@
       "weekdays": [
        "月"
       ],
-      "if_holiday": "next_day",
-      "annual": [
-       [
-        "12-31",
-        "01-02"
-       ]
-      ]
+      "if_holiday": "next_day"
      },
      "status": "confirmed",
      "source_url": "https://ppp.seika-spc.co.jp/ishi/",
@@ -2583,7 +2577,7 @@
     },
     "closed": {
      "value": {
-      "text": "月〜金曜（祝日は営業）、12月29日〜1月3日",
+      "text": "月〜金曜（祝日は営業、第1・第3火曜は定休日とも案内）、12月29日〜1月3日",
       "weekdays": [
        "月",
        "火",

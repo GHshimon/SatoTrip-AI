@@ -181,6 +181,7 @@ def _new_visit(db: Session, plan: Plan, spot_id: str) -> engine.Visit:
             "category": spot.category or "Culture",
             "durationMinutes": spot.duration_minutes or engine.DEFAULT_STAY,
             "rating": spot.rating,
+            "source": spot.source,
             "image": spot.image or "",
             "price": spot.price,
             "tags": spot.tags or [],

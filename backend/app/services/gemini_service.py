@@ -70,6 +70,11 @@ def format_places_for_prompt(places: List[Dict[str, Any]], include_details: bool
             if isinstance(weekday_desc, list) and weekday_desc:
                 hours_str = " / ".join(str(d) for d in weekday_desc)
                 formatted.append(f"  営業時間: {hours_str[:200]}")
+            # 公開データのスポットは、曜日で表せない休み（年末年始、第3月曜など）も持つ
+            if opening_hours.get("closedText"):
+                formatted.append(f"  休み: {opening_hours['closedText']}")
+            for closure in opening_hours.get("closures") or []:
+                formatted.append(f"  臨時の休み: {closure['scope']} {closure['from']}〜{closure['to'] or '未定'}")
 
         # 詳細情報（include_details=True の場合のみ）
         if include_details:

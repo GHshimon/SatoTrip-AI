@@ -123,14 +123,26 @@ def _urls(spot):
 # --- 今の画面で使える形にする -----------------------------------------------
 
 def opening_hours(spot):
-    """曜日ごとの表示。開店と閉店がそろい、受付などの条件つきでないときだけ作る"""
-    hours = spot["facts"]["hours"]["value"]
-    if not hours or hours.get("label") or not (hours["open"] and hours["close"]):
-        return None
-    closed = spot["facts"]["closed"]["value"] or {}
-    days = closed.get("weekdays", [])
-    return {"weekdayDescriptions": [
-        f"{day}曜日: " + ("定休日" if day in days else f'{hours["open"]}～{hours["close"]}') for day in WEEKDAYS]}
+    """画面とプランづくりに出す時間と休み（src/data/spotHours.ts が読む）
+
+    曜日の表だけでは年末年始や「第3月曜」の休みが抜けるので、休みの文と臨時休館を必ず一緒に入れる。
+    曜日の表は、開店と閉店がそろい、受付などの条件つきでないときだけ作る。
+    """
+    hours, closed = spot["facts"]["hours"]["value"], spot["facts"]["closed"]["value"] or {}
+    result = {
+        "hoursText": hours_text(spot) if hours else None,
+        "closedText": closed.get("text"),
+        "annualClosed": closed.get("annual", []),
+        "closures": [{"from": c["from"], "to": c["to"], "scope": c["scope"], "isFull": c["scope"] in FULL_SCOPES,
+                      "reason": c["reason"]} for c in spot["closures"]],
+        "checkedOn": min((spot["facts"][f]["checked_at"] for f in ("hours", "closed")
+                          if spot["facts"][f].get("checked_at")), default=None),
+    }
+    if hours and not hours.get("label") and hours["open"] and hours["close"]:
+        days = closed.get("weekdays", [])
+        result["weekdayDescriptions"] = [
+            f"{day}曜日: " + ("定休日" if day in days else f'{hours["open"]}～{hours["close"]}') for day in WEEKDAYS]
+    return result
 
 
 def business_status(spot, today):

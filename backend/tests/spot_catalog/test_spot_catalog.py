@@ -11,6 +11,7 @@ import csv
 import datetime as dt
 import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -75,9 +76,20 @@ def test_same_row_twice_is_found(catalog):
 def test_opening_hours_only_when_certain(catalog):
     hours = sc.opening_hours(find(catalog, "ミュージアム知覧"))["weekdayDescriptions"]
     assert hours[0] == "月曜日: 09:00～17:00" and hours[2] == "水曜日: 定休日" and len(hours) == 7
-    assert sc.opening_hours(find(catalog, "照國神社")) is None                     # 受付時間だけ
-    assert sc.opening_hours(find(catalog, "「桜島」溶岩なぎさ公園足湯")) is None   # 日没まで
-    assert sc.opening_hours(find(catalog, "丸尾滝")) is None                       # 未確認
+    for name in ("照國神社", "「桜島」溶岩なぎさ公園足湯", "丸尾滝"):  # 受付時間だけ、日没まで、未確認
+        assert "weekdayDescriptions" not in sc.opening_hours(find(catalog, name))
+
+
+def test_every_closure_reaches_the_screen(catalog):
+    for spot in catalog["spots"]:
+        shown, closed = sc.opening_hours(spot), spot["facts"]["closed"]["value"]
+        assert shown["closedText"] == (closed and closed["text"]) and len(shown["closures"]) == len(spot["closures"])
+        # 年をまたぐ休みが文にあれば、日付でも持っている（「今日は休みの期間です」に使う）。
+        # 公園はいつでも入れて記念館だけが休む石橋記念公園は別
+        if closed and not closed["text"].startswith("記念館は") and re.search(r"12月\d+日〜1月\d+日", closed["text"]) and "営業" not in closed["text"]:
+            assert shown["annualClosed"], spot["name"]
+    zoo = sc.opening_hours(find(catalog, "鹿児島市平川動物公園"))
+    assert zoo["closedText"] == "12月29日〜1月1日" and zoo["annualClosed"] == [["12-29", "01-01"]]
 
 
 def test_business_status_follows_long_full_closures(catalog):
