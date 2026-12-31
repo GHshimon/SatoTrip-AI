@@ -17,10 +17,10 @@ def rebuild():
     return rb.load()
 
 
-def test_17_spots_pass_and_wait_for_approval(rebuild):
+def test_17_spots_pass_and_9_are_approved(rebuild):
     assert rb.check(rebuild) == []
     assert (len(rebuild["spots"]), len(rebuild["hide"])) == (9, 8)
-    assert {s["approval"] for s in rebuild["spots"]} <= {"pending", "approved"}
+    assert {s["approval"] for s in rebuild["spots"]} == {"approved"}
     new = {s["name"] for s in rebuild["spots"]}
     assert not new & {s["name"] for s in sc.load()["spots"]}
 
@@ -84,8 +84,6 @@ def dump(table, columns="*"):
 
 @needs_postgres
 def test_sql_rebuilds_hides_and_rolls_back(rebuild):
-    for spot in rebuild["spots"]:
-        spot["approval"] = "approved"
     old = prepare(rebuild)
     spots_before, plans_before = dump("spots"), dump("plans")
     psql(rb.to_sql(rebuild, TODAY))
@@ -137,6 +135,8 @@ def test_sql_rebuilds_hides_and_rolls_back(rebuild):
 def test_plans_can_be_left_alone_and_edited_plans_survive_rollback(rebuild):
     prepare(rebuild)
     before = dump("plans")
+    for spot in rebuild["spots"]:
+        spot["approval"] = "pending"
     psql(rb.to_sql(rebuild, TODAY, plans=False))
     assert dump("plans") == before
     # 承認前なら、作り直しても一覧に出ない

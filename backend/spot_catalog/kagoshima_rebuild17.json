@@ -22,7 +22,7 @@
    "city": "鹿児島市",
    "category": "Food",
    "description": "鹿児島の黒豚しゃぶしゃぶの店。",
-   "approval": "pending",
+   "approval": "approved",
    "keep_photo": true,
    "facts": {
     "address": {
@@ -94,7 +94,7 @@
    "city": "鹿児島市",
    "category": "Food",
    "description": "鹿児島中央駅のアミュプラザ地下1階にある寿司店。",
-   "approval": "pending",
+   "approval": "approved",
    "keep_photo": true,
    "facts": {
     "address": {
@@ -157,7 +157,7 @@
    "city": "鹿児島市",
    "category": "Food",
    "description": "鹿児島名物のかき氷「白熊」の店。1階がカフェ、2階がレストランです。",
-   "approval": "pending",
+   "approval": "approved",
    "keep_photo": true,
    "facts": {
     "address": {
@@ -241,7 +241,7 @@
    "city": "指宿市",
    "category": "HotSpring",
    "description": "指宿の温泉旅館。日帰りでも砂むし風呂と元禄風呂に入れます。",
-   "approval": "pending",
+   "approval": "approved",
    "keep_photo": true,
    "facts": {
     "address": {
@@ -343,7 +343,7 @@
    "city": "指宿市",
    "category": "HotSpring",
    "description": "指宿の海沿いにある温泉旅館。9階に天空野天風呂があります。",
-   "approval": "pending",
+   "approval": "approved",
    "keep_photo": true,
    "facts": {
     "address": {
@@ -404,7 +404,7 @@
    "city": "指宿市",
    "category": "HotSpring",
    "description": "指宿の湯の浜にある温泉旅館。",
-   "approval": "pending",
+   "approval": "approved",
    "keep_photo": true,
    "facts": {
     "address": {
@@ -468,7 +468,7 @@
    "city": "指宿市",
    "category": "HotSpring",
    "description": "錦江湾に面した温泉ホテル。海辺で砂むし温泉に入れます。",
-   "approval": "pending",
+   "approval": "approved",
    "keep_photo": true,
    "facts": {
     "address": {
@@ -534,7 +534,7 @@
    "city": "鹿児島市",
    "category": "HotSpring",
    "description": "鹿児島市吉野の公衆浴場。",
-   "approval": "pending",
+   "approval": "approved",
    "keep_photo": false,
    "facts": {
     "address": {
@@ -589,7 +589,7 @@
    "city": "鹿児島市",
    "category": "Nature",
    "description": "体育館やパークゴルフ場、遊具がある広い公園。",
-   "approval": "pending",
+   "approval": "approved",
    "keep_photo": true,
    "facts": {
     "address": {
