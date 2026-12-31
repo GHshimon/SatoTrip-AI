@@ -1,3 +1,4 @@
+import type { SpotClosure } from './src/data/spotHours';
 
 export interface User {
   id: string;
@@ -78,7 +79,19 @@ export interface Spot {
   /** OPERATIONAL|CLOSED_TEMPORARILY|CLOSED_PERMANENTLY */
   businessStatus?: string | null;
   /** regularOpeningHours（曜日別説明と periods） */
-  openingHours?: { weekdayDescriptions?: string[]; periods?: any[] } | null;
+  openingHours?: {
+    weekdayDescriptions?: string[];
+    periods?: any[];
+    // ここから下は公開データ（source が 'open_data'）のスポットだけ。画面には src/data/spotHours.ts を通して出す
+    hoursText?: string | null;
+    closedText?: string | null;
+    /** 毎年の休み。['12-29', '01-01'] の形 */
+    annualClosed?: [string, string][];
+    closures?: SpotClosure[];
+    checkedOn?: string | null;
+  } | null;
+  /** スポットの出所。'open_data' は自治体の公開データで、出典の表示が必須 */
+  source?: string | null;
   /** 紹介文の出所（'ai'|'manual'|'places'）。'ai' の時は免責ラベルを表示 */
   descriptionSource?: string | null;
   /** verified|needs_review|rejected|unverified */

@@ -193,6 +193,7 @@ def add_hotels_to_plan_spots(
                         "durationMinutes": 0,
                         # rating は一次ソース（Places）由来のみ。捏造値は入れず None を許容する。
                         "rating": hotel_spot.rating,
+                        "source": hotel_spot.source,
                         "image": hotel_spot.image or "",
                         "price": hotel_spot.price,
                         "tags": hotel_spot.tags or [],
@@ -250,6 +251,7 @@ def add_hotels_to_plan_spots(
                         "durationMinutes": 0,  # 宿泊施設は滞在時間を計算しない
                         # rating は一次ソース（Places）由来のみ。捏造値は入れず None を許容する。
                         "rating": hotel_spot.rating,
+                        "source": hotel_spot.source,
                         "image": hotel_spot.image or "",
                         "price": hotel_spot.price,
                         "tags": hotel_spot.tags or [],
@@ -317,6 +319,8 @@ def convert_generated_spots_to_plan_spots(
                 "durationMinutes": matched_spot.duration_minutes or spot_data.get("durationMinutes", 60),
                 # rating は一次ソース（Places）由来のみ。捏造値は入れず None を許容する。
                 "rating": matched_spot.rating,
+                # 公開データのスポットは、プランの画面でも出典の表示が要る
+                "source": matched_spot.source,
                 "image": matched_spot.image or "",
                 "tags": matched_spot.tags or spot_data.get("tags", []),
                 "location": {

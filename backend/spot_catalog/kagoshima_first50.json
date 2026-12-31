@@ -1,0 +1,3419 @@
+{
+ "version": 1,
+ "prepared_on": "2026-12-31",
+ "datasets": {
+  "462012_kankojoho": {
+   "municipality": "鹿児島市",
+   "title": "観光情報",
+   "url": "https://data.bodik.jp/dataset/462012_kankojoho",
+   "license": "CC BY 4.0",
+   "resource_id": "4239ff22-f77a-41a1-a86c-e02f10cfa5c7",
+   "updated": "2025-03-31"
+  },
+  "462187_tourism": {
+   "municipality": "霧島市",
+   "title": "観光施設一覧",
+   "url": "https://data.bodik.jp/dataset/462187_tourism",
+   "license": "CC BY 4.0",
+   "resource_id": "af806b64-eadf-416c-bd71-dbd586e51967",
+   "updated": "2026-06-02"
+  },
+  "462233_tourism": {
+   "municipality": "南九州市",
+   "title": "南九州市 観光施設一覧",
+   "url": "https://data.bodik.jp/dataset/462233_tourism",
+   "license": "CC BY 4.0",
+   "resource_id": "b03fdf85-46ab-4ac5-91cb-a64a04932608",
+   "updated": "2022-10-11"
+  },
+  "462012_aed-shi": {
+   "municipality": "鹿児島市",
+   "title": "AED設置施設（市）",
+   "url": "https://data.bodik.jp/dataset/462012_aed-shi",
+   "license": "CC BY 4.0",
+   "resource_id": "78679d1b-2dfd-495a-89e2-8717987c3bed",
+   "updated": "2024-05-09"
+  },
+  "462012_aed-kuniken": {
+   "municipality": "鹿児島市",
+   "title": "AED設置施設（国・県）",
+   "url": "https://data.bodik.jp/dataset/462012_aed-kuniken",
+   "license": "CC BY 4.0",
+   "resource_id": "f9c90c11-0ea1-4c3a-94f0-b8744141dce2",
+   "updated": "2024-05-09"
+  },
+  "46201_aed-minkan": {
+   "municipality": "鹿児島市",
+   "title": "AED設置施設（民間）",
+   "url": "https://data.bodik.jp/dataset/46201_aed-minkan",
+   "license": "CC BY 4.0",
+   "resource_id": "52d38347-776e-4ac7-ac4f-e76e1c318da7",
+   "updated": "2024-05-09"
+  },
+  "462012_kankocho-kyoikubunka": {
+   "municipality": "鹿児島市",
+   "title": "官公庁・公共施設（教育・文化施設）",
+   "url": "https://data.bodik.jp/dataset/462012_kankocho-kyoikubunka",
+   "license": "CC BY 4.0",
+   "resource_id": "4610242b-92c4-4fa0-912f-c8eafa364e70",
+   "updated": "2024-04-08"
+  },
+  "46201_koen": {
+   "municipality": "鹿児島市",
+   "title": "公園",
+   "url": "https://data.bodik.jp/dataset/46201_koen",
+   "license": "CC BY 4.0",
+   "resource_id": "15508c10-11a0-4bfe-b2a8-adf2c47057f0",
+   "updated": "2025-03-31"
+  }
+ },
+ "spots": [
+  {
+   "key": "462012_kankojoho:4",
+   "dataset": "462012_kankojoho",
+   "row": "4",
+   "name": "名勝 仙巌園",
+   "city": "鹿児島市",
+   "category": "History",
+   "description": "島津家の別邸として築かれた庭園。桜島を望みます。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市吉野町9700-1",
+     "status": "confirmed",
+     "source_url": "https://www.senganen.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-247-1551",
+     "status": "confirmed",
+     "source_url": "https://www.senganen.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.senganen.jp/",
+     "status": "confirmed",
+     "source_url": "https://www.senganen.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "last_entry": "16:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.senganen.jp/about/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "3月第1日曜（鹿児島マラソン）。ほかは無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.senganen.jp/about/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般1,600円、小中高生800円（尚古集成館と共通）",
+     "status": "confirmed",
+     "source_url": "https://www.senganen.jp/about/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.617462,
+      "lng": 130.57709
+     },
+     "status": "open_data_only",
+     "dataset": "46201_aed-minkan",
+     "note": "受付の位置"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "トップページは「年中無休」、営業案内は3月第1日曜を休業と記載。詳しい営業案内を採用。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:18",
+   "dataset": "462012_kankojoho",
+   "row": "18",
+   "name": "尚古集成館",
+   "city": "鹿児島市",
+   "category": "Culture",
+   "description": "島津家の歴史と近代化を紹介する博物館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市吉野町9698-1",
+     "status": "confirmed",
+     "source_url": "https://www.shuseikan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-247-1511",
+     "status": "confirmed",
+     "source_url": "https://www.shuseikan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.shuseikan.jp/",
+     "status": "confirmed",
+     "source_url": "https://www.shuseikan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.shuseikan.jp/visit/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "3月第1日曜（鹿児島マラソン）"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.shuseikan.jp/visit/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般1,600円、小中高生800円（仙巌園と共通）",
+     "status": "confirmed",
+     "source_url": "https://www.shuseikan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462012_kankojoho:7",
+   "dataset": "462012_kankojoho",
+   "row": "7",
+   "name": "旧鹿児島紡績所技師館（異人館）",
+   "city": "鹿児島市",
+   "category": "History",
+   "description": "紡績工場の技師のために建てられた洋館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市吉野町9685-15",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kanri/bunkazai/shisetsu/kanko/048.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-247-3401",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kanri/bunkazai/shisetsu/kanko/048.html",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.city.kagoshima.lg.jp/kyoiku/kanri/bunkazai/shisetsu/kanko/048.html",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kanri/bunkazai/shisetsu/kanko/048.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kanri/bunkazai/shisetsu/kanko/048.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "年中無休（年末年始も営業）"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kanri/bunkazai/shisetsu/kanko/048.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般400円（市民300円）",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kanri/bunkazai/shisetsu/kanko/048.html",
+     "checked_at": "2026-12-31",
+     "note": "一般以外の料金は未確認"
+    },
+    "position": {
+     "value": {
+      "lat": 31.615735,
+      "lng": 130.574301
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462012_kankojoho:3",
+   "dataset": "462012_kankojoho",
+   "row": "3",
+   "name": "照國神社",
+   "city": "鹿児島市",
+   "category": "History",
+   "description": "島津斉彬をまつる神社。無料の資料館があります。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市照国町19-35",
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10026",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-222-1820",
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10026",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://terukunijinja.jp/",
+     "status": "confirmed",
+     "source_url": "https://terukunijinja.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "16:30",
+      "label": "受付"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10026",
+     "checked_at": "2026-12-31",
+     "note": "参拝時間は公式サイトで見つからず"
+    },
+    "closed": {
+     "value": {
+      "text": "無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10026",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "資料館は無料",
+     "status": "confirmed",
+     "source_url": "https://terukunijinja.jp/museum/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.594304,
+      "lng": 130.550607
+     },
+     "status": "open_data_only",
+     "dataset": "46201_aed-minkan",
+     "note": "社務所の位置"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "資料館は9:00〜16:00（入館15:30まで）、12月31日休館。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:16",
+   "dataset": "462012_kankojoho",
+   "row": "16",
+   "name": "鹿児島県歴史・美術センター 黎明館",
+   "city": "鹿児島市",
+   "category": "Culture",
+   "description": "鹿児島城跡に立つ、鹿児島の歴史と美術の博物館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市城山町7-2",
+     "status": "confirmed",
+     "source_url": "https://www.pref.kagoshima.jp/reimeikan/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-222-5100",
+     "status": "confirmed",
+     "source_url": "https://www.pref.kagoshima.jp/reimeikan/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.pref.kagoshima.jp/reimeikan/",
+     "status": "confirmed",
+     "source_url": "https://www.pref.kagoshima.jp/reimeikan/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "18:00",
+      "last_entry": "17:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.pref.kagoshima.jp/ab23/reimeikan/annnai/kaikanjikan/riyouannai.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（祝日は翌平日）、毎月25日（土日祝は開館）、12月31日〜1月2日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_weekday",
+      "annual": [
+       [
+        "12-31",
+        "01-02"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.pref.kagoshima.jp/ab23/reimeikan/annnai/kaikanjikan/riyouannai.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般430円、高校・大学生270円、小中学生160円（常設展示）",
+     "status": "confirmed",
+     "source_url": "https://www.pref.kagoshima.jp/ab23/reimeikan/annnai/kaikanjikan/riyouannai.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.598546,
+      "lng": 130.554819
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-kuniken"
+    }
+   },
+   "closures": [
+    {
+     "from": "2026-12-01",
+     "to": "2027-04-26",
+     "scope": "常設展示室2階",
+     "reason": "照明の工事",
+     "source_url": "https://www.pref.kagoshima.jp/reimeikan/2ftemporarysuspension.html"
+    }
+   ],
+   "notes": [
+    "工事の終わりは日本語の案内が4月26日、英語の案内が4月25日。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:22",
+   "dataset": "462012_kankojoho",
+   "row": "22",
+   "name": "維新ふるさと館",
+   "city": "鹿児島市",
+   "category": "Culture",
+   "description": "明治維新と薩摩の人々を紹介する施設。",
+   "approval": "pending",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市加治屋町23-1",
+     "status": "confirmed",
+     "source_url": "https://ishinfurusatokan.info/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-239-7700",
+     "status": "confirmed",
+     "source_url": "https://ishinfurusatokan.info/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://ishinfurusatokan.info/",
+     "status": "confirmed",
+     "source_url": "https://ishinfurusatokan.info/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "last_entry": "16:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://ishinfurusatokan.info/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "年中無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://ishinfurusatokan.info/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.584636,
+      "lng": 130.547805
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [
+    {
+     "from": "2026-11-24",
+     "to": "2027-01-22",
+     "scope": "全館",
+     "reason": "リニューアル工事",
+     "source_url": "https://ishinfurusatokan.info/2026kyukan/"
+    }
+   ],
+   "notes": [
+    "料金は公式サイトのトップになく未確認。工事のあと変わる可能性あり。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:21",
+   "dataset": "462012_kankojoho",
+   "row": "21",
+   "name": "かごしま近代文学館",
+   "city": "鹿児島市",
+   "category": "Culture",
+   "description": "鹿児島にゆかりのある作家と作品を紹介する文学館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市城山町5-1",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-226-7771",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.k-kb.or.jp/kinmeru/",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:30",
+      "close": "18:00",
+      "last_entry": "17:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "火曜（休日は翌日）、12月29日〜1月1日",
+      "weekdays": [
+       "火"
+      ],
+      "if_holiday": "next_day",
+      "annual": [
+       [
+        "12-29",
+        "01-01"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般600円、高校・大学生450円、小中学生300円（市民は割引、両館共通券あり）",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.596274,
+      "lng": 130.552526
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "外壁工事で、2027年2月下旬まで駐車場の一部が使えない。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:20",
+   "dataset": "462012_kankojoho",
+   "row": "20",
+   "name": "かごしまメルヘン館",
+   "city": "鹿児島市",
+   "category": "Culture",
+   "description": "童話や絵本の世界で遊べる施設。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市城山町5-1",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-226-7771",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.k-kb.or.jp/kinmeru/",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:30",
+      "close": "18:00",
+      "last_entry": "17:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "火曜（休日は翌日）、12月29日〜1月1日",
+      "weekdays": [
+       "火"
+      ],
+      "if_holiday": "next_day",
+      "annual": [
+       [
+        "12-29",
+        "01-01"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般600円、高校・大学生450円、小中学生300円（市民は割引、両館共通券あり）",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/kinmeru/guidance/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.596274,
+      "lng": 130.552526
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "外壁工事で、2027年2月下旬まで駐車場の一部が使えない。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:72",
+   "dataset": "462012_kankojoho",
+   "row": "72",
+   "name": "鹿児島市立美術館",
+   "city": "鹿児島市",
+   "category": "Art",
+   "description": "鹿児島ゆかりの作家などの作品を展示する美術館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市城山町4-36",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/artmuseum/about.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-224-3400",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/artmuseum/about.html",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.city.kagoshima.lg.jp/artmuseum/",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/artmuseum/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:30",
+      "close": "18:00",
+      "last_entry": "17:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/artmuseum/about.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（祝日は翌平日）、12月29日〜1月1日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_weekday",
+      "annual": [
+       [
+        "12-29",
+        "01-01"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/artmuseum/about.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.595815,
+      "lng": 130.55338
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [
+    {
+     "from": "2026-12-28",
+     "to": "2027-01-01",
+     "scope": "全館",
+     "reason": "年末年始",
+     "source_url": "https://www.city.kagoshima.lg.jp/artmuseum/"
+    }
+   ],
+   "notes": [
+    "年末の休みは、ふだんの案内が12月29日から、今年のお知らせが12月28日から。お知らせを採用。",
+    "料金は画像だけで未確認。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:26",
+   "dataset": "462012_kankojoho",
+   "row": "26",
+   "name": "いおワールドかごしま水族館",
+   "city": "鹿児島市",
+   "category": "Experience",
+   "description": "鹿児島の海の生きものに出会える水族館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市本港新町3-1",
+     "status": "confirmed",
+     "source_url": "https://ioworld.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-226-2233",
+     "status": "confirmed",
+     "source_url": "https://ioworld.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://ioworld.jp/",
+     "status": "confirmed",
+     "source_url": "https://ioworld.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:30",
+      "close": "18:00",
+      "last_entry": "17:00",
+      "note": "大型連休、夏休みの土日、お盆などは21:00まで"
+     },
+     "status": "confirmed",
+     "source_url": "https://ioworld.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "12月第1月曜から4日間"
+     },
+     "status": "confirmed",
+     "source_url": "https://ioworld.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "高校生以上2,000円、小中学生1,000円",
+     "status": "confirmed",
+     "source_url": "https://ioworld.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.59608,
+      "lng": 130.564518
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462012_kankojoho:25",
+   "dataset": "462012_kankojoho",
+   "row": "25",
+   "name": "鹿児島市平川動物公園",
+   "city": "鹿児島市",
+   "category": "Experience",
+   "description": "遊園地もある動物園。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市平川町5669-1",
+     "status": "confirmed",
+     "source_url": "https://hirakawazoo.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-261-2326",
+     "status": "confirmed",
+     "source_url": "https://hirakawazoo.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://hirakawazoo.jp/",
+     "status": "confirmed",
+     "source_url": "https://hirakawazoo.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "last_entry": "16:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://hirakawazoo.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "12月29日〜1月1日",
+      "annual": [
+       [
+        "12-29",
+        "01-01"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://hirakawazoo.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "高校生以上1,000円（市民750円）、小中学生200円（市民150円）",
+     "status": "confirmed",
+     "source_url": "https://hirakawazoo.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.462945,
+      "lng": 130.501908
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462012_kankojoho:23",
+   "dataset": "462012_kankojoho",
+   "row": "23",
+   "name": "桜島ビジターセンター",
+   "city": "鹿児島市",
+   "category": "Nature",
+   "description": "桜島の噴火と自然を紹介する小さな博物館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市桜島横山町1722-29",
+     "status": "confirmed",
+     "source_url": "https://visitor.sakurajima.gr.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-293-2443",
+     "status": "confirmed",
+     "source_url": "https://visitor.sakurajima.gr.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://visitor.sakurajima.gr.jp/",
+     "status": "confirmed",
+     "source_url": "https://visitor.sakurajima.gr.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://visitor.sakurajima.gr.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "年中無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://visitor.sakurajima.gr.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "無料",
+     "status": "confirmed",
+     "source_url": "https://visitor.sakurajima.gr.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "公開データの公式サイトは開けず、今のサイトに直した。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:33",
+   "dataset": "462012_kankojoho",
+   "row": "33",
+   "name": "湯之平展望所",
+   "city": "鹿児島市",
+   "category": "ScenicView",
+   "description": "桜島の中腹にある展望所。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市桜島小池町1025",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kanshin/shisetsu/kanko/010.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-216-1327",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kanshin/shisetsu/kanko/010.html",
+     "checked_at": "2026-12-31",
+     "open_data_value": "099-298-5111"
+    },
+    "website": {
+     "value": "https://www.city.kagoshima.lg.jp/kanshin/shisetsu/kanko/010.html",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kanshin/shisetsu/kanko/010.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": null,
+      "close": null,
+      "label": "見学自由",
+      "note": "売店は9:00〜17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10025",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "年中無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kanshin/shisetsu/kanko/010.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462012_kankojoho:34",
+   "dataset": "462012_kankojoho",
+   "row": "34",
+   "name": "有村溶岩展望所",
+   "city": "鹿児島市",
+   "category": "ScenicView",
+   "description": "桜島の溶岩原に作られた展望所。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市有村町952",
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10046",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-216-1327",
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10046",
+     "checked_at": "2026-12-31",
+     "open_data_value": "099-298-5111"
+    },
+    "website": {
+     "value": "https://www.kagoshima-yokanavi.jp/spot/10046",
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10046",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.553746,
+      "lng": 130.668054
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi",
+     "note": "レストハウスの位置"
+    },
+    "hours": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462012_kankojoho:38",
+   "dataset": "462012_kankojoho",
+   "row": "38",
+   "name": "道の駅桜島 火の島めぐみ館",
+   "city": "鹿児島市",
+   "category": "Shopping",
+   "description": "桜島の特産品と食事の道の駅。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市桜島横山町1722-48",
+     "status": "confirmed",
+     "source_url": "https://www.megumikan.jp/",
+     "checked_at": "2026-12-31",
+     "open_data_value": "鹿児島県鹿児島市桜島横山1722-48"
+    },
+    "phone": {
+     "value": "099-245-2011",
+     "status": "confirmed",
+     "source_url": "https://www.megumikan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.megumikan.jp/",
+     "status": "confirmed",
+     "source_url": "https://www.megumikan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "note": "レストランは平日11:00〜14:30、土日祝11:00〜15:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.megumikan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "第3月曜（祝日は翌日）。レストランは月曜"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.megumikan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.58939,
+      "lng": 130.598791
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-01",
+     "scope": "全館",
+     "reason": "元日",
+     "source_url": "https://www.megumikan.jp/"
+    }
+   ],
+   "notes": [
+    "12月31日は17時まで。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:58",
+   "dataset": "462012_kankojoho",
+   "row": "58",
+   "name": "「桜島」溶岩なぎさ公園足湯",
+   "city": "鹿児島市",
+   "category": "Relax",
+   "description": "桜島と海を眺める足湯。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市桜島横山町1722-3",
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10022",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-298-5111",
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.kagoshima-yokanavi.jp/spot/10022",
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10022",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": null,
+      "note": "日没まで"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10022",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10022",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "清掃で終日休む日があるため、お知らせも見る。"
+   ]
+  },
+  {
+   "key": "462012_kankojoho:19",
+   "dataset": "462012_kankojoho",
+   "row": "19",
+   "name": "西郷南洲顕彰館",
+   "city": "鹿児島市",
+   "category": "History",
+   "description": "西郷隆盛の生涯を紹介する資料館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市上竜尾町2-1",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kyoiku/syogaigaku/shisetsu/kanko/047.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-247-1100",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kyoiku/syogaigaku/shisetsu/kanko/047.html",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.city.kagoshima.lg.jp/kyoiku/kyoiku/syogaigaku/shisetsu/kanko/047.html",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kyoiku/syogaigaku/shisetsu/kanko/047.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kyoiku/syogaigaku/shisetsu/kanko/047.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（休日は翌平日）、12月29日〜1月1日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_weekday",
+      "annual": [
+       [
+        "12-29",
+        "01-01"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kyoiku/syogaigaku/shisetsu/kanko/047.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般400円（市民300円）、小中学生200円（市民150円）",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kyoiku/kyoiku/syogaigaku/shisetsu/kanko/047.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.605914,
+      "lng": 130.558185
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462012_kankojoho:37",
+   "dataset": "462012_kankojoho",
+   "row": "37",
+   "name": "石橋記念公園・石橋記念館",
+   "city": "鹿児島市",
+   "category": "History",
+   "description": "甲突川にあった石橋を移して残す公園と記念館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市浜町1-3",
+     "status": "confirmed",
+     "source_url": "https://ppp.seika-spc.co.jp/ishi/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-248-6661",
+     "status": "confirmed",
+     "source_url": "https://ppp.seika-spc.co.jp/ishi/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://ppp.seika-spc.co.jp/ishi/",
+     "status": "confirmed",
+     "source_url": "https://ppp.seika-spc.co.jp/ishi/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "note": "7・8月は19:00まで。公園はいつでも入れる"
+     },
+     "status": "confirmed",
+     "source_url": "https://ppp.seika-spc.co.jp/ishi/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "記念館は月曜（休日は翌日）、12月31日〜1月2日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_day"
+     },
+     "status": "confirmed",
+     "source_url": "https://ppp.seika-spc.co.jp/ishi/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.604155,
+      "lng": 130.567654
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-kuniken"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [
+    {
+     "from": "2026-12-31",
+     "to": "2027-01-02",
+     "scope": "記念館",
+     "reason": "年末年始",
+     "source_url": "https://ppp.seika-spc.co.jp/ishi/?p=9856"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "key": "462012_kankojoho:17",
+   "dataset": "462012_kankojoho",
+   "row": "17",
+   "name": "ふるさと考古歴史館",
+   "city": "鹿児島市",
+   "category": "Culture",
+   "description": "旧石器時代からの鹿児島市の歴史を学ぶ体験型の博物館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市下福元町3763-1",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/koukokan/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-266-0696",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/koukokan/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.k-kb.or.jp/koukokan/",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/koukokan/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/koukokan/info.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（休日は翌平日）、12月29日〜1月1日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_weekday",
+      "annual": [
+       [
+        "12-29",
+        "01-01"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/koukokan/info.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "高校生以上450円、小中学生220円",
+     "status": "confirmed",
+     "source_url": "https://www.k-kb.or.jp/koukokan/info.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.510977,
+      "lng": 130.500078
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462012_kankojoho:32",
+   "dataset": "462012_kankojoho",
+   "row": "32",
+   "name": "城山（城山展望台・城山自然遊歩道）",
+   "city": "鹿児島市",
+   "category": "ScenicView",
+   "description": "市街地と桜島を見渡す展望台と遊歩道。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市城山町",
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10002",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-216-1366",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kensetu/kensetukanri/kouenryokuka/bunka/sports/shisetsu/sagaso/tenbodai.html",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.kagoshima-yokanavi.jp/spot/10002",
+     "status": "confirmed",
+     "source_url": "https://www.kagoshima-yokanavi.jp/spot/10002",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.596456,
+      "lng": 130.549986
+     },
+     "status": "open_data_only",
+     "dataset": "46201_koen",
+     "note": "城山公園の位置"
+    },
+    "hours": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AC0000001",
+   "dataset": "462187_tourism",
+   "row": "011AC0000001",
+   "name": "霧島神宮",
+   "city": "霧島市",
+   "category": "History",
+   "description": "霧島の山のふもとにある神社。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市霧島田口2608-5",
+     "status": "confirmed",
+     "source_url": "https://kirishimajingu.or.jp/access/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-57-0001",
+     "status": "confirmed",
+     "source_url": "https://kirishimajingu.or.jp/access/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.858658,
+      "lng": 130.871367
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://kirishimajingu.or.jp/",
+     "status": "confirmed",
+     "source_url": "https://kirishimajingu.or.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": null,
+      "close": null,
+      "label": "参拝自由",
+      "note": "授与所は8:00〜17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://kirishimajingu.or.jp/access/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "年中無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "無料",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AC0000004",
+   "dataset": "462187_tourism",
+   "row": "011AC0000004",
+   "name": "鹿兒島神宮",
+   "open_data_name": "鹿兒島神宮（鹿児島神宮）",
+   "city": "霧島市",
+   "category": "History",
+   "description": "隼人町にある、海幸彦・山幸彦の話が伝わる神社。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市隼人町内2496",
+     "status": "confirmed",
+     "source_url": "https://kagoshima-jingu.jp/",
+     "checked_at": "2026-12-31",
+     "open_data_value": "鹿児島県霧島市隼人町内2496-1"
+    },
+    "phone": {
+     "value": "0995-42-0020",
+     "status": "confirmed",
+     "source_url": "https://kagoshima-jingu.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.753732,
+      "lng": 130.737882
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://kagoshima-jingu.jp/",
+     "status": "confirmed",
+     "source_url": "https://kagoshima-jingu.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "08:30",
+      "close": "17:00",
+      "label": "参拝"
+     },
+     "status": "confirmed",
+     "source_url": "https://kagoshima-jingu.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "正月の時間は公式サイトに記載なし。"
+   ]
+  },
+  {
+   "key": "462187_tourism:011AC0000006",
+   "dataset": "462187_tourism",
+   "row": "011AC0000006",
+   "name": "和気神社",
+   "open_data_name": "和気神社（和氣神社）",
+   "city": "霧島市",
+   "category": "History",
+   "description": "藤の花で知られる和気公園のそばの神社。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市牧園町宿窪田3986",
+     "status": "confirmed",
+     "source_url": "https://www.pref.kagoshima.jp/suisuinavi/5787.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.822324,
+      "lng": 130.762337
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.pref.kagoshima.jp/suisuinavi/5787.html",
+     "status": "confirmed",
+     "source_url": "https://www.pref.kagoshima.jp/suisuinavi/5787.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "神社の公式サイトが見つからず、県のページで確認。"
+   ]
+  },
+  {
+   "key": "462187_tourism:011AE0000001",
+   "dataset": "462187_tourism",
+   "row": "011AE0000001",
+   "name": "鹿児島県上野原縄文の森",
+   "city": "霧島市",
+   "category": "Culture",
+   "description": "縄文時代の遺跡と展示館がある公園。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市国分上野原縄文の森1-1",
+     "status": "confirmed",
+     "source_url": "https://www.jomon-no-mori.jp/jomon-no-mori/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-48-5701",
+     "status": "confirmed",
+     "source_url": "https://www.jomon-no-mori.jp/jomon-no-mori/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.711651,
+      "lng": 130.800786
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.jomon-no-mori.jp/jomon-no-mori/",
+     "status": "confirmed",
+     "source_url": "https://www.jomon-no-mori.jp/jomon-no-mori/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "last_entry": "16:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.jomon-no-mori.jp/jomon-no-mori/fee/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（休日は翌日。大型連休、お盆、1月2〜3日は開園）、12月30日〜1月1日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_day",
+      "annual": [
+       [
+        "12-30",
+        "01-01"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.jomon-no-mori.jp/jomon-no-mori/fee/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "入園無料。展示館は大人320円、高校・大学生210円、小中学生150円",
+     "status": "confirmed",
+     "source_url": "https://www.jomon-no-mori.jp/jomon-no-mori/fee/",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [
+    {
+     "from": "2027-02-14",
+     "to": "2027-02-14",
+     "scope": "全体",
+     "reason": "メンテナンス",
+     "source_url": "https://www.jomon-no-mori.jp/jomon-no-mori/fee/"
+    }
+   ],
+   "notes": [
+    "遺跡保存館の見学に工事のお知らせあり。内容は未確認。"
+   ]
+  },
+  {
+   "key": "462187_tourism:011AD0000001",
+   "dataset": "462187_tourism",
+   "row": "011AD0000001",
+   "name": "塩浸温泉龍馬公園",
+   "city": "霧島市",
+   "category": "HotSpring",
+   "description": "坂本龍馬にちなんだ名前の、温泉のある公園。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市牧園町宿窪田3606",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/makizono/sisetu.html",
+     "checked_at": "2026-12-31",
+     "open_data_value": "鹿児島県霧島市牧園町窪田3606"
+    },
+    "phone": {
+     "value": "0995-76-0007",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/makizono/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.834404,
+      "lng": 130.744191
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/kirikan/kanko/leisure/makizono/sisetu.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/makizono/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "18:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/makizono/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（祝日は翌火曜）",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_day"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/makizono/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "入浴は大人420円、小人150円。資料館は大人300円、小人150円",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/makizono/sisetu.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AA0000001",
+   "dataset": "462187_tourism",
+   "row": "011AA0000001",
+   "name": "丸尾滝",
+   "city": "霧島市",
+   "category": "Nature",
+   "description": "温泉水が流れ落ちる、高さ23mの湯の滝。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市牧園町高千穂",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/shizen/taki.html",
+     "checked_at": "2026-12-31",
+     "open_data_value": "鹿児島県霧島市牧園町高千穂丸尾"
+    },
+    "position": {
+     "value": {
+      "lat": 31.893177,
+      "lng": 130.832061
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/kirikan/kanko/shizen/taki.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/shizen/taki.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "日没から21:30までライトアップ。"
+   ]
+  },
+  {
+   "key": "462187_tourism:011AA0000004",
+   "dataset": "462187_tourism",
+   "row": "011AA0000004",
+   "name": "犬飼滝",
+   "city": "霧島市",
+   "category": "Nature",
+   "description": "高さ36m、幅22mの滝。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市牧園町下中津川",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/shizen/taki.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.821604,
+      "lng": 130.765305
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/kirikan/kanko/shizen/taki.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/shizen/taki.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AI0000007",
+   "dataset": "462187_tourism",
+   "row": "011AI0000007",
+   "name": "高千穂河原ビジターセンター",
+   "city": "霧島市",
+   "category": "Nature",
+   "description": "高千穂峰の登山口にある案内施設。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市霧島田口2583-12",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-57-3224",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.88529,
+      "lng": 130.895201
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（休日は翌日）",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_day"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "無料",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "施設のサイトは開けず、市のページで確認。登山の規制は出かける前に気象庁などで確かめる。"
+   ]
+  },
+  {
+   "key": "462187_tourism:011AD0000012",
+   "dataset": "462187_tourism",
+   "row": "011AD0000012",
+   "name": "霧島神話の里公園",
+   "city": "霧島市",
+   "category": "Experience",
+   "description": "リフトやスライダーがある高台の公園。道の駅霧島を併設。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市霧島田口2583-22",
+     "status": "confirmed",
+     "source_url": "https://www.shinwanosato.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-57-1711",
+     "status": "confirmed",
+     "source_url": "https://www.shinwanosato.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.866083,
+      "lng": 130.852469
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.shinwanosato.jp/",
+     "status": "confirmed",
+     "source_url": "https://www.shinwanosato.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "note": "レストランは11:00〜15:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.shinwanosato.jp/2026/12/post-589/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "年中無休。レストランは水曜"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "入園無料",
+     "status": "confirmed",
+     "source_url": "https://www.shinwanosato.jp/",
+     "checked_at": "2026-12-31",
+     "note": "リフトなどの料金は未確認"
+    }
+   },
+   "closures": [
+    {
+     "from": "2027-03-01",
+     "to": "2027-03-12",
+     "scope": "屋外施設すべて",
+     "reason": "リフトとコースの工事",
+     "source_url": "https://www.shinwanosato.jp/2026/12/post-994/"
+    }
+   ],
+   "notes": [
+    "公式サイトの中に別の電話番号（0995-59-1711）もある。市のページと同じ番号を採用。"
+   ]
+  },
+  {
+   "key": "462187_tourism:011AE0000002",
+   "dataset": "462187_tourism",
+   "row": "011AE0000002",
+   "name": "国分郷土館",
+   "city": "霧島市",
+   "category": "Culture",
+   "description": "国分の歴史を紹介する市の資料館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市国分上小川3819",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31",
+     "open_data_value": "鹿児島県霧島市国分上小川新城3819"
+    },
+    "phone": {
+     "value": "0995-46-1562",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.740923,
+      "lng": 130.783045
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（祝日は翌日）、12月29日〜1月3日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_day",
+      "annual": [
+       [
+        "12-29",
+        "01-03"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般180円、小中高生90円",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AE0000004",
+   "dataset": "462187_tourism",
+   "row": "011AE0000004",
+   "name": "隼人塚史跡館",
+   "city": "霧島市",
+   "category": "History",
+   "description": "隼人塚のそばにある市の資料館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市隼人町内山田287-1",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-43-7110",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.740006,
+      "lng": 130.73628
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（祝日は翌日）、12月29日〜1月3日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_day",
+      "annual": [
+       [
+        "12-29",
+        "01-03"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般180円、小中高生90円",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AE0000003",
+   "dataset": "462187_tourism",
+   "row": "011AE0000003",
+   "name": "隼人歴史民俗資料館",
+   "city": "霧島市",
+   "category": "Culture",
+   "description": "隼人の歴史と暮らしを紹介する市の資料館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市隼人町内2496",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-43-0179",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.754535,
+      "lng": 130.739106
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（祝日は翌日）、12月29日〜1月3日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_day",
+      "annual": [
+       [
+        "12-29",
+        "01-03"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般180円、小中高生90円",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AE0000006",
+   "dataset": "462187_tourism",
+   "row": "011AE0000006",
+   "name": "霧島歴史民俗資料館",
+   "city": "霧島市",
+   "category": "Culture",
+   "description": "霧島地区の歴史と暮らしを紹介する市の資料館。電話予約が必要です。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市霧島田口148-1",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-57-0316",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.82341,
+      "lng": 130.836077
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "note": "見学は事前の電話予約が必要"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "土・日・月曜と祝日、12月29日〜1月3日",
+      "weekdays": [
+       "土",
+       "日",
+       "月"
+      ],
+      "annual": [
+       [
+        "12-29",
+        "01-03"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "一般180円、小中高生90円",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/bunka/kyoiku/rekishi/kyodokan/shisetsu.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AH0000001",
+   "dataset": "462187_tourism",
+   "row": "011AH0000001",
+   "name": "霧島国際音楽ホール（みやまコンセール）",
+   "city": "霧島市",
+   "category": "Art",
+   "description": "霧島の高原にある音楽ホール。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市牧園町高千穂3311-29",
+     "status": "confirmed",
+     "source_url": "https://miyama-conseru.or.jp/facility/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-78-8000",
+     "status": "confirmed",
+     "source_url": "https://miyama-conseru.or.jp/facility/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.88009,
+      "lng": 130.805695
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://miyama-conseru.or.jp/",
+     "status": "confirmed",
+     "source_url": "https://miyama-conseru.or.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "note": "ホール見学は9:30〜11:30と13:30〜15:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://miyama-conseru.or.jp/facility/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月曜（祝日は直後の平日）、12月28日〜1月4日",
+      "weekdays": [
+       "月"
+      ],
+      "if_holiday": "next_weekday",
+      "annual": [
+       [
+        "12-28",
+        "01-04"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://miyama-conseru.or.jp/facility/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "市のページは16:30まで。施設の公式サイトを採用。"
+   ]
+  },
+  {
+   "key": "462187_tourism:011AJ0000008",
+   "dataset": "462187_tourism",
+   "row": "011AJ0000008",
+   "name": "嘉例川駅",
+   "city": "霧島市",
+   "category": "History",
+   "description": "肥薩線の無人駅。無料の駐車場があります。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市隼人町嘉例川2174",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.826885,
+      "lng": 130.723176
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AI0000003",
+   "dataset": "462187_tourism",
+   "row": "011AI0000003",
+   "name": "霧島温泉市場",
+   "city": "霧島市",
+   "category": "Shopping",
+   "description": "霧島温泉の中心にある土産と食事の市場。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市牧園町高千穂3878-114",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/bussan/joho.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-78-3121",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/bussan/joho.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.892701,
+      "lng": 130.826686
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/kirikan/kanko/bussan/joho.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/bussan/joho.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "08:00",
+      "close": "18:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/bussan/joho.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/bussan/joho.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "県のページ（2023年）は8:30からで電話も別。新しい市のページ（2026年5月）を採用。"
+   ]
+  },
+  {
+   "key": "462187_tourism:011AE0000007",
+   "dataset": "462187_tourism",
+   "row": "011AE0000007",
+   "name": "日当山西郷どん村 西郷どんの宿",
+   "city": "霧島市",
+   "category": "Experience",
+   "description": "足湯、物産館、食堂がある観光施設。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市隼人町内1487-1",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-42-5880",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.762286,
+      "lng": 130.752664
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:30",
+      "note": "足湯は10:00〜17:00、食堂は11:00〜14:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "第1水曜（祝日は翌日）、12月31日〜1月2日",
+      "annual": [
+       [
+        "12-31",
+        "01-02"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "無料",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/hayato/sisetu.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AM0000007",
+   "dataset": "462187_tourism",
+   "row": "011AM0000007",
+   "name": "霧島市営関平温泉",
+   "city": "霧島市",
+   "category": "HotSpring",
+   "description": "霧島市が営む日帰り温泉。今は土日祝だけの営業です。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市牧園町三体堂2057-8",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/sekihirakosen/onsen/annai.html",
+     "checked_at": "2026-12-31",
+     "open_data_value": "鹿児島県霧島市牧園町三体堂2057-10"
+    },
+    "phone": {
+     "value": "0995-78-2355",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/sekihirakosen/onsen/annai.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.890166,
+      "lng": 130.803397
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/kirikan/kanko/sekihirakosen/onsen/annai.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/sekihirakosen/onsen/annai.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "20:00",
+      "note": "今は土日祝日だけ営業"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/sekihirakosen/onsen/annai.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "月〜金曜（祝日は営業、第1・第3火曜は定休日とも案内）、12月29日〜1月3日",
+      "weekdays": [
+       "月",
+       "火",
+       "水",
+       "木",
+       "金"
+      ],
+      "if_holiday": "open",
+      "annual": [
+       [
+        "12-29",
+        "01-03"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/sekihirakosen/onsen/annai.html",
+     "checked_at": "2026-12-31",
+     "note": "本来の定休日は第1・第3火曜"
+    },
+    "fee": {
+     "value": "おとな380円、小学生150円、未就学児無料",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/sekihirakosen/onsen/annai.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "同じページの地図は2057-10。どちらの番地か電話で確かめる。",
+    "同じページに「第1・第3火曜は定休日」ともある。祝日の火曜は電話で確かめる。"
+   ]
+  },
+  {
+   "key": "462187_tourism:011AD0000010",
+   "dataset": "462187_tourism",
+   "row": "011AD0000010",
+   "name": "霧島市こども館",
+   "open_data_name": "霧島市こども館（旧国分ハイテク展望所）",
+   "city": "霧島市",
+   "category": "Experience",
+   "description": "子どもが屋内で遊べる市の施設。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市国分上野原テクノパーク2-1",
+     "status": "open_data_only"
+    },
+    "phone": {
+     "value": "0995-46-8485",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/jidou/kosodate/kodomokan/kodomokanannai.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.713746,
+      "lng": 130.793345
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city-kirishima.jp/jidou/kosodate/kodomokan/kodomokanannai.html",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/jidou/kosodate/kodomokan/kodomokanannai.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:30",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/jidou/kosodate/kodomokan/kodomokanannai.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "火曜（祝日は次の平日）、12月29日〜1月3日",
+      "weekdays": [
+       "火"
+      ],
+      "if_holiday": "next_weekday",
+      "annual": [
+       [
+        "12-29",
+        "01-03"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/jidou/kosodate/kodomokan/kodomokanannai.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "無料",
+     "status": "confirmed",
+     "source_url": "https://www.city-kirishima.jp/jidou/kosodate/kodomokan/kodomokanannai.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462187_tourism:011AL0000003",
+   "dataset": "462187_tourism",
+   "row": "011AL0000003",
+   "name": "黒酢の郷 桷志田",
+   "open_data_name": "黒酢レストラン黒酢の郷桷志田",
+   "city": "霧島市",
+   "category": "Food",
+   "description": "福山の黒酢を使う料理のレストランと売店。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県霧島市福山町福山字大田311-2",
+     "status": "confirmed",
+     "source_url": "https://kurozurestaurant.com/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0995-55-3231",
+     "status": "confirmed",
+     "source_url": "https://kurozurestaurant.com/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.648519,
+      "lng": 130.822419
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://kurozurestaurant.com/",
+     "status": "confirmed",
+     "source_url": "https://kurozurestaurant.com/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "note": "ランチは平日11:00〜15:00、土日祝10:30〜15:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://kurozurestaurant.com/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [
+    {
+     "from": "2026-12-29",
+     "to": "2027-01-01",
+     "scope": "全館",
+     "reason": "年末年始",
+     "source_url": "https://kurozurestaurant.com/archives/4830"
+    }
+   ],
+   "notes": [
+    "定休日は公式サイトのトップになく未確認。"
+   ]
+  },
+  {
+   "key": "462233_tourism:1",
+   "dataset": "462233_tourism",
+   "row": "1",
+   "name": "大野岳公園",
+   "city": "南九州市",
+   "category": "ScenicView",
+   "description": "開聞岳や茶畑を見渡す山の上の公園。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市頴娃町郡4176",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/shokokankoka/kankosuisan/1/302.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-83-2511",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/shokokankoka/kankosuisan/1/302.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.256733,
+      "lng": 130.519249
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/shokokankoka/kankosuisan/1/302.html",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/shokokankoka/kankosuisan/1/302.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": null,
+      "close": null,
+      "label": "散策自由"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/kankou/kanko/sagasu/echiiki/onodake.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "「散策自由」は2023年の市のページによる。"
+   ]
+  },
+  {
+   "key": "462233_tourism:2",
+   "dataset": "462233_tourism",
+   "row": "2",
+   "name": "釜蓋神社（射楯兵主神社）",
+   "open_data_name": "釜蓋神社",
+   "city": "南九州市",
+   "category": "History",
+   "description": "頴娃町にある神社。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市頴娃町別府6827",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/kankosite/kankospot/2/5537.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-38-2127",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/kankosite/kankospot/2/5537.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.249955,
+      "lng": 130.416234
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city.minamikyushu.lg.jp/kankosite/kankospot/2/5537.html",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/kankosite/kankospot/2/5537.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "10:00",
+      "close": "16:00",
+      "label": "社務所",
+      "note": "事前に問い合わせが必要"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/kankosite/kankospot/2/5537.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": "無料",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/kankosite/kankospot/2/5537.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462233_tourism:4",
+   "dataset": "462233_tourism",
+   "row": "4",
+   "name": "知覧武家屋敷庭園群",
+   "city": "南九州市",
+   "category": "History",
+   "description": "武家屋敷の通りと、国の名勝の7つの庭園。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市知覧町郡13731-1",
+     "status": "confirmed",
+     "source_url": "https://chiran-bukeyashiki.com/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-58-7878",
+     "status": "confirmed",
+     "source_url": "https://chiran-bukeyashiki.com/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.377438,
+      "lng": 130.44289
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://chiran-bukeyashiki.com/",
+     "status": "confirmed",
+     "source_url": "https://chiran-bukeyashiki.com/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://chiran-bukeyashiki.com/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "無休（1月1日〜12月31日営業）"
+     },
+     "status": "confirmed",
+     "source_url": "https://chiran-bukeyashiki.com/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "大人530円、小中学生320円",
+     "status": "confirmed",
+     "source_url": "https://chiran-bukeyashiki.com/",
+     "checked_at": "2026-12-31",
+     "note": "2027年4月1日から大人800円、小中学生400円"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462233_tourism:5",
+   "dataset": "462233_tourism",
+   "row": "5",
+   "name": "ミュージアム知覧",
+   "city": "南九州市",
+   "category": "Culture",
+   "description": "南九州市の歴史と文化を紹介する市立博物館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市知覧町郡17880",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/sport_bunka_kyoiku/leisure_kanko_bunkashisetsu/2/5353.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-83-4433",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/sport_bunka_kyoiku/leisure_kanko_bunkashisetsu/2/5353.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.363941,
+      "lng": 130.433798
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city.minamikyushu.lg.jp/sport_bunka_kyoiku/leisure_kanko_bunkashisetsu/2/5353.html",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/sport_bunka_kyoiku/leisure_kanko_bunkashisetsu/2/5353.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "last_entry": "16:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/sport_bunka_kyoiku/leisure_kanko_bunkashisetsu/2/5353.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "水曜（祝日は開館）、12月29〜31日、7月1〜3日",
+      "weekdays": [
+       "水"
+      ],
+      "if_holiday": "open",
+      "annual": [
+       [
+        "12-29",
+        "12-31"
+       ],
+       [
+        "07-01",
+        "07-03"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/sport_bunka_kyoiku/leisure_kanko_bunkashisetsu/2/5353.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "大人300円、小中学生200円",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/sport_bunka_kyoiku/leisure_kanko_bunkashisetsu/2/5353.html",
+     "checked_at": "2026-12-31"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462233_tourism:6",
+   "dataset": "462233_tourism",
+   "row": "6",
+   "name": "薩摩英国館",
+   "open_data_name": "TEALAN 薩摩英国館",
+   "city": "南九州市",
+   "category": "Cafe",
+   "description": "知覧の武家屋敷の近くにある紅茶の店。",
+   "approval": "pending",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市知覧町郡13746-4",
+     "status": "confirmed",
+     "source_url": "http://www.satsuma-eikokukan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-83-3963",
+     "status": "open_data_only"
+    },
+    "position": {
+     "value": {
+      "lat": 31.380749,
+      "lng": 130.447444
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "http://www.satsuma-eikokukan.jp/",
+     "status": "confirmed",
+     "source_url": "http://www.satsuma-eikokukan.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "11:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "http://www.satsuma-eikokukan.jp/",
+     "checked_at": "2026-12-31",
+     "open_data_value": {
+      "open": "10:00",
+      "close": "17:00"
+     }
+    },
+    "closed": {
+     "value": {
+      "text": "火・水曜（祝日は開館予定）",
+      "weekdays": [
+       "火",
+       "水"
+      ],
+      "if_holiday": "open"
+     },
+     "status": "confirmed",
+     "source_url": "http://www.satsuma-eikokukan.jp/",
+     "checked_at": "2026-12-31",
+     "open_data_value": "火曜"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [
+    {
+     "from": "2024-12-30",
+     "to": null,
+     "scope": "資料館",
+     "reason": "改装のため閉館",
+     "source_url": "http://www.satsuma-eikokukan.jp/"
+    }
+   ],
+   "notes": [
+    "資料館は閉館し、予約制のお茶の時間だけ一部を開放。"
+   ]
+  },
+  {
+   "key": "462233_tourism:7",
+   "dataset": "462233_tourism",
+   "row": "7",
+   "name": "知覧特攻平和会館",
+   "city": "南九州市",
+   "category": "History",
+   "description": "特攻隊員の遺品や手紙を残し、平和を伝える資料館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市知覧町郡17881",
+     "status": "confirmed",
+     "source_url": "https://www.chiran-tokkou.jp/museum.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-83-2525",
+     "status": "confirmed",
+     "source_url": "https://www.chiran-tokkou.jp/museum.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.363885,
+      "lng": 130.434324
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.chiran-tokkou.jp/",
+     "status": "confirmed",
+     "source_url": "https://www.chiran-tokkou.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "17:00",
+      "last_entry": "16:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.chiran-tokkou.jp/museum.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "年中無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.chiran-tokkou.jp/museum.html",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": "大人500円、小人300円",
+     "status": "confirmed",
+     "source_url": "https://www.chiran-tokkou.jp/museum.html",
+     "checked_at": "2026-12-31",
+     "note": "2027年4月1日に改定。新しい金額は未確認"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "462233_tourism:8",
+   "dataset": "462233_tourism",
+   "row": "8",
+   "name": "ホタル館富屋食堂",
+   "city": "南九州市",
+   "category": "History",
+   "description": "特攻隊員が通った食堂を復元した資料館。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市知覧町郡103-1",
+     "status": "confirmed",
+     "source_url": "https://tokkou-no-haha.jp/tomiya-shokudo/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-58-7566",
+     "status": "confirmed",
+     "source_url": "https://tokkou-no-haha.jp/tomiya-shokudo/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.377444,
+      "lng": 130.440624
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://tokkou-no-haha.jp/tomiya-shokudo/",
+     "status": "confirmed",
+     "source_url": "https://tokkou-no-haha.jp/tomiya-shokudo/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "10:00",
+      "close": "17:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://tokkou-no-haha.jp/tomiya-shokudo/",
+     "checked_at": "2026-12-31",
+     "open_data_value": {
+      "open": "09:00",
+      "close": "17:00"
+     }
+    },
+    "closed": {
+     "value": {
+      "text": "なし"
+     },
+     "status": "confirmed",
+     "source_url": "https://tokkou-no-haha.jp/tomiya-shokudo/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "公開データの料金は大人500円、子ども300円。公式サイトでは未確認。"
+   ]
+  },
+  {
+   "key": "462233_tourism:9",
+   "dataset": "462233_tourism",
+   "row": "9",
+   "name": "岩屋公園",
+   "city": "南九州市",
+   "category": "Nature",
+   "description": "川遊びやキャンプができる公園。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市川辺町清水3882",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/toshiseisakuka/koenkanri/799.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "050-3529-6424",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/toshiseisakuka/koenkanri/799.html",
+     "checked_at": "2026-12-31",
+     "open_data_value": "0993-56-5465"
+    },
+    "position": {
+     "value": {
+      "lat": 31.417826,
+      "lng": 130.424557
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.iwayacamp.com/",
+     "status": "confirmed",
+     "source_url": "https://www.iwayacamp.com/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "06:00",
+      "close": "22:00",
+      "note": "12〜2月は7:00〜21:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://iwayacamp.com/service",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "キャンプ場は年中無休"
+     },
+     "status": "confirmed",
+     "source_url": "https://iwayacamp.com/service",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [
+    {
+     "from": "2027-01-04",
+     "to": "2027-03-19",
+     "scope": "ロッジ",
+     "reason": "改修工事",
+     "source_url": "https://www.iwayacamp.com/"
+    }
+   ],
+   "notes": [
+    "3〜11月の開園は、市のページが9時、運営者のサイトが6時。運営者のサイトを採用。"
+   ]
+  },
+  {
+   "key": "462233_tourism:10",
+   "dataset": "462233_tourism",
+   "row": "10",
+   "name": "道の駅川辺やすらぎの郷",
+   "city": "南九州市",
+   "category": "Shopping",
+   "description": "川辺の野菜や特産品を売る道の駅。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市川辺町清水6910",
+     "status": "confirmed",
+     "source_url": "https://www.yasuraginosato.com/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-58-3131",
+     "status": "confirmed",
+     "source_url": "https://www.yasuraginosato.com/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.412941,
+      "lng": 130.432996
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.yasuraginosato.com/",
+     "status": "confirmed",
+     "source_url": "https://www.yasuraginosato.com/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "09:00",
+      "close": "18:00",
+      "note": "レストランは11:00〜15:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.yasuraginosato.com/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "物産館の定休日の記載なし。レストランは水曜"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.yasuraginosato.com/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-03",
+     "scope": "全館",
+     "reason": "年始",
+     "source_url": "https://www.yasuraginosato.com/%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/%e5%b9%b4%e6%9c%ab%e5%b9%b4%e5%a7%8b%e3%81%ae%e5%96%b6%e6%a5%ad%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6-2/"
+    }
+   ],
+   "notes": [
+    "12月31日は14時まで。"
+   ]
+  },
+  {
+   "key": "462233_tourism:12",
+   "dataset": "462233_tourism",
+   "row": "12",
+   "name": "番所鼻自然公園",
+   "open_data_name": "番所公園",
+   "city": "南九州市",
+   "category": "ScenicView",
+   "description": "県の天然記念物の、環状の岩場がある海辺の公園。",
+   "approval": "approved",
+   "facts": {
+    "address": {
+     "value": "鹿児島県南九州市頴娃町別府5202",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/shokokankoka/kankosuisan/1/299.html",
+     "checked_at": "2026-12-31",
+     "open_data_value": "鹿児島県南九州市頴娃町別府5202-2"
+    },
+    "phone": {
+     "value": "0993-83-2511",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/shokokankoka/kankosuisan/1/299.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": {
+      "lat": 31.247597,
+      "lng": 130.432941
+     },
+     "status": "open_data_only"
+    },
+    "website": {
+     "value": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/shokokankoka/kankosuisan/1/299.html",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/soshikikarasagasu/shokokankoka/kankosuisan/1/299.html",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    }
+   },
+   "closures": [],
+   "notes": []
+  }
+ ]
+}

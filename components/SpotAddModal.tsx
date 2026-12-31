@@ -4,6 +4,7 @@ import * as spotApi from '../src/api/spots';
 import { useToast } from './Toast';
 import { SpotThumb } from './SpotPhoto';
 import { AppConfig } from '../config';
+import { OpenDataCredit } from './OpenDataInfo';
 
 interface SpotAddModalProps {
   isOpen: boolean;
@@ -215,6 +216,7 @@ export const SpotAddModal: React.FC<SpotAddModalProps> = ({
               ))}
             </div>
           )}
+          <OpenDataCredit spots={availableSpots} />
         </div>
       </div>
     </div>
