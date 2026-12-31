@@ -82,6 +82,8 @@ def check(catalog):
                 bad(f"知らない項目 {field}")
             if fact["status"] not in ("confirmed", "open_data_only", "unconfirmed"):
                 bad(f"{field} の状態が正しくない")
+            if fact.get("dataset", spot["dataset"]) not in catalog["datasets"]:
+                bad(f"{field} の公開データの出典がない")
             if (fact["status"] == "unconfirmed") != (fact["value"] is None):
                 bad(f"{field} の未確認と値が合わない")
             if fact["status"] == "confirmed" and not (fact.get("source_url") and fact.get("checked_at")):
@@ -167,7 +169,6 @@ def to_sql(catalog, today):
            "SET standard_conforming_strings = on;", "BEGIN;"]
     for spot in catalog["spots"]:
         facts, sid = spot["facts"], spot_id(spot)
-        dataset = catalog["datasets"][spot["dataset"]]
         status = {"approved": "verified", "pending": "needs_review", "rejected": "rejected"}[spot["approval"]]
         value = {field: facts.get(field, {}).get("value") for field in FIELDS}
         position = value["position"] or {}
@@ -190,6 +191,8 @@ def to_sql(catalog, today):
         for field, fact in facts.items():
             checked = fact.get("checked_at")
             from_open_data = fact["status"] == "open_data_only"
+            # 位置などを同じ市の別の公開データから取ったときは、fact の dataset がその出典
+            dataset = catalog["datasets"][fact.get("dataset", spot["dataset"])]
             due = None
             if fact["value"] is not None:
                 base = dt.date.fromisoformat(checked or catalog["prepared_on"])

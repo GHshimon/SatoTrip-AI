@@ -25,6 +25,46 @@
    "license": "CC BY 4.0",
    "resource_id": "b03fdf85-46ab-4ac5-91cb-a64a04932608",
    "updated": "2022-10-11"
+  },
+  "462012_aed-shi": {
+   "municipality": "鹿児島市",
+   "title": "AED設置施設（市）",
+   "url": "https://data.bodik.jp/dataset/462012_aed-shi",
+   "license": "CC BY 4.0",
+   "resource_id": "78679d1b-2dfd-495a-89e2-8717987c3bed",
+   "updated": "2024-05-09"
+  },
+  "462012_aed-kuniken": {
+   "municipality": "鹿児島市",
+   "title": "AED設置施設（国・県）",
+   "url": "https://data.bodik.jp/dataset/462012_aed-kuniken",
+   "license": "CC BY 4.0",
+   "resource_id": "f9c90c11-0ea1-4c3a-94f0-b8744141dce2",
+   "updated": "2024-05-09"
+  },
+  "46201_aed-minkan": {
+   "municipality": "鹿児島市",
+   "title": "AED設置施設（民間）",
+   "url": "https://data.bodik.jp/dataset/46201_aed-minkan",
+   "license": "CC BY 4.0",
+   "resource_id": "52d38347-776e-4ac7-ac4f-e76e1c318da7",
+   "updated": "2024-05-09"
+  },
+  "462012_kankocho-kyoikubunka": {
+   "municipality": "鹿児島市",
+   "title": "官公庁・公共施設（教育・文化施設）",
+   "url": "https://data.bodik.jp/dataset/462012_kankocho-kyoikubunka",
+   "license": "CC BY 4.0",
+   "resource_id": "4610242b-92c4-4fa0-912f-c8eafa364e70",
+   "updated": "2024-04-08"
+  },
+  "46201_koen": {
+   "municipality": "鹿児島市",
+   "title": "公園",
+   "url": "https://data.bodik.jp/dataset/46201_koen",
+   "license": "CC BY 4.0",
+   "resource_id": "15508c10-11a0-4bfe-b2a8-adf2c47057f0",
+   "updated": "2025-03-31"
   }
  },
  "spots": [
@@ -36,7 +76,7 @@
    "city": "鹿児島市",
    "category": "History",
    "description": "島津家の別邸として築かれた庭園。桜島を望みます。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市吉野町9700-1",
@@ -81,8 +121,13 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.617462,
+      "lng": 130.57709
+     },
+     "status": "open_data_only",
+     "dataset": "46201_aed-minkan",
+     "note": "受付の位置"
     }
    },
    "closures": [],
@@ -98,7 +143,7 @@
    "city": "鹿児島市",
    "category": "Culture",
    "description": "島津家の歴史と近代化を紹介する博物館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市吉野町9698-1",
@@ -157,7 +202,7 @@
    "city": "鹿児島市",
    "category": "History",
    "description": "紡績工場の技師のために建てられた洋館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市吉野町9685-15",
@@ -202,8 +247,12 @@
      "note": "一般以外の料金は未確認"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.615735,
+      "lng": 130.574301
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
     }
    },
    "closures": [],
@@ -217,7 +266,7 @@
    "city": "鹿児島市",
    "category": "History",
    "description": "島津斉彬をまつる神社。無料の資料館があります。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市照国町19-35",
@@ -263,8 +312,13 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.594304,
+      "lng": 130.550607
+     },
+     "status": "open_data_only",
+     "dataset": "46201_aed-minkan",
+     "note": "社務所の位置"
     }
    },
    "closures": [],
@@ -280,7 +334,7 @@
    "city": "鹿児島市",
    "category": "Culture",
    "description": "鹿児島城跡に立つ、鹿児島の歴史と美術の博物館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市城山町7-2",
@@ -335,8 +389,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.598546,
+      "lng": 130.554819
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-kuniken"
     }
    },
    "closures": [
@@ -399,8 +457,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.584636,
+      "lng": 130.547805
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
     },
     "fee": {
      "value": null,
@@ -428,7 +490,7 @@
    "city": "鹿児島市",
    "category": "Culture",
    "description": "鹿児島にゆかりのある作家と作品を紹介する文学館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市城山町5-1",
@@ -483,8 +545,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.596274,
+      "lng": 130.552526
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
     }
    },
    "closures": [],
@@ -500,7 +566,7 @@
    "city": "鹿児島市",
    "category": "Culture",
    "description": "童話や絵本の世界で遊べる施設。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市城山町5-1",
@@ -555,8 +621,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.596274,
+      "lng": 130.552526
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
     }
    },
    "closures": [],
@@ -572,7 +642,7 @@
    "city": "鹿児島市",
    "category": "Art",
    "description": "鹿児島ゆかりの作家などの作品を展示する美術館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市城山町4-36",
@@ -621,8 +691,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.595815,
+      "lng": 130.55338
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
     },
     "fee": {
      "value": null,
@@ -651,7 +725,7 @@
    "city": "鹿児島市",
    "category": "Experience",
    "description": "鹿児島の海の生きものに出会える水族館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市本港新町3-1",
@@ -697,8 +771,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.59608,
+      "lng": 130.564518
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
     }
    },
    "closures": [],
@@ -712,7 +790,7 @@
    "city": "鹿児島市",
    "category": "Experience",
    "description": "遊園地もある動物園。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市平川町5669-1",
@@ -763,8 +841,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.462945,
+      "lng": 130.501908
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
     }
    },
    "closures": [],
@@ -778,7 +860,7 @@
    "city": "鹿児島市",
    "category": "Nature",
    "description": "桜島の噴火と自然を紹介する小さな博物館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市桜島横山町1722-29",
@@ -839,7 +921,7 @@
    "city": "鹿児島市",
    "category": "ScenicView",
    "description": "桜島の中腹にある展望所。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市桜島小池町1025",
@@ -899,7 +981,7 @@
    "city": "鹿児島市",
    "category": "ScenicView",
    "description": "桜島の溶岩原に作られた展望所。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市有村町952",
@@ -921,8 +1003,13 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.553746,
+      "lng": 130.668054
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi",
+     "note": "レストハウスの位置"
     },
     "hours": {
      "value": null,
@@ -948,7 +1035,7 @@
    "city": "鹿児島市",
    "category": "Shopping",
    "description": "桜島の特産品と食事の道の駅。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市桜島横山町1722-48",
@@ -988,8 +1075,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.58939,
+      "lng": 130.598791
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-shi"
     },
     "fee": {
      "value": null,
@@ -1017,7 +1108,7 @@
    "city": "鹿児島市",
    "category": "Relax",
    "description": "桜島と海を眺める足湯。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市桜島横山町1722-3",
@@ -1075,7 +1166,7 @@
    "city": "鹿児島市",
    "category": "History",
    "description": "西郷隆盛の生涯を紹介する資料館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市上竜尾町2-1",
@@ -1129,8 +1220,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.605914,
+      "lng": 130.558185
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
     }
    },
    "closures": [],
@@ -1144,7 +1239,7 @@
    "city": "鹿児島市",
    "category": "History",
    "description": "甲突川にあった石橋を移して残す公園と記念館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市浜町1-3",
@@ -1193,8 +1288,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.604155,
+      "lng": 130.567654
+     },
+     "status": "open_data_only",
+     "dataset": "462012_aed-kuniken"
     },
     "fee": {
      "value": null,
@@ -1220,7 +1319,7 @@
    "city": "鹿児島市",
    "category": "Culture",
    "description": "旧石器時代からの鹿児島市の歴史を学ぶ体験型の博物館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市下福元町3763-1",
@@ -1274,8 +1373,12 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.510977,
+      "lng": 130.500078
+     },
+     "status": "open_data_only",
+     "dataset": "462012_kankocho-kyoikubunka"
     }
    },
    "closures": [],
@@ -1289,7 +1392,7 @@
    "city": "鹿児島市",
    "category": "ScenicView",
    "description": "市街地と桜島を見渡す展望台と遊歩道。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県鹿児島市城山町",
@@ -1310,8 +1413,13 @@
      "checked_at": "2026-12-31"
     },
     "position": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": {
+      "lat": 31.596456,
+      "lng": 130.549986
+     },
+     "status": "open_data_only",
+     "dataset": "46201_koen",
+     "note": "城山公園の位置"
     },
     "hours": {
      "value": null,
@@ -1337,7 +1445,7 @@
    "city": "霧島市",
    "category": "History",
    "description": "霧島の山のふもとにある神社。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市霧島田口2608-5",
@@ -1402,7 +1510,7 @@
    "city": "霧島市",
    "category": "History",
    "description": "隼人町にある、海幸彦・山幸彦の話が伝わる神社。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市隼人町内2496",
@@ -1463,7 +1571,7 @@
    "city": "霧島市",
    "category": "History",
    "description": "藤の花で知られる和気公園のそばの神社。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市牧園町宿窪田3986",
@@ -1510,7 +1618,7 @@
    "city": "霧島市",
    "category": "Culture",
    "description": "縄文時代の遺跡と展示館がある公園。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市国分上野原縄文の森1-1",
@@ -1593,7 +1701,7 @@
    "city": "霧島市",
    "category": "HotSpring",
    "description": "坂本龍馬にちなんだ名前の、温泉のある公園。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市牧園町宿窪田3606",
@@ -1660,7 +1768,7 @@
    "city": "霧島市",
    "category": "Nature",
    "description": "温泉水が流れ落ちる、高さ23mの湯の滝。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市牧園町高千穂",
@@ -1708,7 +1816,7 @@
    "city": "霧島市",
    "category": "Nature",
    "description": "高さ36m、幅22mの滝。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市牧園町下中津川",
@@ -1753,7 +1861,7 @@
    "city": "霧島市",
    "category": "Nature",
    "description": "高千穂峰の登山口にある案内施設。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市霧島田口2583-12",
@@ -1821,7 +1929,7 @@
    "city": "霧島市",
    "category": "Experience",
    "description": "リフトやスライダーがある高台の公園。道の駅霧島を併設。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市霧島田口2583-22",
@@ -1869,7 +1977,7 @@
     "fee": {
      "value": "入園無料",
      "status": "confirmed",
-     "source_url": "https://www.city-kirishima.jp/kirikan/kanko/leisure/kirishimactiku/sisetu.html",
+     "source_url": "https://www.shinwanosato.jp/",
      "checked_at": "2026-12-31",
      "note": "リフトなどの料金は未確認"
     }
@@ -1895,7 +2003,7 @@
    "city": "霧島市",
    "category": "Culture",
    "description": "国分の歴史を紹介する市の資料館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市国分上小川3819",
@@ -1968,7 +2076,7 @@
    "city": "霧島市",
    "category": "History",
    "description": "隼人塚のそばにある市の資料館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市隼人町内山田287-1",
@@ -2040,7 +2148,7 @@
    "city": "霧島市",
    "category": "Culture",
    "description": "隼人の歴史と暮らしを紹介する市の資料館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市隼人町内2496",
@@ -2112,7 +2220,7 @@
    "city": "霧島市",
    "category": "Culture",
    "description": "霧島地区の歴史と暮らしを紹介する市の資料館。電話予約が必要です。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市霧島田口148-1",
@@ -2186,7 +2294,7 @@
    "city": "霧島市",
    "category": "Art",
    "description": "霧島の高原にある音楽ホール。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市牧園町高千穂3311-29",
@@ -2259,7 +2367,7 @@
    "city": "霧島市",
    "category": "History",
    "description": "肥薩線の無人駅。無料の駐車場があります。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市隼人町嘉例川2174",
@@ -2304,7 +2412,7 @@
    "city": "霧島市",
    "category": "Shopping",
    "description": "霧島温泉の中心にある土産と食事の市場。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市牧園町高千穂3878-114",
@@ -2366,7 +2474,7 @@
    "city": "霧島市",
    "category": "Experience",
    "description": "足湯、物産館、食堂がある観光施設。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市隼人町内1487-1",
@@ -2435,7 +2543,7 @@
    "city": "霧島市",
    "category": "HotSpring",
    "description": "霧島市が営む日帰り温泉。今は土日祝だけの営業です。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市牧園町三体堂2057-8",
@@ -2505,7 +2613,8 @@
    },
    "closures": [],
    "notes": [
-    "同じページの地図は2057-10。どちらの番地か電話で確かめる。"
+    "同じページの地図は2057-10。どちらの番地か電話で確かめる。",
+    "同じページに「第1・第3火曜は定休日」ともある。祝日の火曜は電話で確かめる。"
    ]
   },
   {
@@ -2517,7 +2626,7 @@
    "city": "霧島市",
    "category": "Experience",
    "description": "子どもが屋内で遊べる市の施設。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市国分上野原テクノパーク2-1",
@@ -2588,7 +2697,7 @@
    "city": "霧島市",
    "category": "Food",
    "description": "福山の黒酢を使う料理のレストランと売店。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県霧島市福山町福山字大田311-2",
@@ -2655,7 +2764,7 @@
    "city": "南九州市",
    "category": "ScenicView",
    "description": "開聞岳や茶畑を見渡す山の上の公園。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県南九州市頴娃町郡4176",
@@ -2715,7 +2824,7 @@
    "city": "南九州市",
    "category": "History",
    "description": "頴娃町にある神社。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県南九州市頴娃町別府6827",
@@ -2758,8 +2867,10 @@
      "status": "unconfirmed"
     },
     "fee": {
-     "value": null,
-     "status": "unconfirmed"
+     "value": "無料",
+     "status": "confirmed",
+     "source_url": "https://www.city.minamikyushu.lg.jp/kankosite/kankospot/2/5537.html",
+     "checked_at": "2026-12-31"
     }
    },
    "closures": [],
@@ -2773,7 +2884,7 @@
    "city": "南九州市",
    "category": "History",
    "description": "武家屋敷の通りと、国の名勝の7つの庭園。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県南九州市知覧町郡13731-1",
@@ -2836,7 +2947,7 @@
    "city": "南九州市",
    "category": "Culture",
    "description": "南九州市の歴史と文化を紹介する市立博物館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県南九州市知覧町郡17880",
@@ -2992,7 +3103,7 @@
    "city": "南九州市",
    "category": "History",
    "description": "特攻隊員の遺品や手紙を残し、平和を伝える資料館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県南九州市知覧町郡17881",
@@ -3056,7 +3167,7 @@
    "city": "南九州市",
    "category": "History",
    "description": "特攻隊員が通った食堂を復元した資料館。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県南九州市知覧町郡103-1",
@@ -3122,7 +3233,7 @@
    "city": "南九州市",
    "category": "Nature",
    "description": "川遊びやキャンプができる公園。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県南九州市川辺町清水3882",
@@ -3194,7 +3305,7 @@
    "city": "南九州市",
    "category": "Shopping",
    "description": "川辺の野菜や特産品を売る道の駅。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県南九州市川辺町清水6910",
@@ -3266,7 +3377,7 @@
    "city": "南九州市",
    "category": "ScenicView",
    "description": "県の天然記念物の、環状の岩場がある海辺の公園。",
-   "approval": "pending",
+   "approval": "approved",
    "facts": {
     "address": {
      "value": "鹿児島県南九州市頴娃町別府5202",

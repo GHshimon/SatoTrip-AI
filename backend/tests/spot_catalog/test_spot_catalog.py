@@ -34,11 +34,20 @@ def find(catalog, name):
     return next(s for s in catalog["spots"] if s["name"] == name)
 
 
-def test_first50_passes_and_waits_for_approval(catalog):
+def test_first50_passes_and_two_wait_for_approval(catalog):
     assert sc.check(catalog) == []
     cities = [s["city"] for s in catalog["spots"]]
     assert {c: cities.count(c) for c in set(cities)} == {"鹿児島市": 20, "霧島市": 20, "南九州市": 10}
-    assert {s["approval"] for s in catalog["spots"]} == {"pending"}
+    waiting = {s["name"] for s in catalog["spots"] if s["approval"] != "approved"}
+    assert waiting == {"維新ふるさと館", "薩摩英国館"}
+
+
+def test_position_from_another_dataset_keeps_its_own_source(catalog):
+    spot = find(catalog, "鹿児島県歴史・美術センター 黎明館")
+    assert spot["facts"]["position"]["dataset"] == "462012_aed-kuniken"
+    assert "https://data.bodik.jp/dataset/462012_aed-kuniken" in sc.to_sql(catalog, TODAY)
+    spot["facts"]["position"]["dataset"] = "ない"
+    assert any("position の公開データの出典がない" in p for p in sc.check(catalog))
 
 
 @pytest.mark.parametrize("break_it, message", [
@@ -140,14 +149,14 @@ def test_sql_on_postgres(catalog):
     assert psql("SELECT count(*) FROM spots WHERE source = 'open_data'") == "50"
     # 前からあるスポットは変わらない
     assert psql("SELECT name, rating, source IS NULL FROM spots WHERE id = 'old-1'") == "前からあるスポット|4.2|t"
-    # 承認前は、公開の条件（verified / unverified）に1件も合わない
+    # 公開の条件（verified / unverified）に合うのは、承認した48件だけ
     public = "SELECT count(*) FROM spots WHERE source = 'open_data' AND verification_status IN ('verified','unverified')"
-    assert psql(public) == "0"
+    assert psql(public) == "48"
     # Google 由来の項目は空のまま
     assert psql("SELECT count(*) FROM spots WHERE source = 'open_data' AND (place_id IS NOT NULL OR rating IS NOT NULL "
                 "OR price_level IS NOT NULL OR source_videos IS NOT NULL)") == "0"
     assert psql("SELECT count(*) FROM pg_class WHERE relrowsecurity AND relname LIKE 'spot\\_%'") == "4"
-    # 承認した1件だけが公開になる
-    find(catalog, "知覧特攻平和会館")["approval"] = "approved"
+    # 承認を取り消して取り込み直すと、非公開に戻る
+    find(catalog, "知覧特攻平和会館")["approval"] = "pending"
     psql(sc.to_sql(catalog, TODAY))
-    assert psql(public) == "1"
+    assert psql(public) == "47"
