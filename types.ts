@@ -64,9 +64,9 @@ export interface Spot {
   address?: string;
   category: SpotCategory;
   durationMinutes: number;
-  /** Places由来の評価のみ。自社評価は持たないため未取得は null（0埋め禁止） */
+  /** Places由来の評価のみ。自社評価は持たないため未取得は null（0埋め禁止）。利用者の画面には出さない */
   rating: number | null;
-  /** userRatingCount。rating とセットでのみ表示 */
+  /** userRatingCount。rating と同じく利用者の画面には出さない */
   ratingCount?: number | null;
   image: string;
   price?: number;
