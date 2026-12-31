@@ -11,10 +11,12 @@ from app.utils.database import Base
 
 
 class PlacesMonthlyUsage(Base):
-    """月ごとの Place Details 呼び出し回数"""
+    """月ごとの Place Details と写真の呼び出し回数"""
     __tablename__ = "places_monthly_usage"
 
     # 'YYYY-MM' 形式（例: '2026-07'）。無料枠は毎月1日にリセットされる。
     year_month = Column(String, primary_key=True)
     details_call_count = Column(Integer, nullable=False, default=0)
+    # 写真の表示回数（Place Photos。無料枠 月1,000回）
+    photo_call_count = Column(Integer, nullable=False, default=0, server_default="0")
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

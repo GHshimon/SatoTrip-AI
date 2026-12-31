@@ -42,5 +42,8 @@ export const AppConfig = {
   MAP: {
     DEFAULT_CENTER: [35.6895, 139.6917] as [number, number], // Tokyo
     DEFAULT_ZOOM: 13,
+    // 今の地図は Leaflet + OpenStreetMap。Google の写真は Google 以外の地図と一緒に出せないため、
+    // 地図のある画面では写真を出さない。地図を Google Maps に替えたら true にする
+    IS_GOOGLE: false,
   }
 };

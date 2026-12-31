@@ -6,6 +6,7 @@ Place Details（Enterprise ティア・無料枠 月1,000回）の呼び出し�
 """
 import logging
 from datetime import datetime
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.places_usage import PlacesMonthlyUsage
@@ -68,4 +69,58 @@ def check_details_budget(db: Session) -> dict:
         "remaining": max(0, soft - used),
         "exhausted": used >= soft,
         "month": _current_month_key(),
+        "photos_used": get_photos_used_this_month(db),
+        "photos_soft_limit": settings.PLACES_MONTHLY_PHOTO_SOFT_LIMIT,
     }
+
+
+def get_photos_used_this_month(db: Session) -> int:
+    """今月の写真の取得回数を返す（記録が無ければ0）"""
+    return int(
+        db.query(PlacesMonthlyUsage.photo_call_count)
+        .filter(PlacesMonthlyUsage.year_month == _current_month_key())
+        .scalar()
+        or 0
+    )
+
+
+def photos_left_this_month(db: Session) -> int:
+    """今月あと何枚の写真を取得してよいか。回数を読めないときは、課金を避けるため 0"""
+    try:
+        used = get_photos_used_this_month(db)
+    except Exception as e:
+        logger.warning("写真の月次使用量を読めませんでした: %s", e)
+        return 0
+    return max(0, settings.PLACES_MONTHLY_PHOTO_SOFT_LIMIT - used)
+
+
+def add_photo_usage(db: Session, count: int) -> None:
+    """今月の写真の取得回数に count を足す。
+
+    一覧を開くと同時に何枚も届くので、読んでから書かずに DB 側で足す。
+    """
+    key = _current_month_key()
+
+    def increment() -> int:
+        return (
+            db.query(PlacesMonthlyUsage)
+            .filter(PlacesMonthlyUsage.year_month == key)
+            .update(
+                {PlacesMonthlyUsage.photo_call_count: PlacesMonthlyUsage.photo_call_count + count},
+                synchronize_session=False,
+            )
+        )
+
+    try:
+        if not increment():
+            try:
+                db.add(PlacesMonthlyUsage(year_month=key, details_call_count=0, photo_call_count=count))
+                db.flush()
+            except IntegrityError:
+                # 同時に来た別の写真が、先に今月の行を作った
+                db.rollback()
+                increment()
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        logger.warning("写真の月次使用量の記録に失敗しました month=%s: %s", key, e)

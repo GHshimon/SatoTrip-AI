@@ -6,10 +6,10 @@ import asyncio
 from fastapi import APIRouter, Depends, HTTPException, status, Query, BackgroundTasks, Response
 from sqlalchemy.orm import Session
 from typing import List, Optional
-from app.utils.database import get_db
+from app.utils.database import SessionLocal, get_db
 from app.dependencies import get_current_user, get_current_admin_user
 from app.models.user import User
-from app.schemas.spot import SpotCreate, SpotUpdate, SpotResponse, BulkAddRequest, BulkAddResponse
+from app.schemas.spot import SpotCreate, SpotUpdate, SpotPhoto, SpotResponse, BulkAddRequest, BulkAddResponse
 from app.schemas.tag import TagResponse, TagNormalizeRequest, TagNormalizeResponse, TagStats
 from app.utils.tag_normalizer import (
     normalize_tags,
@@ -78,39 +78,60 @@ async def list_spots(
     return spots
 
 
-@router.get("/photo")
-async def get_spot_photo(
-    ref: str = Query(..., description="Places の photo resource name（places/<id>/photos/<token>）")
+@router.get("/photos", response_model=List[SpotPhoto])
+async def get_spot_photos(
+    response: Response,
+    ref: str = Query(..., description="スポットの image に入っている写真参照（places/<id>/photos/<token>）"),
+    limit: int = Query(1, ge=1, le=5, description="枚数。一覧は1、詳細を開いたときは5"),
 ):
-    """Google Places 写真プロキシ
+    """スポットの写真（Google Places）の場所と、撮影者の名前を返す
 
-    API キーをクライアントへ露出させないため、サーバ側でキーを付与して
-    Places Photo API から画像を取得し、そのまま返す。
+    画像は中継しない。写真の名前は期限が切れるので、ref からは place_id だけを使う。
     ※ /{spot_id} より先に定義すること（パスマッチ順の都合）
     """
-    from app.services.places_service import fetch_photo_media, is_valid_photo_resource_name
+    from app.services.places_service import place_id_from_photo_name
 
     # photo resource name 形式のみ許可（SSRF対策）
-    if not is_valid_photo_resource_name(ref):
+    place_id = place_id_from_photo_name(ref)
+    if place_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="不正な写真参照です"
         )
 
-    # requests はブロッキングなのでスレッドへ逃がす
-    result = await asyncio.to_thread(fetch_photo_media, ref)
-    if result is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="写真が見つかりません"
-        )
+    # Places の内容は保存できない。写真の場所も短い時間で切れる
+    response.headers["Cache-Control"] = "no-store"
+    # DB と requests はブロッキングなのでスレッドへ逃がす
+    return await asyncio.to_thread(_load_spot_photos, place_id, limit)
 
-    content, content_type = result
-    return Response(
-        content=content,
-        media_type=content_type,
-        headers={"Cache-Control": "public, max-age=86400"},
-    )
+
+def _load_spot_photos(place_id: str, limit: int):
+    """登録済みスポットの写真を、月の上限の中で取得する（スレッドで動かす）"""
+    from app.models.spot import Spot
+    from app.services.places_service import PhotoUnavailable, fetch_place_photos
+    from app.services.places_usage_service import add_photo_usage, photos_left_this_month
+
+    # Google を待つ間に接続を持ち続けないよう、DB は前後で短く使う
+    with SessionLocal() as db:
+        # 誰でも呼べる窓口なので、登録済みスポット以外の写真には料金枠を使わせない
+        if db.query(Spot.id).filter(Spot.place_id == place_id).first() is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "写真が見つかりません")
+        left = photos_left_this_month(db)
+    if left <= 0:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "今月の写真の表示回数が上限に達しました")
+
+    try:
+        photos = fetch_place_photos(place_id, min(limit, left))
+    except PhotoUnavailable as e:
+        code, detail = {
+            "not_configured": (status.HTTP_503_SERVICE_UNAVAILABLE, "写真の取得が設定されていません"),
+            "not_found": (status.HTTP_404_NOT_FOUND, "写真が見つかりません"),
+        }.get(e.reason, (status.HTTP_502_BAD_GATEWAY, "写真を取得できませんでした"))
+        raise HTTPException(code, detail)
+
+    with SessionLocal() as db:
+        add_photo_usage(db, len(photos))
+    return photos
 
 
 @router.get("/places-usage", status_code=status.HTTP_200_OK)
