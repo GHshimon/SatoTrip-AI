@@ -173,7 +173,7 @@ def to_sql(catalog, today):
         value = {field: facts.get(field, {}).get("value") for field in FIELDS}
         position = value["position"] or {}
         row = {
-            "id": sid, "name": spot["name"], "description": spot["description"], "description_source": "manual",
+            "id": sid, "name": spot["name"], "description": spot["description"], "description_source": "ai",
             "area": f'鹿児島県{spot["city"]}', "address": value["address"], "category": spot["category"],
             "latitude": position.get("lat"), "longitude": position.get("lng"), "phone": value["phone"],
             "website": value["website"], "source": "open_data", "verification_status": status,

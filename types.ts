@@ -79,6 +79,8 @@ export interface Spot {
   businessStatus?: string | null;
   /** regularOpeningHours（曜日別説明と periods） */
   openingHours?: { weekdayDescriptions?: string[]; periods?: any[] } | null;
+  /** スポットの出所。'open_data' は自治体の公開データで、出典の表示が必須 */
+  source?: string | null;
   /** 紹介文の出所（'ai'|'manual'|'places'）。'ai' の時は免責ラベルを表示 */
   descriptionSource?: string | null;
   /** verified|needs_review|rejected|unverified */
