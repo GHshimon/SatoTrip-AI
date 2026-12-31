@@ -2699,6 +2699,7 @@ export const PlanEditor: React.FC<{ planId: string; onNavigate: (path: string) =
                   })()}
                 </React.Fragment>
               ))}
+              <OpenDataCredit spots={localPlanSpots.map(item => item.spot)} />
 
               <button onClick={() => setIsAddModalOpen(true)} className="w-full py-3 border-2 border-dashed border-primary/30 text-primary font-bold rounded-xl hover:bg-primary/5 transition-colors flex items-center justify-center gap-2">
                 <span className="material-symbols-outlined">add_circle</span> スポットを追加
