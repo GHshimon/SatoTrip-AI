@@ -82,7 +82,7 @@ export interface Spot {
   openingHours?: {
     weekdayDescriptions?: string[];
     periods?: any[];
-    // ここから下は公開データ（source が 'open_data'）のスポットだけ。画面には src/data/spotHours.ts を通して出す
+    // ここから下はsource が 'open_data' か 'official' のスポットだけ。画面には src/data/spotHours.ts を通して出す
     hoursText?: string | null;
     closedText?: string | null;
     /** 毎年の休み。['12-29', '01-01'] の形 */
@@ -90,7 +90,7 @@ export interface Spot {
     closures?: SpotClosure[];
     checkedOn?: string | null;
   } | null;
-  /** スポットの出所。'open_data' は自治体の公開データで、出典の表示が必須 */
+  /** スポットの出所。'open_data' は自治体の公開データで、出典の表示が必須。'official' は公式サイトなどで確かめた値だけ */
   source?: string | null;
   /** 紹介文の出所（'ai'|'manual'|'places'）。'ai' の時は免責ラベルを表示 */
   descriptionSource?: string | null;

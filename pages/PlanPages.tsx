@@ -33,6 +33,8 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { SpotThumb } from '../components/SpotPhoto';
 import { OpenDataCredit, OpenDataHours, useCurrentOpenDataSpot } from '../components/OpenDataInfo';
+import { hasPosition } from '../src/data/position';
+import { isCheckedSpot } from '../src/data/spotHours';
 
 /**
  * スポットの一次情報（営業時間・公式サイト導線）をタイムライン詳細に控えめに表示する。
@@ -41,14 +43,14 @@ import { OpenDataCredit, OpenDataHours, useCurrentOpenDataSpot } from '../compon
  */
 const SpotTimelineInfo: React.FC<{ spot: Spot }> = ({ spot: saved }) => {
   const spot = useCurrentOpenDataSpot(saved);
-  const isOpenData = spot.source === 'open_data';
+  const isChecked = isCheckedSpot(spot);
   const weekdayDescriptions = spot.openingHours?.weekdayDescriptions;
   const hasHours = Array.isArray(weekdayDescriptions) && weekdayDescriptions.length > 0;
-  if (!hasHours && !spot.website && !isOpenData) return null;
+  if (!hasHours && !spot.website && !isChecked) return null;
   return (
     <div className="mt-2 space-y-1 text-xs text-text-muted">
       <OpenDataHours spot={spot} />
-      {hasHours && !isOpenData && (
+      {hasHours && !isChecked && (
         <details className="rounded-md bg-gray-50 px-2 py-1">
           <summary className="cursor-pointer font-medium text-text-light">営業時間</summary>
           <ul className="mt-1 space-y-0.5">
@@ -451,7 +453,7 @@ const LeafletMap: React.FC<{
 
     // 1. Draw Markers (Synchronous)
     planSpots.forEach((ps, idx) => {
-      if (ps.spot.location) {
+      if (hasPosition(ps.spot.location)) {
         hasMarkers = true;
         const isSelectedDay = ps.day === selectedDay;
         const color = DAY_COLORS[(ps.day - 1) % DAY_COLORS.length] || 'blue';
@@ -519,7 +521,7 @@ const LeafletMap: React.FC<{
 
         const daySpotsList = spotsByDay[day];
         const locations = daySpotsList
-          .filter(s => s.spot.location)
+          .filter(s => hasPosition(s.spot.location))
           .map(s => s.spot.location!);
 
         if (locations.length < 2) return null;

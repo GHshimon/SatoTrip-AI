@@ -51,8 +51,14 @@ def load(path=CATALOG):
 
 
 def spot_id(spot):
-    """公開データの行から決まるID。取り込み直しても変わらない"""
-    return str(uuid.uuid5(NAMESPACE, spot["key"]))
+    """公開データの行から決まるID。取り込み直しても変わらない。前からあるスポットは元のIDのまま"""
+    return spot.get("id") or str(uuid.uuid5(NAMESPACE, spot["key"]))
+
+
+def spot_source(spot):
+    """公開データの値を1つでも使っていれば open_data（出典の表示が要る）。なければ official"""
+    from_open_data = any(f["status"] == "open_data_only" for f in spot["facts"].values())
+    return "open_data" if spot["dataset"] or from_open_data else "official"
 
 
 # --- 点検 -----------------------------------------------------------------
@@ -69,7 +75,7 @@ def check(catalog):
         if spot["key"] in seen:
             bad("同じ行が2回ある")
         seen.add(spot["key"])
-        if spot["dataset"] not in catalog["datasets"]:
+        if spot["dataset"] is not None and spot["dataset"] not in catalog["datasets"]:
             bad("公開データの出典がない")
         if spot["category"] not in CATEGORIES:
             bad(f'分類「{spot["category"]}」は画面にない')
@@ -82,7 +88,8 @@ def check(catalog):
                 bad(f"知らない項目 {field}")
             if fact["status"] not in ("confirmed", "open_data_only", "unconfirmed"):
                 bad(f"{field} の状態が正しくない")
-            if fact.get("dataset", spot["dataset"]) not in catalog["datasets"]:
+            dataset = fact.get("dataset", spot["dataset"])
+            if dataset not in catalog["datasets"] and (dataset or fact["status"] == "open_data_only"):
                 bad(f"{field} の公開データの出典がない")
             if (fact["status"] == "unconfirmed") != (fact["value"] is None):
                 bad(f"{field} の未確認と値が合わない")
@@ -177,8 +184,12 @@ def to_sql(catalog, today):
     problems = check(catalog)
     if problems:
         raise ValueError("\n".join(problems))
-    out = ["-- backend/scripts/spot_catalog.py が作ったSQL。先に migrations/20261231_spot_catalog.sql を実行する",
-           "SET standard_conforming_strings = on;", "BEGIN;"]
+    return "\n".join(["-- backend/scripts/spot_catalog.py が作ったSQL。先に migrations/20261231_spot_catalog.sql を実行する",
+                      "SET standard_conforming_strings = on;", "BEGIN;", *spot_statements(catalog, today), "COMMIT;"]) + "\n"
+
+
+def spot_statements(catalog, today):
+    out = []
     for spot in catalog["spots"]:
         facts, sid = spot["facts"], spot_id(spot)
         status = {"approved": "verified", "pending": "needs_review", "rejected": "rejected"}[spot["approval"]]
@@ -188,7 +199,7 @@ def to_sql(catalog, today):
             "id": sid, "name": spot["name"], "description": spot["description"], "description_source": "ai",
             "area": f'鹿児島県{spot["city"]}', "address": value["address"], "category": spot["category"],
             "latitude": position.get("lat"), "longitude": position.get("lng"), "phone": value["phone"],
-            "website": value["website"], "source": "open_data", "verification_status": status,
+            "website": value["website"], "source": spot_source(spot), "verification_status": status,
             "business_status": business_status(spot, today), "opening_hours": opening_hours(spot),
             "verified_at": max((f["checked_at"] for f in facts.values() if f.get("checked_at")), default=None),
             "rejected_reason": "admin" if status == "rejected" else None,
@@ -204,7 +215,7 @@ def to_sql(catalog, today):
             checked = fact.get("checked_at")
             from_open_data = fact["status"] == "open_data_only"
             # 位置などを同じ市の別の公開データから取ったときは、fact の dataset がその出典
-            dataset = catalog["datasets"][fact.get("dataset", spot["dataset"])]
+            dataset = catalog["datasets"].get(fact.get("dataset", spot["dataset"]))
             due = None
             if fact["value"] is not None:
                 base = dt.date.fromisoformat(checked or catalog["prepared_on"])
@@ -224,8 +235,7 @@ def to_sql(catalog, today):
             cells = [sid, c["from"], c["to"], c["scope"], c["scope"] in FULL_SCOPES, c["reason"], c["source_url"]]
             out.append("INSERT INTO spot_closures (spot_id, starts_on, ends_on, scope, is_full, reason, source_url) "
                        f"VALUES ({', '.join(q(c) for c in cells)});")
-    out.append("COMMIT;")
-    return "\n".join(out) + "\n"
+    return out
 
 
 # --- 承認用の一覧 ------------------------------------------------------------

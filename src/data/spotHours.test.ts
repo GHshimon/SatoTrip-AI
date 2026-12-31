@@ -35,6 +35,10 @@ describe('spotHoursView', () => {
     expect(spotHoursView(closure('2027-01-01', null, true), '2027-01-01')?.closed).toBe('未確認');
   });
 
+  it('公式サイトで確かめたスポットも同じように出す', () => {
+    expect(spotHoursView({ ...zoo, source: 'official' }, '2026-12-31')?.closedToday).toBe(true);
+  });
+
   it('ほかのスポットの営業時間は今までどおり', () => {
     expect(spotHoursView({ ...zoo, source: 'youtube' }, '2026-12-31')).toBe(null);
   });

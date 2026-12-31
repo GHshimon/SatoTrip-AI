@@ -1,0 +1,705 @@
+{
+ "version": 1,
+ "prepared_on": "2026-12-31",
+ "datasets": {
+  "46201_aed-minkan": {
+   "municipality": "鹿児島市",
+   "title": "AED設置施設（民間）",
+   "url": "https://data.bodik.jp/dataset/46201_aed-minkan",
+   "license": "CC BY 4.0",
+   "resource_id": "52d38347-776e-4ac7-ac4f-e76e1c318da7",
+   "updated": "2024-05-09"
+  }
+ },
+ "spots": [
+  {
+   "key": "old:7013da9d-6ad4-4229-8624-c632424a168a",
+   "id": "7013da9d-6ad4-4229-8624-c632424a168a",
+   "was": "いちにぃさん 山形屋店",
+   "dataset": null,
+   "row": null,
+   "name": "いちにぃさん 鹿児島本店",
+   "city": "鹿児島市",
+   "category": "Food",
+   "description": "鹿児島の黒豚しゃぶしゃぶの店。",
+   "approval": "approved",
+   "keep_photo": true,
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市下荒田1丁目21-24",
+     "status": "confirmed",
+     "source_url": "https://ichiniisan.jp/access/kagoshima/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-285-8123",
+     "status": "confirmed",
+     "source_url": "https://ichiniisan.jp/access/kagoshima/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://ichiniisan.jp/access/kagoshima/",
+     "status": "confirmed",
+     "source_url": "https://ichiniisan.jp/access/kagoshima/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "11:00",
+      "close": "21:30",
+      "note": "ラストオーダー21:00。12月31日は17:00まで"
+     },
+     "status": "confirmed",
+     "source_url": "https://ichiniisan.jp/access/kagoshima/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "なし（年始を除く）"
+     },
+     "status": "confirmed",
+     "source_url": "https://ichiniisan.jp/access/kagoshima/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "使える公開データに位置がない"
+    }
+   },
+   "closures": [
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-03",
+     "scope": "全館",
+     "reason": "年始",
+     "source_url": "https://fenix-g.co.jp/wp/wp-content/uploads/2026/12/fc86c4919da3c102590550918c1bfa3c.pdf"
+    }
+   ],
+   "notes": [
+    "公式サイトの店舗一覧に山形屋店はない。前の行の住所は鹿児島本店のもの。同じ会社が山形屋に出しているのは別の店「左膳」。"
+   ]
+  },
+  {
+   "key": "old:321d49e6-e291-4e83-9987-3d476bc561e5",
+   "id": "321d49e6-e291-4e83-9987-3d476bc561e5",
+   "was": "寿司まどか アミュプラザ鹿児島店",
+   "dataset": null,
+   "row": null,
+   "name": "寿司まどか アミュプラザ鹿児島店",
+   "city": "鹿児島市",
+   "category": "Food",
+   "description": "鹿児島中央駅のアミュプラザ地下1階にある寿司店。",
+   "approval": "approved",
+   "keep_photo": true,
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市中央町1-1 アミュプラザ鹿児島 地下1階",
+     "status": "confirmed",
+     "source_url": "https://www.kousei-grp.co.jp/madoka/tenpoitiran/shinai/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-812-7070",
+     "status": "confirmed",
+     "source_url": "https://www.kousei-grp.co.jp/madoka/tenpoitiran/shinai/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.kousei-grp.co.jp/madoka/tenpoitiran/shinai/",
+     "status": "confirmed",
+     "source_url": "https://www.kousei-grp.co.jp/madoka/tenpoitiran/shinai/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "11:00",
+      "close": "20:00",
+      "note": "ラストオーダー19:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.kousei-grp.co.jp/madoka/tenpoitiran/shinai/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "公式ページに定休日の記載がない"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "position": {
+     "value": {
+      "lat": 31.58479179,
+      "lng": 130.5426754
+     },
+     "status": "open_data_only",
+     "dataset": "46201_aed-minkan",
+     "note": "同じ建物の5階にあるAED設置施設の位置"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "old:583370ea-0d40-42f5-b3fe-c77a3cdfbcf6",
+   "id": "583370ea-0d40-42f5-b3fe-c77a3cdfbcf6",
+   "was": "天文館むじゃき 本店",
+   "dataset": null,
+   "row": null,
+   "name": "天文館むじゃき 本店",
+   "city": "鹿児島市",
+   "category": "Food",
+   "description": "鹿児島名物のかき氷「白熊」の店。1階がカフェ、2階がレストランです。",
+   "approval": "approved",
+   "keep_photo": true,
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市千日町5-8 天文館むじゃきビル",
+     "status": "confirmed",
+     "source_url": "https://mujyaki.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-222-6904",
+     "status": "confirmed",
+     "source_url": "https://mujyaki.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://mujyaki.co.jp/",
+     "status": "confirmed",
+     "source_url": "https://mujyaki.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "11:00",
+      "close": "19:00",
+      "note": "注文は料理18:15、白熊18:30まで。1月2日と3日は20:00まで、1月17日は16:00まで"
+     },
+     "status": "confirmed",
+     "source_url": "https://mujyaki.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "不定休"
+     },
+     "status": "confirmed",
+     "source_url": "https://mujyaki.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "使える公開データに位置がない"
+    }
+   },
+   "closures": [
+    {
+     "from": "2026-12-31",
+     "to": "2027-01-01",
+     "scope": "全館",
+     "reason": "年末年始",
+     "source_url": "https://mujyaki.co.jp/%e5%b9%b4%e6%9c%ab%e5%b9%b4%e5%a7%8b%e5%96%b6%e6%a5%ad%e6%99%82%e9%96%93%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/"
+    },
+    {
+     "from": "2027-01-18",
+     "to": "2027-01-24",
+     "scope": "全館",
+     "reason": "店休日",
+     "source_url": "https://mujyaki.co.jp/%e5%a4%a9%e6%96%87%e9%a4%a8%e6%9c%ac%e5%ba%97%e3%80%801%e6%9c%88%e3%83%bb%e5%ba%97%e4%bc%91%e6%97%a5%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/"
+    },
+    {
+     "from": "2027-01-25",
+     "to": "2027-01-31",
+     "scope": "2階レストラン",
+     "reason": "店休日",
+     "source_url": "https://mujyaki.co.jp/%e5%a4%a9%e6%96%87%e9%a4%a8%e6%9c%ac%e5%ba%97%e3%80%801%e6%9c%88%e3%83%bb%e5%ba%97%e4%bc%91%e6%97%a5%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "key": "old:8b0a9925-5d4a-491f-aac9-579b97331c67",
+   "id": "8b0a9925-5d4a-491f-aac9-579b97331c67",
+   "was": "指宿白水館",
+   "dataset": null,
+   "row": null,
+   "name": "指宿白水館",
+   "city": "指宿市",
+   "category": "HotSpring",
+   "description": "指宿の温泉旅館。日帰りでも砂むし風呂と元禄風呂に入れます。",
+   "approval": "approved",
+   "keep_photo": true,
+   "facts": {
+    "address": {
+     "value": "鹿児島県指宿市知林の里",
+     "status": "confirmed",
+     "source_url": "https://www.hakusuikan.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-22-3131",
+     "status": "confirmed",
+     "source_url": "https://www.hakusuikan.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://www.hakusuikan.co.jp/",
+     "status": "confirmed",
+     "source_url": "https://www.hakusuikan.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "15:00",
+      "close": "18:00",
+      "label": "日帰り入浴",
+      "note": "砂むしは15:30から。先着順で、受け付けない日もある"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.hakusuikan.co.jp/hotspa/sunamushi/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "不定休（公式サイトの休館日カレンダーによる）"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.hakusuikan.co.jp/closed_days_calendar/",
+     "checked_at": "2026-12-31",
+     "note": "2027年2月6日までの分を読んだ"
+    },
+    "fee": {
+     "value": "日帰り入浴（元禄風呂と砂むし） 大人4,940円、小人2,200円。12月30日〜1月3日は大人6,590円、小人3,300円",
+     "status": "confirmed",
+     "source_url": "https://www.hakusuikan.co.jp/hotspa/sunamushi/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "使える公開データに位置がない"
+    }
+   },
+   "closures": [
+    {
+     "from": "2027-01-06",
+     "to": "2027-01-06",
+     "scope": "全館",
+     "reason": "休館日",
+     "source_url": "https://www.hakusuikan.co.jp/closed_days_calendar/"
+    },
+    {
+     "from": "2027-01-13",
+     "to": "2027-01-13",
+     "scope": "全館",
+     "reason": "休館日",
+     "source_url": "https://www.hakusuikan.co.jp/closed_days_calendar/"
+    },
+    {
+     "from": "2027-01-20",
+     "to": "2027-01-20",
+     "scope": "全館",
+     "reason": "休館日",
+     "source_url": "https://www.hakusuikan.co.jp/closed_days_calendar/"
+    },
+    {
+     "from": "2027-01-27",
+     "to": "2027-01-27",
+     "scope": "全館",
+     "reason": "休館日",
+     "source_url": "https://www.hakusuikan.co.jp/closed_days_calendar/"
+    },
+    {
+     "from": "2027-02-03",
+     "to": "2027-02-03",
+     "scope": "全館",
+     "reason": "休館日",
+     "source_url": "https://www.hakusuikan.co.jp/closed_days_calendar/"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "key": "old:937e8c6e-74ea-4550-9271-38667ce31471",
+   "id": "937e8c6e-74ea-4550-9271-38667ce31471",
+   "was": "吟松",
+   "dataset": null,
+   "row": null,
+   "name": "吟松",
+   "city": "指宿市",
+   "category": "HotSpring",
+   "description": "指宿の海沿いにある温泉旅館。9階に天空野天風呂があります。",
+   "approval": "approved",
+   "keep_photo": true,
+   "facts": {
+    "address": {
+     "value": "鹿児島県指宿市湯の浜5丁目26-27",
+     "status": "confirmed",
+     "source_url": "https://ginsyou.com/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-22-3231",
+     "status": "confirmed",
+     "source_url": "https://ginsyou.com/contact/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://ginsyou.com/",
+     "status": "confirmed",
+     "source_url": "https://ginsyou.com/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "18:00",
+      "close": "20:00",
+      "label": "日帰り入浴",
+      "note": "当日受付。泊まり客の状況で受け付けない日もある。宿泊のチェックインは15:00、チェックアウトは10:30"
+     },
+     "status": "confirmed",
+     "source_url": "https://ginsyou.com/contact/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "公式サイトに休館日の記載がない"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "公式サイトに日帰り入浴の料金の記載がない"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "使える公開データに位置がない"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "old:8fdc4b07-1dfd-4d09-8a9c-77f7bd77428a",
+   "id": "8fdc4b07-1dfd-4d09-8a9c-77f7bd77428a",
+   "was": "いぶすき秀水園",
+   "dataset": null,
+   "row": null,
+   "name": "いぶすき秀水園",
+   "city": "指宿市",
+   "category": "HotSpring",
+   "description": "指宿の湯の浜にある温泉旅館。",
+   "approval": "approved",
+   "keep_photo": true,
+   "facts": {
+    "address": {
+     "value": "鹿児島県指宿市湯の浜5丁目27-27",
+     "status": "confirmed",
+     "source_url": "http://www.syusuien.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-23-4141",
+     "status": "confirmed",
+     "source_url": "http://www.syusuien.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "http://www.syusuien.co.jp/",
+     "status": "confirmed",
+     "source_url": "http://www.syusuien.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "14:00",
+      "close": null,
+      "label": "チェックイン",
+      "note": "チェックアウトは10:30まで。日帰り入浴は公式サイトに記載なし"
+     },
+     "status": "confirmed",
+     "source_url": "http://www.syusuien.co.jp/facilities.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "火曜日"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.ibusuki.or.jp/stay/inn/post-3/",
+     "checked_at": "2026-12-31",
+     "note": "指宿市観光協会のページの記載。旅館の公式サイトには記載がない"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "使える公開データに位置がない"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "old:075267b4-b71e-429c-8ae0-3b453014a174",
+   "id": "075267b4-b71e-429c-8ae0-3b453014a174",
+   "was": "指宿海上ホテル",
+   "dataset": null,
+   "row": null,
+   "name": "指宿海上ホテル",
+   "city": "指宿市",
+   "category": "HotSpring",
+   "description": "錦江湾に面した温泉ホテル。海辺で砂むし温泉に入れます。",
+   "approval": "approved",
+   "keep_photo": true,
+   "facts": {
+    "address": {
+     "value": "鹿児島県指宿市十二町3750",
+     "status": "confirmed",
+     "source_url": "https://kaijyohotel.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "0993-22-2221",
+     "status": "confirmed",
+     "source_url": "https://kaijyohotel.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "https://kaijyohotel.co.jp/",
+     "status": "confirmed",
+     "source_url": "https://kaijyohotel.co.jp/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "15:00",
+      "close": null,
+      "label": "チェックイン",
+      "note": "チェックアウトは10:00まで。砂むし温泉は16:00〜20:00。日帰り利用は公式サイトに記載なし"
+     },
+     "status": "confirmed",
+     "source_url": "https://kaijyohotel.co.jp/hotspring/",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "不定休"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.ibusuki.or.jp/stay/inn/post-14/",
+     "checked_at": "2026-12-31",
+     "note": "指宿市観光協会のページの記載。ホテルの公式サイトには記載がない"
+    },
+    "fee": {
+     "value": "砂むし温泉 1回1,500円",
+     "status": "confirmed",
+     "source_url": "https://kaijyohotel.co.jp/hotspring/",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "使える公開データに位置がない"
+    }
+   },
+   "closures": [],
+   "notes": []
+  },
+  {
+   "key": "old:5358c65d-f0b9-451e-90d8-1fab71d4589d",
+   "id": "5358c65d-f0b9-451e-90d8-1fab71d4589d",
+   "was": "吉野温泉",
+   "dataset": null,
+   "row": null,
+   "name": "吉野温泉",
+   "city": "鹿児島市",
+   "category": "HotSpring",
+   "description": "鹿児島市吉野の公衆浴場。",
+   "approval": "approved",
+   "keep_photo": false,
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市吉野1丁目41-6",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/faq-kenkofukushi/choju-ikigaishien/q15.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-244-2610",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/faq-kenkofukushi/choju-ikigaishien/q15.html",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "公式サイトが見つからない"
+    },
+    "hours": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "浴場組合の2023年の案内と民間サイトで時間も休みも違う"
+    },
+    "closed": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "浴場組合の2023年の案内と民間サイトで違う"
+    },
+    "fee": {
+     "value": null,
+     "status": "unconfirmed"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "使える公開データに位置がない"
+    }
+   },
+   "closures": [],
+   "notes": [
+    "前の行の住所、電話、サイト、写真は、西千石町の霧島温泉のものだった。"
+   ]
+  },
+  {
+   "key": "old:306ed5c8-8343-47e9-aeff-c42d9926cb2f",
+   "id": "306ed5c8-8343-47e9-aeff-c42d9926cb2f",
+   "was": "健康の森公園温泉",
+   "dataset": null,
+   "row": null,
+   "name": "かごしま健康の森公園",
+   "city": "鹿児島市",
+   "category": "Nature",
+   "description": "体育館やパークゴルフ場、遊具がある広い公園。",
+   "approval": "approved",
+   "keep_photo": true,
+   "facts": {
+    "address": {
+     "value": "鹿児島県鹿児島市犬迫町825",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kensetu/kensetukanri/kouenryokuka/shisetsu/kanko/023.html",
+     "checked_at": "2026-12-31"
+    },
+    "phone": {
+     "value": "099-238-4650",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kensetu/kensetukanri/kouenryokuka/shisetsu/kanko/023.html",
+     "checked_at": "2026-12-31"
+    },
+    "website": {
+     "value": "http://k-kouenkousya.jp/kenkou/",
+     "status": "confirmed",
+     "source_url": "http://k-kouenkousya.jp/kenkou/",
+     "checked_at": "2026-12-31"
+    },
+    "hours": {
+     "value": {
+      "open": "08:30",
+      "close": "21:00"
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kensetu/kensetukanri/kouenryokuka/shisetsu/kanko/023.html",
+     "checked_at": "2026-12-31"
+    },
+    "closed": {
+     "value": {
+      "text": "12月30日〜1月2日",
+      "annual": [
+       [
+        "12-30",
+        "01-02"
+       ]
+      ]
+     },
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kensetu/kensetukanri/kouenryokuka/shisetsu/kanko/023.html",
+     "checked_at": "2026-12-31",
+     "note": "プールは火曜日も休み"
+    },
+    "fee": {
+     "value": "施設ごとに違う（例: パークゴルフ場 一般1回700円）",
+     "status": "confirmed",
+     "source_url": "https://www.city.kagoshima.lg.jp/kensetu/kensetukanri/kouenryokuka/shisetsu/kanko/023.html",
+     "checked_at": "2026-12-31"
+    },
+    "position": {
+     "value": null,
+     "status": "unconfirmed",
+     "note": "使える公開データに位置がない"
+    }
+   },
+   "closures": [
+    {
+     "from": "2026-09-01",
+     "to": "2027-06-30",
+     "scope": "プール",
+     "reason": "天井などの改修工事。期間は予定",
+     "source_url": "https://k-kouenkousya.jp/kenkou/k-newinfo/post_2488.html"
+    }
+   ],
+   "notes": [
+    "市のページにも公園のサイトにも、温泉施設の記載はない。"
+   ]
+  }
+ ],
+ "hide": [
+  {
+   "id": "9705afb1-cf44-409f-8a57-60a05f65b1d4",
+   "name": "くろいわラーメン 本店",
+   "reason": "公式サイトはあるが開けず、値を確かめられない。確かめられたら戻す"
+  },
+  {
+   "id": "267347a9-e468-42a3-8324-8198c381936d",
+   "name": "鶏飯専門店　味彩",
+   "reason": "住所、電話、サイトが別の店（鶏飯もとじ）のもの。この名前の店の公的な出典がない"
+  },
+  {
+   "id": "af0c2850-8534-4760-bd1d-b7e1d77e0d56",
+   "name": "食事処 竹添",
+   "reason": "サイトと電話が別の店のもの。県の営業許可の一覧にもない"
+  },
+  {
+   "id": "f54a56c9-82b7-43a4-8286-9f22cb2836c1",
+   "name": "TARO Gelato",
+   "reason": "サイトと電話が別の店のもの。県の営業許可の一覧にもない"
+  },
+  {
+   "id": "9e5c5869-3db7-4fb7-94b1-ff8e68696e63",
+   "name": "桜湯",
+   "reason": "住所、電話、サイトがみょうばんの湯のもの。市の浴場の一覧に桜湯はない"
+  },
+  {
+   "id": "dfe077d9-1f8f-4338-907c-616358b95094",
+   "name": "中央温泉",
+   "reason": "住所、電話、サイトが南九州市のえい中央温泉センターのもの。鹿児島市の浴場の一覧に中央温泉はない"
+  },
+  {
+   "id": "7904c8cf-6912-4b53-8240-ab24adda9c7f",
+   "name": "湯之元温泉",
+   "reason": "鹿児島市の浴場として入っているが、住所は日置市。どの浴場のことか決められない"
+  },
+  {
+   "id": "804d8bdf-2cb2-4361-b232-4d3a3343ae47",
+   "name": "松元温泉",
+   "reason": "住所と電話は松元平野岡体育館のもの。体育館に温泉施設はあるが、同じ場所のことか決められない"
+  }
+ ]
+}
