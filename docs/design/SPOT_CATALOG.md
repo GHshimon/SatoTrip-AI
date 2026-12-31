@@ -48,7 +48,7 @@ python scripts/spot_catalog.py sql > 取り込み.sql   # DBにはつながな�
 
 ## 画面に出す時間と休み
 
-`spots.opening_hours` に、時間の文、休みの文、毎年の休み、臨時休館、確認日をまとめて入れる（`spot_catalog.py` の `opening_hours()`）。曜日の表だけでは年末年始や「第3月曜」の休みが抜けるので、公開データのスポットでは曜日の表を出さず、`components/OpenDataInfo.tsx` が休みの文と臨時休館を時間のすぐ下に出す。毎年の休みか全体の臨時休館の期間中は「今日は休みの期間です」と出る。プランの画面では、保存した写しではなく今の値を読み直す。臨時休館を直したら、取り込みのSQLを流し直す。
+`spots.opening_hours` に、時間の文、休みの文、毎年の休み、臨時休館、確認日をまとめて入れる（`spot_catalog.py` の `opening_hours()`）。曜日の表だけでは年末年始や「第3月曜」の休みが抜けるので、公開データのスポットでは曜日の表を出さず、`components/OpenDataInfo.tsx` が休みの文と臨時休館を時間のすぐ下に出す（`official` のスポットも同じ）。毎年の休みか全体の臨時休館の期間中は「今日は休みの期間です」と出る。プランの画面では、保存した写しではなく今の値を読み直す。臨時休館を直したら、取り込みのSQLを流し直す。
 
 ## 裏取りの決まり
 
@@ -65,6 +65,25 @@ python scripts/spot_catalog.py sql > 取り込み.sql   # DBにはつながな�
 - 見直し日は、まだ画面につながっていない。
 - 休みの日にプランへ入れても、止めたり知らせたりはしない。休みの文と臨時休館は画面に出て、AIがプランを作るときの材料にも入る。
 - `fetch`（公開データを直接読む機能）は、項目名の変換だけをテストした。実際の通信はまだ試していない。
+
+## 前からの17件
+
+YouTube の題名と Google の値から作った17件を、同じ決まりで作り直す。中身は `backend/spot_catalog/kagoshima_rebuild17.json`、SQL を作るのは `backend/scripts/spot_rebuild.py`。IDは変えないので、保存済みプランとのつながりは残る。
+
+- 作り直す9件: 公式サイトか自治体のページで確かめた値だけを入れる。公開データの値を使わない行は `source` を `official` にする（時間と休みは同じように出るが、CC BY の出典は出ない）。
+- 隠す8件: 公的な出典がないか、別の施設の値が入っていたもの。`needs_review` にして値を空にする。行は消さない。理由は JSON の `hide` にある。
+- 写真: `spots.place_id` だけを残し、期限のある写真の名前は捨てる。吉野温泉は別の施設の写真だったので外す。
+- 保存済みプラン: 評価、位置、写真のURLの写しを外す。順番、時刻、メモ、滞在時間は変えない。`--no-plans` で、プランに触らないSQLになる。
+
+```bash
+python scripts/spot_rebuild.py check
+python scripts/spot_rebuild.py sql > 作り直し.sql
+python scripts/spot_rebuild.py rollback > 元に戻す.sql
+```
+
+SQL は1つのトランザクションで、17件がそろっていなければ何も変えずに止まる。控えは `rebuild17_spots` と `rebuild17_plans` に取る（写真のURLから鍵は外す）。控えには Google の値が残るので、2週間を目安に `cleanup` で消す。作り直したあとに本人が編集したプランは、元に戻すときに上書きしない。
+
+位置があるのは「寿司まどか」だけ。ほかの8件は、使える公開データに位置がない。管理画面の「位置情報付与」は Google の値を入れるので、`open_data` と `official` のスポットには使わない。
 
 ## 出典の書き方
 

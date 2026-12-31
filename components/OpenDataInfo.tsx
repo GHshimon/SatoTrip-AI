@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Spot } from '../types';
 import { getSpot } from '../src/api/spots';
 import { OPEN_DATA_LICENSE_URL, openDataCredit } from '../src/data/openDataCredit';
-import { spotHoursView } from '../src/data/spotHours';
+import { isCheckedSpot, spotHoursView } from '../src/data/spotHours';
 
-/** 公開データのスポットの時間、休み、臨時休館。ほかのスポットでは何も出さない */
+/** 出典のあるスポットの時間、休み、臨時休館。ほかのスポットでは何も出さない */
 export const OpenDataHours: React.FC<{ spot: Spot }> = ({ spot }) => {
   const view = spotHoursView(spot);
   if (!view) return null;
@@ -44,22 +44,22 @@ export const OpenDataCredit: React.FC<{ spots: Spot[] }> = ({ spots }) => {
 };
 
 /**
- * プランに保存されたスポットは作ったときの写しなので、公開データの分だけ今の時間と休みを読み直す。
+ * プランに保存されたスポットは作ったときの写しなので、出典のある分だけ今の時間と休みを読み直す。
  * 読めない間は写しをそのまま返す（出典は写しの source だけで出る）。
  */
 export function useCurrentOpenDataSpot(spot: Spot): Spot {
   const [current, setCurrent] = useState<Spot | null>(null);
-  const isOpenData = spot.source === 'open_data';
+  const isChecked = isCheckedSpot(spot);
   useEffect(() => {
-    if (!isOpenData) return;
+    if (!isChecked) return;
     let cancelled = false;
     getSpot(spot.id).then(found => { if (!cancelled) setCurrent(found); }).catch(() => {});
     return () => { cancelled = true; };
-  }, [spot.id, isOpenData]);
+  }, [spot.id, isChecked]);
   return useMemo(
-    () => (isOpenData && current?.id === spot.id
+    () => (isChecked && current?.id === spot.id
       ? { ...spot, openingHours: current.openingHours, website: current.website }
       : spot),
-    [spot, current, isOpenData]
+    [spot, current, isChecked]
   );
 }

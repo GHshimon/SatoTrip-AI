@@ -14,5 +14,6 @@ describe('openDataCredit', () => {
   it('ほかのスポットには何も出さない', () => {
     expect(openDataCredit({ source: 'youtube', area: '鹿児島県鹿児島市' })).toBeNull();
     expect(openDataCredit({ source: null, area: '' })).toBeNull();
+    expect(openDataCredit({ source: 'official', area: '鹿児島県鹿児島市' })).toBeNull();
   });
 });

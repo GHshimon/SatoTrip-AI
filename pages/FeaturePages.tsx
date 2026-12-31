@@ -16,6 +16,7 @@ import * as folderApi from '../src/api/folders';
 import { PlanFolder } from '../types';
 import { GoogleMapsMark, SpotPhoto, SpotThumb } from '../components/SpotPhoto';
 import { OpenDataCredit, OpenDataHours } from '../components/OpenDataInfo';
+import { isCheckedSpot } from '../src/data/spotHours';
 
 // ── スポット表示ラベル（docs/design/SPOT_FIELD_SPEC.md §6 準拠）─────────────
 
@@ -52,8 +53,8 @@ const SpotFactInfo: React.FC<{ spot: Spot }> = ({ spot }) => {
   const hasPriceRange = spot.priceRangeMin != null && spot.priceRangeMax != null;
   const weekdayDescriptions = spot.openingHours?.weekdayDescriptions;
   const hasHours = Array.isArray(weekdayDescriptions) && weekdayDescriptions.length > 0;
-  const isOpenData = spot.source === 'open_data';
-  const hasAny = priceBand || hasHours || spot.website || spot.descriptionSource === 'ai' || isOpenData;
+  const isChecked = isCheckedSpot(spot);
+  const hasAny = priceBand || hasHours || spot.website || spot.descriptionSource === 'ai' || isChecked;
   if (!hasAny) return null;
   return (
     <div className="mt-3 space-y-2 text-xs text-text-muted" onClick={(e) => e.stopPropagation()}>
@@ -66,7 +67,7 @@ const SpotFactInfo: React.FC<{ spot: Spot }> = ({ spot }) => {
         </div>
       )}
       <OpenDataHours spot={spot} />
-      {hasHours && !isOpenData && (
+      {hasHours && !isChecked && (
         <details className="rounded-md bg-gray-50 px-2 py-1">
           <summary className="cursor-pointer font-medium text-text-light">営業時間</summary>
           <ul className="mt-1 space-y-0.5">
