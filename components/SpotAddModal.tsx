@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Spot } from '../types';
 import * as spotApi from '../src/api/spots';
 import { useToast } from './Toast';
+import { SpotThumb } from './SpotPhoto';
+import { AppConfig } from '../config';
 
 interface SpotAddModalProps {
   isOpen: boolean;
@@ -191,10 +193,11 @@ export const SpotAddModal: React.FC<SpotAddModalProps> = ({
                   onClick={() => handleAddSpot(spot)}
                   className="cursor-pointer hover:bg-primary/5 hover:border-primary p-3 rounded-xl border border-gray-100 flex gap-3 items-center transition-all group"
                 >
-                  <img
+                  <SpotThumb
                     src={spot.image}
-                    className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
-                    alt={spot.name}
+                    name={spot.name}
+                    className="w-16 h-16 rounded-lg"
+                    hideGooglePhoto={!AppConfig.MAP.IS_GOOGLE}
                   />
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-sm group-hover:text-primary truncate">{spot.name}</p>

@@ -128,6 +128,19 @@ class SpotResponse(SpotBase):
         from_attributes = True
 
 
+class SpotPhotoAuthor(BaseModel):
+    """写真の撮影者。Google の決まりで写真と一緒に出す"""
+    name: str
+    url: Optional[str] = None
+    avatar: Optional[str] = None
+
+
+class SpotPhoto(BaseModel):
+    """スポットの写真1枚。url は Google の短期アドレスで、保存しない"""
+    url: str
+    authors: List[SpotPhotoAuthor] = []
+
+
 class BulkAddRequest(BaseModel):
     """都道府県一括追加リクエストスキーマ"""
     prefecture: str

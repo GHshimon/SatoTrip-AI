@@ -31,6 +31,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { SpotThumb } from '../components/SpotPhoto';
 
 /**
  * スポットの一次情報（営業時間・公式サイト導線）をタイムライン詳細に控えめに表示する。
@@ -303,7 +304,7 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
             <SpotTimelineInfo spot={spot.spot} />
           </div>
           <div className="w-20 h-20 rounded-lg overflow-hidden shadow-sm flex-shrink-0 hidden sm:block">
-            <img src={spot.spot.image} alt="" className="w-full h-full object-cover" />
+            <SpotThumb src={spot.spot.image} name={spot.spot.name} className="w-full h-full" hideGooglePhoto={!AppConfig.MAP.IS_GOOGLE} />
           </div>
           {isEditMode && onDelete && (
             <button
@@ -2053,7 +2054,7 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
                       <SpotTimelineInfo spot={pSpot.spot} />
                     </div>
                     <div className="w-20 h-20 rounded-lg overflow-hidden shadow-sm flex-shrink-0 hidden sm:block">
-                      <img src={pSpot.spot.image} alt="" className="w-full h-full object-cover" />
+                      <SpotThumb src={pSpot.spot.image} name={pSpot.spot.name} className="w-full h-full" hideGooglePhoto={!AppConfig.MAP.IS_GOOGLE} />
                     </div>
                   </div>
                   {pSpot.transportMode && idx < currentDaySpots.length - 1 && (
@@ -2651,7 +2652,7 @@ export const PlanEditor: React.FC<{ planId: string; onNavigate: (path: string) =
                       : 'bg-background-light hover:ring-2 ring-primary/50'
                       }`}
                   >
-                    <img src={item.spot.image} className="w-16 h-16 rounded-lg object-cover pointer-events-none" alt={item.spot.name} />
+                    <SpotThumb src={item.spot.image} name={item.spot.name} className="w-16 h-16 rounded-lg" hideGooglePhoto={!AppConfig.MAP.IS_GOOGLE} />
                     <div className="flex-1 min-w-0 pointer-events-none">
                       <p className="font-bold truncate">{item.spot.name}</p>
                       <p className="text-sm text-text-muted">滞在{item.spot.durationMinutes}分・{item.spot.category}</p>
