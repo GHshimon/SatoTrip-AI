@@ -55,6 +55,19 @@ def test_preview_saves_nothing(trip):
     assert trip.get("/revisions").json()["revisions"] == []
 
 
+def test_preview_can_return_every_day(client, make_user, make_plan):
+    """前の日の件数が減ると、中身の変わらない日も通し番号が変わる。全日程を並べる画面は、その日も受け取る"""
+    user, auth = make_user("ren")
+    plan_id = make_plan(user, [*spots(), visit("宿", 3, "09:00", 30)], days=4)
+    body = dict(base_revision=1, changes=[{"type": "move", "visit_id": "喫茶", "day": 3, "after_visit_id": "宿"}])
+    url = f"/api/plans/{plan_id}/itinerary/preview"
+    some = client.post(url, json=body, headers=auth).json()
+    full = client.post(url, json={**body, "all_days": True}, headers=auth).json()
+    assert [d["day"] for d in some["days"]] == [1, 3]
+    assert [[v["number"] for v in d["visits"]] for d in full["days"]] == [[1, 2], [3, 4], [5, 6], []]
+    assert full["visits"] == some["visits"] and full["counts"] == some["counts"]
+
+
 def test_commit_matches_preview(trip):
     preview = trip.post("/preview", base_revision=1, changes=[MOVE]).json()
     done = trip.commit(MOVE).json()

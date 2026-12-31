@@ -16,19 +16,35 @@ export interface ItineraryIssue {
   at_least?: boolean;
 }
 
+export interface TravelToNext {
+  mode: 'walk' | 'train' | 'car' | 'bus' | null;
+  minutes: number | null;
+  /** unknown: 未確認、estimated: 経路からの目安、set: 入力済みの値 */
+  status: 'unknown' | 'estimated' | 'set';
+}
+
 export interface ItineraryVisit {
   visit_id: string;
   number: number;
   name: string;
+  category: string | null;
+  note: string | null;
+  arrival: string | null;
   /** 移動や滞在が未確認で、正確な時刻を出せないときは null */
   start: string | null;
   estimated_start: string;
   fixed_start: boolean;
+  deadline: string | null;
+  stay_minutes: number;
+  stay_confirmed: boolean;
+  travel_to_next: TravelToNext | null;
   issues: ItineraryIssue[];
 }
 
 export interface ItineraryDay {
   day: number;
+  /** 前の日の最後の予定が、日付をまたいで続いている */
+  continued_from: { visit_id: string; until: string; at_least: boolean } | null;
   visits: ItineraryVisit[];
 }
 
@@ -38,10 +54,25 @@ export interface Itinerary {
   days: ItineraryDay[];
 }
 
+export interface MoveChange {
+  type: 'move';
+  visit_id: string;
+  day: number;
+  before_visit_id?: string;
+  after_visit_id?: string;
+  position?: 'first' | 'last';
+  /** 空の日の最初の予定にするときだけ。省くと「時刻未定」 */
+  start_time?: string;
+}
+
 export type ItineraryChange =
+  | MoveChange
   | { type: 'fix_start'; visit_id: string; start_time: string | null; fixed?: boolean };
 
-/** 変更の結果。days には変わった日だけ、visits には変わった予定だけが入る */
+/** 1回の依頼に入れられる変更の数 */
+export const MAX_CHANGES = 20;
+
+/** 変更の結果。days には変わった日だけ（preview で allDays を付けたときは全日程）、visits には変わった予定だけが入る */
 export interface ItineraryChangeResult {
   plan_id: string;
   visits: Array<{ visit_id: string; name: string; new_issues: ItineraryIssue[] }>;
@@ -57,6 +88,8 @@ export interface ItineraryError {
   message: string;
   /** 見ている旅程が古い。読み込み直しが必要 */
   stale: boolean;
+  /** 返事が届かなかった。サーバーでは済んでいるかもしれない */
+  noResponse: boolean;
 }
 
 const base = (planId: string) => `/api/plans/${planId}/itinerary`;
@@ -66,10 +99,10 @@ export function getItinerary(planId: string): Promise<Itinerary> {
 }
 
 export function previewChanges(
-  planId: string, baseRevision: number, changes: ItineraryChange[],
+  planId: string, baseRevision: number, changes: ItineraryChange[], allDays = false,
 ): Promise<ItineraryChangeResult> {
   return apiClient.post<ItineraryChangeResult>(`${base(planId)}/preview`, {
-    base_revision: baseRevision, changes,
+    base_revision: baseRevision, changes, ...(allDays && { all_days: true }),
   });
 }
 
@@ -99,9 +132,10 @@ export function newRequestId(): string {
 /** apiClient が投げる値を、画面に出す文にそろえる（旅程APIの detail はオブジェクトのことがある） */
 export function toItineraryError(error: any): ItineraryError {
   const detail = error?.detail;
+  const noResponse = error?.status === 0;
   if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
-    return { message: detail.message || '保存できませんでした', stale: detail.code === 'stale_revision' };
+    return { message: detail.message || '保存できませんでした', stale: detail.code === 'stale_revision', noResponse };
   }
-  if (typeof detail === 'string') return { message: detail, stale: false };
-  return { message: error?.message || '入力した時刻を確かめてください', stale: false };
+  if (typeof detail === 'string') return { message: detail, stale: false, noResponse };
+  return { message: error?.message || '入力した内容を確かめてください', stale: false, noResponse };
 }

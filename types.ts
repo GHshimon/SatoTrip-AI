@@ -120,6 +120,13 @@ export interface PlanSpot {
   transportDuration?: number;
   isMustVisit?: boolean; // Flag for user-selected spots
   originalQuery?: string; // Log the search query used if generated dynamically
+  // 旅程の計算（itinerary_engine.py）が付ける項目
+  /** startTime は並べるための仮の時刻。確かな時刻として出さない */
+  timeUncertain?: boolean;
+  /** その日の開始時刻がまだ決まっていない */
+  timeUndecided?: boolean;
+  /** unknown なら transportDuration は仮の値 */
+  transportStatus?: 'unknown' | 'estimated';
 }
 
 export interface Plan {

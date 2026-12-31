@@ -61,10 +61,12 @@ def describe(plan: Plan) -> Dict[str, Any]:
 
 # ---------------------------------------------------------------- 変更案と反映
 
-def preview(db: Session, plan: Plan, base_revision: int, changes: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """何も保存せずに、変更後の旅程と前後の違いを返す"""
+def preview(
+    db: Session, plan: Plan, base_revision: int, changes: List[Dict[str, Any]], all_days: bool = False
+) -> Dict[str, Any]:
+    """何も保存せずに、変更後の旅程と前後の違いを返す。all_days なら、変わらない日も days に入れる"""
     _check_revision(plan, base_revision)
-    _, result = _apply(db, plan, changes)
+    _, result = _apply(db, plan, changes, all_days)
     return {"plan_id": plan.id, "base_revision": base_revision, **result}
 
 
@@ -154,14 +156,16 @@ def _already_done(db: Session, plan: Plan, request_id: str, digest: str) -> Opti
     }
 
 
-def _apply(db: Session, plan: Plan, changes: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+def _apply(
+    db: Session, plan: Plan, changes: List[Dict[str, Any]], all_days: bool = False
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     before = load(plan)
     after = engine.apply_changes(before, changes, plan.days, lambda spot_id: _new_visit(db, plan, spot_id), resolve_legs)
     schedule_before = engine.compute_schedule(before, plan.days)
     schedule_after = engine.compute_schedule(after, plan.days)
     diff = engine.diff_schedules(schedule_before, schedule_after)
     touched = {day for visit in diff["visits"] for day in visit["day"] if day}
-    return engine.dump_days(after), {**diff, "days": [d for d in schedule_after if d["day"] in touched]}
+    return engine.dump_days(after), {**diff, "days": [d for d in schedule_after if all_days or d["day"] in touched]}
 
 
 def _new_visit(db: Session, plan: Plan, spot_id: str) -> engine.Visit:

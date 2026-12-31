@@ -3,6 +3,7 @@ import { Layout } from './components/Shared';
 import { Home, NotFound, UserProfile, Settings, LoginPage } from './pages/PublicPages';
 import { PlanList, PrefectureSpots, HotelList, FavoriteSpots, MySpots } from './pages/FeaturePages';
 import { PlanDetail, PlanEditor, CreatePlan } from './pages/PlanPages';
+import { PlanOrder } from './pages/PlanOrder';
 import { LandingPage } from './pages/LandingPage';
 import { DesignPreview } from './pages/DesignPreview';
 import { AdminDashboard, AdminUsers, AdminSpots, AdminAiSettings, AdminTags } from './pages/AdminPages';
@@ -98,6 +99,8 @@ const AppContent: React.FC = () => {
       const planId = parts[2];
       const isEdit = parts[3] === 'edit';
       // PlanDetailとPlanEditorコンポーネント内でAPIから取得するように変更
+      // 順番を変える画面は、日付と保存状態の入った自前のヘッダを持つ
+      if (parts[3] === 'order') return <PlanOrder key={planId} planId={planId} onNavigate={navigate} />;
       if (isEdit) {
         return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><PlanEditor planId={planId} onNavigate={navigate} /></Layout>;
       } else {
