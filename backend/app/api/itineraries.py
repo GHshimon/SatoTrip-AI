@@ -59,7 +59,9 @@ def read_itinerary(plan: Plan = Depends(owned_plan)):
 @router.post("/preview")
 def preview_changes(body: PreviewRequest, plan: Plan = Depends(owned_plan), db: Session = Depends(get_db)):
     """変更案。何も保存しない"""
-    return _run(lambda: itinerary_service.preview(db, plan, body.base_revision, body.change_list()))
+    return _run(lambda: itinerary_service.preview(
+        db, plan, body.base_revision, body.change_list(), body.all_days
+    ))
 
 
 @router.post("/changes")

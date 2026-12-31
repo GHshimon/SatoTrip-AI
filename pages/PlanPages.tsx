@@ -7,6 +7,7 @@ import * as planApi from '../src/api/plans';
 import * as hotelApi from '../src/api/hotels';
 import * as spotApi from '../src/api/spots';
 import { warmupBackend } from '../src/api/health';
+import { readOrderDraft } from '../src/api/itineraryDraft';
 import { DayStartEditor } from '../components/DayStartEditor';
 import { SpotAddModal } from '../components/SpotAddModal';
 import WeavingLoader from '../components/design/WeavingLoader';
@@ -76,6 +77,10 @@ const SpotTimelineInfo: React.FC<{ spot: Spot }> = ({ spot: saved }) => {
     </div>
   );
 };
+
+/** 予定の時刻が分からないときの文。分かっていれば null（仮の時刻を、確かな時刻に見せない） */
+const unknownTimeText = (planSpot: PlanSpot): string | null =>
+  planSpot.timeUndecided ? '時刻は未定' : planSpot.timeUncertain ? '時刻は未確認' : null;
 
 // 47 Prefectures Data grouped by Region
 const regions = [
@@ -261,7 +266,7 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
                   <span className="text-text-muted text-xs">分</span>
                 </div>
                 <p className="text-text-muted text-xs">
-                  {spot.spot.category === 'Hotel' ? (
+                  {unknownTimeText(spot) ? unknownTimeText(spot) : spot.spot.category === 'Hotel' ? (
                     <>開始: {spot.startTime} - 終了: 翌日 (宿泊)</>
                   ) : (
                     <>開始: {spot.startTime} - 終了: {calculateEndTime(spot.startTime || '09:00', editedSpots[spot.id]?.durationMinutes ?? spot.spot.durationMinutes ?? 60)}</>
@@ -271,11 +276,11 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
             ) : (
               spot.spot.category === 'Hotel' ? (
                 <p className="text-text-muted font-medium text-sm mb-1">
-                  {spot.startTime} - 翌日 <span className="text-xs">(宿泊)</span>
+                  {unknownTimeText(spot) ?? `${spot.startTime} - 翌日`} <span className="text-xs">(宿泊)</span>
                 </p>
               ) : (
                 <p className="text-text-muted font-medium text-sm mb-1">
-                  {spot.startTime} - {calculateEndTime(spot.startTime || '09:00', spot.spot.durationMinutes || 60)}
+                  {unknownTimeText(spot) ?? `${spot.startTime} - ${calculateEndTime(spot.startTime || '09:00', spot.spot.durationMinutes || 60)}`}
                   {' '}
                   <span className="text-xs">(滞在: {spot.spot.durationMinutes || 60}分)</span>
                 </p>
@@ -344,7 +349,8 @@ const SortableSpotItem: React.FC<SortableSpotItemProps> = ({
 // Helper to display transport
 const TransportLine: React.FC<{
   mode: string;
-  duration: number;
+  /** null なら未確認 */
+  duration: number | null;
   onModeChange: (mode: 'car' | 'walk' | 'public') => void;
 }> = ({ mode, duration, onModeChange }) => {
   return (
@@ -355,7 +361,7 @@ const TransportLine: React.FC<{
           {mode === 'car' ? 'directions_car' : mode === 'walk' ? 'directions_walk' : 'train'}
         </span>
         <span className="text-sm font-bold whitespace-nowrap">
-          <span className="text-lg mx-1">{duration}</span> 分
+          {duration === null ? '移動時間は未確認' : <><span className="text-lg mx-1">{duration}</span> 分</>}
         </span>
       </div>
 
@@ -483,7 +489,7 @@ const LeafletMap: React.FC<{
         }).bindPopup(`
            <div class="text-center p-2" style="min-width: 200px;">
              <strong class="text-sm text-gray-500">${ps.day}日目</strong>
-             ${ps.startTime ? `<br/><span class="text-xs text-gray-400">🕐 ${ps.startTime}</span>` : ''}
+             ${ps.startTime ? `<br/><span class="text-xs text-gray-400">🕐 ${unknownTimeText(ps) ?? ps.startTime}</span>` : ''}
              <br/><b class="text-lg">${ps.spot.name}</b>
              ${ps.spot.area ? `<br/><span class="text-xs text-gray-500">📍 ${ps.spot.area}</span>` : ''}
              <br/><span class="text-xs text-gray-500">${ps.spot.category}</span>
@@ -1963,9 +1969,25 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
               day={selectedDay}
               revision={plan.revision}
               startTime={dayStartTime(selectedDay)}
+              isUndecided={plan.spots.some(s => s.day === selectedDay && s.timeUndecided)}
               hasUnsavedEdits={hasUnsavedEdits}
               onChanged={reloadPlan}
             />
+          )}
+
+          {/* 順番と日を変える画面へ */}
+          {plan.revision !== undefined && plan.spots.length > 0 && (
+            <div className="bg-white border border-gray-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-text-light">
+                {hasUnsavedEdits ? '編集中の変更を「更新」で保存すると、順番を変えられます。'
+                  : readOrderDraft(plan.id).length > 0 ? '順番の変更が、まだ保存されていません。'
+                  : '予定をほかの日や順番へ移せます。'}
+              </p>
+              <button type="button" onClick={() => onNavigate(`/plan/${plan.id}/order`)} disabled={hasUnsavedEdits}
+                className="min-h-[48px] px-4 rounded-lg font-bold border border-gray-400 text-text-light disabled:opacity-50 disabled:cursor-not-allowed">
+                順番を変える
+              </button>
+            </div>
           )}
 
           {/* Timeline */}
@@ -2017,11 +2039,11 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
                     <div className="flex-1 pt-1 group">
                       {pSpot.spot.category === 'Hotel' ? (
                         <p className="text-text-muted font-medium text-sm mb-1">
-                          {pSpot.startTime} - 翌日 <span className="text-xs">(宿泊)</span>
+                          {unknownTimeText(pSpot) ?? `${pSpot.startTime} - 翌日`} <span className="text-xs">(宿泊)</span>
                         </p>
                       ) : (
                         <p className="text-text-muted font-medium text-sm mb-1">
-                          {pSpot.startTime} - {calculateEndTime(pSpot.startTime || '09:00', pSpot.spot.durationMinutes || 60)}
+                          {unknownTimeText(pSpot) ?? `${pSpot.startTime} - ${calculateEndTime(pSpot.startTime || '09:00', pSpot.spot.durationMinutes || 60)}`}
                           {' '}
                           <span className="text-xs">(滞在: {pSpot.spot.durationMinutes || 60}分)</span>
                         </p>
@@ -2069,6 +2091,8 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
                         // 選択された移動手段が元の移動手段と異なる場合、またはtransportDurationが存在しない場合は再計算
                         const needsRecalc = selectedMode !== baseMode && 
                           !(selectedMode === 'public' && (baseMode === 'train' || baseMode === 'bus'));
+                        // 未確認の区間に入っている分数は仮の値なので、ほかの手段にも換算しない
+                        if (pSpot.transportStatus === 'unknown') return null;
                         return needsRecalc || !pSpot.transportDuration
                           ? calculateDuration(baseMode, pSpot.transportDuration || 20, selectedMode)
                           : pSpot.transportDuration;

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   commitChanges, getItinerary, newRequestId, previewChanges, restoreRevision, toItineraryError,
-  type ItineraryChange, type ItineraryDay, type ItineraryIssue, type ItineraryVisit,
+  type ItineraryChange, type ItineraryDay, type ItineraryVisit,
 } from '../src/api/itinerary';
+import { describeIssue, readableTime, toMinutes, toTime } from '../src/data/itineraryView';
 
 interface DayStartEditorProps {
   planId: string;
@@ -11,6 +12,8 @@ interface DayStartEditorProps {
   revision: number;
   /** 今の、その日の始まり（"09:00"） */
   startTime: string;
+  /** 始まりの時刻がまだ決まっていない（startTime は仮の時刻） */
+  isUndecided: boolean;
   /** 編集モードに、まだ保存していない変更がある */
   hasUnsavedEdits: boolean;
   /** 保存した、または読み込み直しが必要。最新の旅程を取り直して画面に反映する */
@@ -19,33 +22,12 @@ interface DayStartEditorProps {
 
 const LAST_MINUTE = 23 * 60 + 59;
 
-const toMinutes = (time: string): number => {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-};
-const toTime = (total: number): string =>
-  `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-
-/** "25:30" は「翌01:30」と書く */
-const readable = (time: string): string =>
-  toMinutes(time) >= 24 * 60 ? `翌${toTime(toMinutes(time) - 24 * 60)}` : time;
-
-const describeIssue = (name: string, issue: ItineraryIssue): string | null => {
-  const about = `${issue.at_least ? '少なくとも' : ''}${issue.minutes}分`;
-  switch (issue.type) {
-    case 'late_for_fixed_start': return `「${name}」の決まった開始に、${about}遅れます。`;
-    case 'late_for_deadline': return `「${name}」の締切に、${about}遅れます。`;
-    case 'overlaps_previous_day': return `「${name}」が、前の日の予定と${about}重なります。`;
-    default: return null;
-  }
-};
-
 /**
  * その日の始まりの時刻を変える。
  * 保存の前に、サーバーの計算で後ろの予定がどう変わるかを見せる。
  */
 export const DayStartEditor: React.FC<DayStartEditorProps> = ({
-  planId, day, revision, startTime, hasUnsavedEdits, onChanged,
+  planId, day, revision, startTime, isUndecided, hasUnsavedEdits, onChanged,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [current, setCurrent] = useState<ItineraryDay | null>(null);
@@ -58,6 +40,8 @@ export const DayStartEditor: React.FC<DayStartEditorProps> = ({
   // 同じ変更のやり直しには、同じ番号を使う
   const requestIds = useRef<Record<string, string>>({});
 
+  // 未定の日は、仮の時刻と同じ時刻に決めることもできる
+  const isUnchanged = !isUndecided && time === startTime;
   const first = current?.visits[0];
   const change = (value: string): ItineraryChange[] =>
     [{ type: 'fix_start', visit_id: first!.visit_id, start_time: value, fixed: false }];
@@ -88,7 +72,7 @@ export const DayStartEditor: React.FC<DayStartEditorProps> = ({
 
   // 時刻を変えるたびに、変更後の予定を計算してもらう（保存はしない）
   useEffect(() => {
-    if (!isOpen || !first || first.fixed_start || !time || time === startTime) return;
+    if (!isOpen || !first || first.fixed_start || !time || isUnchanged) return;
     let ignore = false;
     const timer = setTimeout(() => {
       previewChanges(planId, revision, change(time)).then(result => {
@@ -102,7 +86,7 @@ export const DayStartEditor: React.FC<DayStartEditorProps> = ({
       }).catch(e => { if (!ignore) setError(toItineraryError(e)); });
     }, 300);
     return () => { ignore = true; clearTimeout(timer); };
-  }, [isOpen, first?.visit_id, first?.fixed_start, time, startTime, planId, revision, day, retry]);
+  }, [isOpen, first?.visit_id, first?.fixed_start, time, isUnchanged, planId, revision, day, retry]);
 
   const open = () => {
     setTime(startTime);
@@ -155,7 +139,7 @@ export const DayStartEditor: React.FC<DayStartEditorProps> = ({
     setIsOpen(false);
   });
 
-  const isReady = preview?.time === time && time !== startTime;
+  const isReady = preview?.time === time && !isUnchanged;
   const shown = isReady ? preview!.day : current;
   const before = new Map<string, ItineraryVisit>((current?.visits ?? []).map(v => [v.visit_id, v]));
   const warnings = isReady ? preview!.warnings : [];
@@ -167,7 +151,7 @@ export const DayStartEditor: React.FC<DayStartEditorProps> = ({
         <div className="flex items-center justify-between gap-3">
           <p className="text-text-light">
             <span className="text-sm">{day}日目の始まり</span>
-            <span className="block text-2xl font-bold tabular-nums">{readable(startTime)}</span>
+            <span className="block text-2xl font-bold tabular-nums">{isUndecided ? '未定' : readableTime(startTime)}</span>
           </p>
           <button type="button" onClick={open} disabled={hasUnsavedEdits}
             className={`${button} shrink-0 border border-gray-400 text-text-light`}>
@@ -195,11 +179,11 @@ export const DayStartEditor: React.FC<DayStartEditorProps> = ({
               最初の予定「{first.name}」は開始を固定しているため、ここでは変えられません。
             </p>
           ) : shown && (
-            <div aria-busy={!isReady && time !== startTime}>
+            <div aria-busy={!isReady && !isUnchanged}>
               <p className="text-sm font-bold text-text-light mb-1">
-                {time === startTime ? '今の予定' : isReady ? '変更後の予定' : '変更後を計算しています…'}
+                {isUnchanged ? '今の予定' : isReady ? '変更後の予定' : '変更後を計算しています…'}
               </p>
-              <ol className={`divide-y divide-gray-200 text-text-light ${!isReady && time !== startTime ? 'opacity-50' : ''}`}>
+              <ol className={`divide-y divide-gray-200 text-text-light ${!isReady && !isUnchanged ? 'opacity-50' : ''}`}>
                 {shown.visits.map(visit => {
                   const old = before.get(visit.visit_id);
                   const moved = isReady && old?.start !== visit.start;
@@ -208,9 +192,9 @@ export const DayStartEditor: React.FC<DayStartEditorProps> = ({
                       <span className="min-w-0 break-words">{visit.name}</span>
                       <span className="shrink-0 tabular-nums">
                         {moved && old?.start && (
-                          <><del className="opacity-60">{readable(old.start)}</del><span aria-hidden="true"> → </span></>
+                          <><del className="opacity-60">{readableTime(old.start)}</del><span aria-hidden="true"> → </span></>
                         )}
-                        <strong>{visit.start ? readable(visit.start) : '時刻は未確認'}</strong>
+                        <strong>{visit.start ? readableTime(visit.start) : '時刻は未確認'}</strong>
                       </span>
                     </li>
                   );

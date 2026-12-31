@@ -86,7 +86,7 @@ Change = Annotated[
 ]
 
 
-class PreviewRequest(_Strict):
+class _ChangesRequest(_Strict):
     base_revision: int = Field(ge=1, description="見ている旅程の版")
     changes: List[Change] = Field(min_length=1, max_length=20)
 
@@ -95,7 +95,11 @@ class PreviewRequest(_Strict):
         return [c.model_dump(exclude_unset=True) for c in self.changes]
 
 
-class CommitRequest(PreviewRequest):
+class PreviewRequest(_ChangesRequest):
+    all_days: bool = Field(default=False, description="変わらない日も days に入れる（全日程を並べる画面用）")
+
+
+class CommitRequest(_ChangesRequest):
     request_id: str = Field(min_length=8, max_length=100, description="依頼の番号。やり直すときは同じ番号を送る")
 
 
