@@ -180,8 +180,8 @@ export const LoginPage: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
           </h1>
           <p className="text-text-muted">
             {isRegistering
-              ? 'SatoTripアカウントを作成して、<br/>旅の計画を始めましょう。'
-              : 'SatoTripアカウントにログインして、<br/>旅の続きを始めましょう。'}
+              ? <>SatoTripアカウントを作成して、<br />旅の計画を始めましょう。</>
+              : <>SatoTripアカウントにログインして、<br />旅の続きを始めましょう。</>}
           </p>
         </div>
 

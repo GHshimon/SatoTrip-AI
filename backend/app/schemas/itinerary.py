@@ -56,12 +56,16 @@ class SetStayChange(_Strict):
     visit_id: VisitId
     minutes: Optional[StayMinutes] = None
     activities: Optional[List[Activity]] = Field(default=None, max_length=20)
+    undecided: bool = Field(default=False, description="true なら滞在時間はまだ決めない（minutes、中身のある activities とは一緒に使えない）")
     memo: Optional[str] = Field(default=None, max_length=1000)
 
     @model_validator(mode="after")
     def _something(self):
-        if self.minutes is None and self.activities is None and "memo" not in self.model_fields_set:
-            raise ValueError("minutes、activities、memo のどれかを指定してください")
+        if self.undecided and (self.minutes is not None or self.activities):
+            raise ValueError("undecided は、minutes や中身のある activities と一緒に使えません")
+        if (self.minutes is None and self.activities is None and not self.undecided
+                and "memo" not in self.model_fields_set):
+            raise ValueError("minutes、activities、undecided、memo のどれかを指定してください")
         return self
 
 

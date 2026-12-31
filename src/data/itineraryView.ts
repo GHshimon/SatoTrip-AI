@@ -2,7 +2,7 @@
  * 旅程の表示（時刻の読み方、置ける場所、変更の前後）。
  * 時刻の計算はサーバー（backend/app/services/itinerary_engine.py）だけが行う。ここでは計算し直さない。
  */
-import type { ItineraryDay, ItineraryIssue, ItineraryVisit, MoveChange, TravelToNext } from '../api/itinerary';
+import type { Activity, ItineraryDay, ItineraryIssue, ItineraryVisit, MoveChange, TravelToNext } from '../api/itinerary';
 
 export const toMinutes = (time: string): number => {
   const [hours, minutes] = time.split(':').map(Number);
@@ -28,6 +28,56 @@ export const travelLabel = (travel: TravelToNext): string => {
   const mode = travel.mode ? MODES[travel.mode] : '移動';
   if (travel.minutes === null) return `${mode} 時間は未確認`;
   return `${mode} ${travel.status === 'estimated' ? '約' : ''}${travel.minutes}分`;
+};
+
+// ---------------------------------------------------------------- 滞在と過ごし方
+
+/** 過ごし方の時間。分からない分があれば、確かな合計に見せない */
+export const totalLabel = (activities: Activity[]): string => {
+  const known = activities.reduce((sum, activity) => sum + (activity.minutes ?? 0), 0);
+  if (activities.every(activity => activity.minutes !== null)) return `${known}分`;
+  return known > 0 ? `${known}分＋時間未確認` : '時間は未確認';
+};
+
+export const stayLabel = (visit: ItineraryVisit): string =>
+  visit.stay_confirmed ? `${visit.stay_minutes}分`
+    : visit.activities.length > 0 ? totalLabel(visit.activities)
+    : '時間は未定';
+
+/** 選んだ過ごし方を短く。3つ目からは件数にする */
+export const activitiesLabel = (activities: Activity[]): string =>
+  activities.slice(0, 2).map(activity => activity.name).join('・')
+  + (activities.length > 2 ? ` ほか${activities.length - 2}件` : '');
+
+/** 滞在と過ごし方の内容。ほかの画面で変わったかどうかを、これで見分ける */
+export const stayKey = (visit: ItineraryVisit): string =>
+  JSON.stringify([visit.stay_minutes, visit.stay_confirmed, visit.activities.map(a => [a.name, a.minutes])]);
+
+export interface StayEffect {
+  /** 同じ日の、このあとの予定。すぐ次は必ず入り、その先は着く時刻が変わるものだけ */
+  following: VisitDifference[];
+  /** このあとの予定と翌日の、遅れや重なり。前からあるものも入る */
+  warnings: string[];
+  /** 日付をまたいで続くとき、その日と終わり */
+  continues: { day: number; until: string; atLeast: boolean } | null;
+}
+
+/** 滞在を変えると、このあとがどうなるか */
+export const stayEffect = (before: ItineraryDay[], after: ItineraryDay[], visitId: string): StayEffect => {
+  const { day } = findVisit(after, visitId)!;
+  const visits = after.find(d => d.day === day)!.visits;
+  const rest = visits.slice(visits.findIndex(v => v.visit_id === visitId) + 1);
+  const nextDay = after.find(d => d.day === day + 1);
+  const continued = nextDay?.continued_from;
+  return {
+    following: rest
+      .map(visit => differenceOf(findVisit(before, visit.visit_id)?.visit ?? visit, visit))
+      .filter((difference, index) => index === 0 || difference.before !== difference.after),
+    warnings: [...rest, ...(nextDay?.visits ?? [])].flatMap(visit =>
+      visit.issues.map(issue => describeIssue(visit.name, issue)).filter((text): text is string => text !== null)),
+    continues: continued?.visit_id === visitId
+      ? { day: day + 1, until: continued.until, atLeast: continued.at_least } : null,
+  };
 };
 
 export const describeIssue = (name: string, issue: ItineraryIssue): string | null => {
@@ -61,11 +111,14 @@ export const findVisit = (days: ItineraryDay[], visitId: string): { visit: Itine
 const isHotelDeparture = (visit: ItineraryVisit) => visit.category === 'Hotel' && visit.note === '出発';
 const isHotelStay = (visit: ItineraryVisit) => visit.category === 'Hotel' && visit.note === '宿泊';
 
+/** 泊まる宿と、翌朝の「出発」。滞在時間を持たない */
+export const isOvernight = (visit: ItineraryVisit) => isHotelDeparture(visit) || isHotelStay(visit);
+
 /** この画面で動かせない理由。動かせるなら null */
 export const lockedReason = (visit: ItineraryVisit): '固定' | '宿' | null => {
   if (visit.fixed_start) return '固定';
   // 泊まる宿と翌朝の出発は組になっている。片方だけ動かすと、泊まる場所と出発する場所がずれる
-  return isHotelDeparture(visit) || isHotelStay(visit) ? '宿' : null;
+  return isOvernight(visit) ? '宿' : null;
 };
 
 export interface Slot {
@@ -131,6 +184,13 @@ export interface DayDifference {
 const arrivalLabel = (visit: ItineraryVisit): string =>
   visit.arrival ? readableTime(visit.arrival) : isUndecided(visit) ? '未定' : '未確認';
 
+const differenceOf = (was: ItineraryVisit, visit: ItineraryVisit): VisitDifference => ({
+  visit,
+  before: arrivalLabel(was),
+  after: arrivalLabel(visit),
+  shift: was.arrival && visit.arrival ? toMinutes(visit.arrival) - toMinutes(was.arrival) : null,
+});
+
 const issueKey = (issue: ItineraryIssue) => `${issue.type}:${issue.minutes}:${issue.at_least}`;
 
 /** 件数、着く時刻、区間、注意のどれかが変わる日だけを返す */
@@ -147,12 +207,7 @@ export const compareDays = (before: ItineraryDay[], after: ItineraryDay[], moved
       visits: visits.flatMap(visit => {
         const was = old.find(v => v.visit_id === visit.visit_id);
         if (!was || visit.visit_id === movedId || arrivalLabel(was) === arrivalLabel(visit)) return [];
-        return [{
-          visit,
-          before: arrivalLabel(was),
-          after: arrivalLabel(visit),
-          shift: was.arrival && visit.arrival ? toMinutes(visit.arrival) - toMinutes(was.arrival) : null,
-        }];
+        return [differenceOf(was, visit)];
       }),
       legs: visits.slice(1).flatMap((visit, i) => {
         const from = visits[i];

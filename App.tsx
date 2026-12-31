@@ -3,7 +3,7 @@ import { Layout } from './components/Shared';
 import { Home, NotFound, UserProfile, Settings, LoginPage } from './pages/PublicPages';
 import { PlanList, PrefectureSpots, HotelList, FavoriteSpots, MySpots } from './pages/FeaturePages';
 import { PlanDetail, PlanEditor, CreatePlan } from './pages/PlanPages';
-import { PlanOrder } from './pages/PlanOrder';
+import { PlanItinerary } from './pages/PlanItinerary';
 import { LandingPage } from './pages/LandingPage';
 import { DesignPreview } from './pages/DesignPreview';
 import { AdminDashboard, AdminUsers, AdminSpots, AdminAiSettings, AdminTags } from './pages/AdminPages';
@@ -99,8 +99,12 @@ const AppContent: React.FC = () => {
       const planId = parts[2];
       const isEdit = parts[3] === 'edit';
       // PlanDetailとPlanEditorコンポーネント内でAPIから取得するように変更
-      // 順番を変える画面は、日付と保存状態の入った自前のヘッダを持つ
-      if (parts[3] === 'order') return <PlanOrder key={planId} planId={planId} onNavigate={navigate} />;
+      // 順番の画面と過ごし方の画面は、日付と保存状態の入った自前のヘッダを持つ。
+      // 行き来しても下書きが消えないよう、同じ部品のまま中身だけ替える
+      if (parts[3] === 'order' || parts[3] === 'stay') {
+        return <PlanItinerary key={planId} planId={planId} onNavigate={navigate}
+          stayVisitId={parts[3] === 'stay' ? decodeURIComponent(parts[4] ?? '') : null} />;
+      }
       if (isEdit) {
         return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><PlanEditor planId={planId} onNavigate={navigate} /></Layout>;
       } else {

@@ -137,6 +137,18 @@ class TestStayFromActivities:
         _, after, _ = self.run([])
         assert after["交流館"]["stay_minutes"] == 30 and after["交流館"]["activities"] == []
 
+    def test_undecided_does_not_count_the_old_stay(self):
+        _, after, days = self.run([], undecided=True)
+        assert after["交流館"]["stay_minutes"] == 0 and after["交流館"]["stay_confirmed"] is False
+        assert after["交流館"]["end"] is None and after["工房"]["arrival"] is None
+        assert after["工房"]["issues"] == [{"type": "arrival_unconfirmed"}]
+        _, again, _ = change(days[1], {"type": "set_stay", "visit_id": "交流館", "minutes": 45}, days=1)
+        assert rows(again)["交流館"]["end"] == "10:45"
+
+    def test_refuses_more_than_half_a_day(self):
+        with pytest.raises(engine.ItineraryError, match="12時間"):
+            self.run([{"name": "体験", "minutes": 700}, {"name": "食事", "minutes": 60}])
+
     def test_memo_only(self):
         _, _, days = change(self.spots(), {"type": "set_stay", "visit_id": "交流館", "memo": "窓側の席"}, days=1)
         assert days[1][0]["memo"] == "窓側の席" and days[1][0]["spot"]["durationMinutes"] == 30
@@ -202,6 +214,15 @@ class TestMidnight:
         assert second["visits"][0]["issues"] == [
             {"type": "overlaps_previous_day", "visit_id": "夜市", "minutes": 15, "at_least": True}
         ]
+
+
+    def test_a_longer_stay_reaches_the_next_morning(self):
+        meal = [{"name": "夜食", "minutes": 30}, {"name": "買い物", "minutes": 60}]
+        before, after, _ = change(self.spots(30), {"type": "set_stay", "visit_id": "夜市", "activities": meal}, days=2)
+        assert before[1]["continued_from"] is None
+        assert after[1]["continued_from"] == {"visit_id": "夜市", "until": "01:00", "at_least": False}
+        assert rows(after)["朝の受付"]["start"] == "00:45"
+        assert rows(after)["朝の受付"]["issues"][0]["minutes"] == 15
 
 
 class TestHotels:

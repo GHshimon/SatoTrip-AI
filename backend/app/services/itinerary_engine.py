@@ -22,6 +22,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 DEFAULT_DAY_START = 9 * 60
 DEFAULT_STAY = 60
 DEFAULT_TRAVEL = 20
+MAX_STAY = 12 * 60
 DAY = 24 * 60
 
 Visit = Dict[str, Any]
@@ -378,8 +379,15 @@ def _set_stay(visit: Visit, change: Dict[str, Any]) -> None:
         visit["activities"] = [{"name": a["name"], "minutes": a.get("minutes")} for a in activities]
     if change.get("minutes") is not None:
         _set_stay_minutes(visit, change["minutes"])
+    elif change.get("undecided"):
+        # 分かっている分が無い。後ろの予定の遅れも、これまでの滞在では数えない
+        _set_stay_minutes(visit, 0)
+        visit["stayUnknown"] = True
     elif activities:
-        _set_stay_minutes(visit, sum(a.get("minutes") or 0 for a in activities))
+        total = sum(a.get("minutes") or 0 for a in activities)
+        if total > MAX_STAY:
+            raise ItineraryError(f"滞在は、合わせて{MAX_STAY // 60}時間までにしてください")
+        _set_stay_minutes(visit, total)
         if any(a.get("minutes") is None for a in activities):
             visit["stayUnknown"] = True
     # 体験をすべて外しただけなら、滞在は今のまま（黙って0分にしない）
