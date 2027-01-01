@@ -174,7 +174,8 @@ export function newRequestId(): string {
 /** apiClient が投げる値を、画面に出す文にそろえる（旅程APIの detail はオブジェクトのことがある） */
 export function toItineraryError(error: any): ItineraryError {
   const detail = error?.detail;
-  const noResponse = error?.status === 0;
+  // 502 と 504 は、返事が届かなくても、サーバーでは済んでいることがある
+  const noResponse = [0, 502, 504].includes(error?.status);
   if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
     return { message: detail.message || '保存できませんでした', stale: detail.code === 'stale_revision', noResponse };
   }

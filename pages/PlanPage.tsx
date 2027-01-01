@@ -192,9 +192,7 @@ const TripBook: React.FC<PlanPageProps & { trip: Trip }> = ({ trip, planId, onNa
             </>}>保存していない変更が{draftCount}件あります。</Notice>
           )}
           {excluded.length > 0 && (
-            <Notice kind="plain">
-              次の{excluded.length}件は、今は使えないため、入れられませんでした。{excluded.join('、')}
-            </Notice>
+            <Notice kind="yellow">「{excluded.join('」「')}」は入れられませんでした。</Notice>
           )}
           {noPlace.length > 0 && (
             <Notice kind="plain" action={<button type="button" className="mg-button" onClick={showFirstUnplaced}>最初の1件を見る</button>}>
@@ -284,7 +282,11 @@ const TripBook: React.FC<PlanPageProps & { trip: Trip }> = ({ trip, planId, onNa
       </div>
 
       <TripMenu plan={plan} days={itinerary.days} dialog={dialog} onOpen={setDialog} update={trip.update}
-        onDeleted={() => onNavigate('/plans')} />
+        onDeleted={() => {
+          // 待っている間にほかの画面へ移った人は、連れ戻さず、知らせるだけにする
+          showSuccess('しおりを消しました。');
+          if (window.location.hash.startsWith(`#/plan/${planId}`)) onNavigate('/plans');
+        }} />
       {adding && (
         <AddSpotsSheet trip={trip} day={day} dayName={dayName} clippedOnly={adding.clipped} category={adding.category} words={adding.words}
           onClose={() => setAdding(null)}
