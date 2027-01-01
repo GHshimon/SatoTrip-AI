@@ -5,6 +5,7 @@ import * as planApi from '../src/api/plans';
 import * as spotApi from '../src/api/spots';
 import { warmupBackend } from '../src/api/health';
 import { useAuth } from '../src/contexts/AuthContext';
+import { useToast } from '../components/Toast';
 import { AreaPicker, PickedSpots } from '../components/AreaPicker';
 import CategoryGlyph from '../components/design/CategoryGlyph';
 import WeavingLoader from '../components/design/WeavingLoader';
@@ -17,8 +18,8 @@ import { Stepper } from '../components/manga/Stepper';
 import { areasOfSpots, DEFAULT_PLAN_REQUEST, openCreateState } from '../src/data/createDraft';
 import { joinAreas } from '../src/data/prefectures';
 import {
-  BUDGETS, TRANSPORTS, buildPlanRequest, guestsOf, passExcluded, periodLabel,
-  PlanFailure, planFailure, summaryLine, transportOf,
+  BUDGETS, TRANSPORTS, buildPlanRequest, guestsOf, missingSpots, passExcluded, periodLabel,
+  PlanFailure, planFailure, summaryLine, transportLabel, transportOf,
 } from '../src/data/planRequest';
 import { todayInJapan } from '../src/data/spotHours';
 import { CATEGORY_TOKENS, HobbyCategory } from '../src/design/tokens';
@@ -57,7 +58,7 @@ function Choice<T extends string | boolean>({ label, options, value, onChange }:
 }
 
 /** 作っているあいだの画面。進み具合は分からないので出さない */
-const Generating: React.FC<{ summary: string }> = ({ summary }) => {
+const Generating: React.FC<{ summary: string[] }> = ({ summary }) => {
   const [isLong, setIsLong] = useState(false);
 
   useEffect(() => {
@@ -76,7 +77,7 @@ const Generating: React.FC<{ summary: string }> = ({ summary }) => {
       <PageTitle title="プランを作っています" />
       <div className="mg-stack mg-center">
         <WeavingLoader size={220} />
-        <p className="mg-heading">{summary}</p>
+        <div className="mg-heading">{summary.map(line => <p key={line}>{line}</p>)}</div>
         <div aria-live="polite">
           {isLong ? <p>まだ作っています。画面を閉じずにお待ちください。</p> : (
             <>
@@ -92,6 +93,7 @@ const Generating: React.FC<{ summary: string }> = ({ summary }) => {
 
 export const CreatePlanPage: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => {
   const { isAuthenticated, isLoading, isUnreachable } = useAuth();
+  const { showSuccess, showError } = useToast();
   // 下書き、選んだスポット、表紙の趣味(?hobby=)を引き継いで始める。「もう一度入力し直す」ことが起きないようにする
   const [initial] = useState(() => openCreateState(
     localStorage.getItem(CREATE_DRAFT_KEY), localStorage.getItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS)
@@ -173,13 +175,20 @@ export const CreatePlanPage: React.FC<{ onNavigate: (path: string) => void }> = 
       // 生成に成功したので下書きと選んだスポットを破棄する
       localStorage.removeItem(CREATE_DRAFT_KEY);
       localStorage.removeItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS);
-      if (plan.excludedSpots?.length) passExcluded(plan.id, plan.excludedSpots.map(s => s.name));
-      // 待たずにほかの画面へ移った人は、連れ戻さない
-      if (isMounted.current) onNavigate(`/plan/${plan.id}`);
+      const missing = missingSpots(plan, spots);
+      if (missing.length) passExcluded(plan.id, missing.map(s => s.name));
+      const open = () => onNavigate(`/plan/${plan.id}`);
+      // 待たずにほかの画面へ移った人は、連れ戻さずに知らせる
+      if (isMounted.current) open();
+      else showSuccess('プランができました。', { duration: 0, action: { label: 'しおりを開く', onClick: open } });
     } catch (error) {
       console.error('AI Generation Error', error);
-      if (!isMounted.current) return;
-      setFailure(planFailure(error, spots));
+      const reason = planFailure(error, spots);
+      if (!isMounted.current) {
+        showError(reason.message, { action: { label: 'プランを作る画面へ', onClick: () => onNavigate('/create') } });
+        return;
+      }
+      setFailure(reason);
       setIsGenerating(false);
     }
   };
@@ -189,13 +198,14 @@ export const CreatePlanPage: React.FC<{ onNavigate: (path: string) => void }> = 
     const areaMessage = noArea ? '行き先の都道府県を選んでください。'
       : !hasCandidates ? `${request.areas.join('と')}には、まだスポットがありません。スポットのある県も選んでください。`
         : null;
-    const dateMessage = request.checkInDate && request.checkInDate < today ? '過ぎた日です。今日より後の日を選ぶか、空にしてください。' : null;
+    const dateMessage = request.checkInDate && request.checkInDate < today ? '過ぎた日です。今日か、これからの日を選ぶか、空にしてください。' : null;
     setAreaError(areaMessage);
     setDateError(dateMessage);
     if (areaMessage) return goToArea();
     if (dateMessage) return dateRef.current?.focus();
-    // つながらないだけの人にはログインを求めない
-    if (!isAuthenticated && !isUnreachable) return setIsLoginOpen(true);
+    // つながらないだけの人と、まだ確かめている途中（ログインの情報はある）の人には、ログインを求めない。
+    // サーバーが起きるまで1分ほどかかることがあるので、ボタンは止めずに送る
+    if (!isAuthenticated && !isUnreachable && !isLoading) return setIsLoginOpen(true);
     generate(pendingSpots);
   };
 
@@ -203,7 +213,7 @@ export const CreatePlanPage: React.FC<{ onNavigate: (path: string) => void }> = 
 
   if (isGenerating) {
     const period = periodLabel(request.checkInDate, request.days);
-    return <Generating summary={`${joinAreas(request.areas)}・${period}・${guests}人・${transportOf(request)}`} />;
+    return <Generating summary={[joinAreas(request.areas), period, `${guests}人・${transportLabel(request)}`]} />;
   }
 
   return (
@@ -324,7 +334,7 @@ export const CreatePlanPage: React.FC<{ onNavigate: (path: string) => void }> = 
 
         <div className="mg-bar">
           <p>{summaryLine(request)}</p>
-          <button type="button" className="mg-button mg-button--primary mg-button--large mg-bar-wide" onClick={submit} disabled={isLoading}>
+          <button type="button" className="mg-button mg-button--primary mg-button--large mg-bar-wide" onClick={submit}>
             プランを作る
           </button>
         </div>
@@ -334,7 +344,7 @@ export const CreatePlanPage: React.FC<{ onNavigate: (path: string) => void }> = 
         onConfirm={resetForm} onClose={() => setIsResetOpen(false)}>
         <p>日程と条件を、はじめの状態に戻します。選んだスポットは残り、行き先は選んだスポットの県になります。</p>
       </ConfirmSheet>
-      <LoginSheet isOpen={isLoginOpen} title="ログインが要ります" reason="プランを作るには、ログインが要ります。入力した内容は残ります。"
+      <LoginSheet isOpen={isLoginOpen} title="プランを作るには" reason="ログインすると、プランを作れます。入力した内容は残ります。"
         onClose={() => setIsLoginOpen(false)} />
     </div>
   );

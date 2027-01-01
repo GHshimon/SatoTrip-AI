@@ -195,3 +195,9 @@ def test_messages_for_unusable_spots_and_empty_destination(generate, spots):
     assert status == 400 and body["detail"] == "選んだスポットのうち、今は使えないものがあります（どこにもない塔）"
     status, body, calls = generate(destination="北海道")
     assert status == 400 and body["detail"] == "この行き先には、まだスポットがありません" and calls == []
+
+
+def test_transport_left_to_us_is_not_fixed_to_trains(generate, spots):
+    """画面の「おまかせ」は null を送る。省くと電車に決まる"""
+    status, _, calls = generate(transportation=None)
+    assert status == 201 and calls[-1]["transportation"] is None

@@ -96,5 +96,3 @@
 .area-spots li > span { display: grid; flex: 1; min-width: 0; }
 .area-spots li small { font-size: .8125rem; }
 .area-spots li button { flex: none; padding-inline: .6rem; text-decoration: underline; text-underline-offset: .2em; }
-
-/* とくに行きたい町 */
