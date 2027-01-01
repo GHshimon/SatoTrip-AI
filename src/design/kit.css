@@ -30,6 +30,8 @@
 .mg-section { display: grid; gap: .75rem; padding-block: 1.25rem; border-block-start: var(--manga-edge) solid; }
 .mg-section > * { min-width: 0; }
 .mg-inline { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+/* 待つ画面など、中身をまん中にそろえる */
+.mg-center { justify-items: center; text-align: center; }
 
 /* ---------------------------------------------------------------- 文字 */
 .mg-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-block-end: 1rem; }
@@ -114,12 +116,13 @@
 .mg-days small { display: block; font-size: .8125rem; font-weight: 600; }
 
 /* ---------------------------------------------------------------- 入力 */
-.mg-field { display: grid; gap: .3rem; }
+.mg-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
 .mg-field > :where(label, .mg-label), .mg-group > legend { font-size: 1rem; font-weight: 800; }
 .mg-group { display: grid; gap: .5rem; }
 .mg-group > legend { margin-block-end: .5rem; }
 /* 16px 未満だと iPhone が入力のたびに画面を拡大する */
 .mg-input {
+  min-width: 0;
   width: 100%;
   min-height: 48px;
   padding: .4rem .75rem;

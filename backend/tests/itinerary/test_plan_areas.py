@@ -180,3 +180,18 @@ def test_hotel_follows_the_prefecture_of_the_day(generate, db, spots):
     assert status == 201, plan
     hotels = [(s["day"], s["note"], s["spotId"]) for s in plan["spots"] if s["spot"]["category"] == "Hotel" and s.get("note")]
     assert hotels == [(1, "宿泊", "h-kg"), (2, "出発", "h-kg"), (2, "宿泊", "h-mz"), (3, "出発", "h-mz")]
+
+
+def test_saved_plan_keeps_the_number_of_guests(generate, spots):
+    status, plan, _ = generate(num_guests=4)
+    assert status == 201 and plan["people"] == 4
+    _, cached, calls = generate(num_guests=3)  # 同じ条件はキャッシュから。人数は今の値
+    assert len(calls) == 1 and cached["people"] == 3
+    assert generate()[1]["people"] == 2
+
+
+def test_messages_for_unusable_spots_and_empty_destination(generate, spots):
+    status, body, calls = generate(pending_spots=[{"id": "none", "name": "どこにもない塔"}])
+    assert status == 400 and body["detail"] == "選んだスポットのうち、今は使えないものがあります（どこにもない塔）"
+    status, body, calls = generate(destination="北海道")
+    assert status == 400 and body["detail"] == "この行き先には、まだスポットがありません" and calls == []
