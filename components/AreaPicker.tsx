@@ -46,7 +46,7 @@ export const AreaPicker: React.FC<AreaPickerProps> = ({ areas, onChange, spots, 
   const { counts, unknown } = groupByPrefecture(spots);
   const leftOut = sortAreas(Object.keys(counts)).filter(pref => !areas.includes(pref));
   const empty = registered ? areas.filter(pref => !registered[pref] && !counts[pref]) : [];
-  const usable = areas.filter(pref => !empty.includes(pref));
+  const usable = sortAreas([...areas.filter(pref => !empty.includes(pref)), ...leftOut]);
   const suggested = previousAreas.filter(pref => !areas.includes(pref) && !leftOut.includes(pref));
 
   const add = (...prefs: string[]) => onChange(sortAreas([...areas, ...prefs]));
