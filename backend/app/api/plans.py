@@ -328,7 +328,7 @@ def convert_generated_spots_to_plan_spots(
             logging.warning(f"データベースに存在しないスポットが生成されました: {spot_name}。このスポットはスキップされます。")
             excluded_spots.append({
                 "name": spot_name,
-                "reason": "データベースに存在しないスポット"
+                "reason": "今は使えないスポット"
             })
             continue  # このスポットをスキップ
         
@@ -366,6 +366,12 @@ async def generate_ai_plan(
         selected=request.pending_spots,
         town=request.town
     )
+    # 候補が1つも無ければ、AIを呼ぶ前に理由を返す
+    if not db_spots and not request.pending_spots:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="この行き先には、まだスポットがありません"
+        )
     
     # pending_spotsをデータベースと照合してフィルタリング（管理者画面にないスポットを除外）
     filtered_pending_spots, excluded_spots = filter_pending_spots_by_database(
@@ -377,7 +383,7 @@ async def generate_ai_plan(
     if request.pending_spots and not filtered_pending_spots:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"選択されたスポットがすべてデータベースに存在しません。管理者画面に登録されているスポットのみ使用できます。除外されたスポット: {[s.get('name', '') for s in excluded_spots]}"
+            detail=f"選んだスポットのうち、今は使えないものがあります（{'、'.join(s.get('name', '') for s in excluded_spots)}）"
         )
     
     # 1. キャッシュチェック（フィルタリングされたpending_spotsを使用）
@@ -582,7 +588,7 @@ async def generate_ai_plan(
             "title": cached_plan_data.get("title", f"{request.destination}の{request.days}日間旅行"),
             "area": request.destination,  # AIの返事ではなく、利用者が選んだ地域を残す
             "days": request.days,
-            "people": 2,
+            "people": request.num_guests or 2,
             "budget": cached_plan_data.get("budget", 100000),
             "thumbnail": plan_spots[0]["spot"]["image"] if plan_spots else "",
             "spots": plan_spots,
@@ -891,7 +897,7 @@ async def generate_ai_plan(
         "title": generated_plan.get("title", f"{request.destination}の{request.days}日間旅行"),
         "area": request.destination,  # AIの返事ではなく、利用者が選んだ地域を残す
         "days": request.days,
-        "people": 2,
+        "people": request.num_guests or 2,
         "budget": generated_plan.get("budget", 100000),
         "thumbnail": plan_spots[0]["spot"]["image"] if plan_spots else "",
         "spots": plan_spots,
@@ -1069,7 +1075,7 @@ def _reject_unknown_spots(db: Session, plan, stored: Dict[int, List[Dict[str, An
         if not match_spot(name, spot_index):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"スポット '{name}' はデータベースに存在しません。管理者画面に登録されているスポットのみ使用できます。"
+                detail=f"選んだスポットのうち、今は使えないものがあります（{name}）"
             )
 
 

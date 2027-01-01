@@ -16,6 +16,8 @@ export interface PlanGenerateRequest {
   check_in_date?: string;
   check_out_date?: string;
   num_guests?: number;
+  /** 車・電車・バス・徒歩。null は区間ごとにおまかせ */
+  transportation?: string | null;
   /** false で宿泊施設をプランに含めない（自分で手配する場合） */
   include_hotels?: boolean;
 }

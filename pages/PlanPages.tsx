@@ -1,24 +1,18 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Plan, PlanSpot, PlanRequest, Spot, HotelCategory, HotelSearchRequest, HotelSearchResult } from '../types';
+import { Plan, PlanSpot, Spot, HotelCategory, HotelSearchRequest, HotelSearchResult } from '../types';
 import { plans } from '../mockData';
 import { AppConfig } from '../config';
 import * as planApi from '../src/api/plans';
 import * as hotelApi from '../src/api/hotels';
 import * as spotApi from '../src/api/spots';
-import { warmupBackend } from '../src/api/health';
 import { readOrderDraft } from '../src/api/itineraryDraft';
 import { activitiesLabel, totalLabel } from '../src/data/itineraryView';
 import { DayStartEditor } from '../components/DayStartEditor';
 import { SpotAddModal } from '../components/SpotAddModal';
-import { AreaPicker, PickedSpots } from '../components/AreaPicker';
-import { areasOfSpots, DEFAULT_PLAN_REQUEST, openCreateState } from '../src/data/createDraft';
-import { joinAreas, prefectureOf, prefecturesIn } from '../src/data/prefectures';
-import WeavingLoader from '../components/design/WeavingLoader';
+import { prefectureOf, prefecturesIn } from '../src/data/prefectures';
 import RouteCrest from '../components/RouteCrest';
-import CategoryGlyph from '../components/design/CategoryGlyph';
 import { seedFromString, pointsFromCoords } from '../src/design/crest';
-import { CATEGORY_TOKENS, HobbyCategory } from '../src/design/tokens';
 import {
   DndContext,
   closestCenter,
@@ -40,6 +34,9 @@ import { SpotThumb } from '../components/SpotPhoto';
 import { OpenDataCredit, OpenDataHours, useCurrentOpenDataSpot } from '../components/OpenDataInfo';
 import { hasPosition } from '../src/data/position';
 import { isCheckedSpot } from '../src/data/spotHours';
+import { clearExcluded, readExcluded } from '../src/data/planRequest';
+import { Notice } from '../components/manga/Notice';
+import '../src/design/kit.css';
 
 /**
  * スポットの一次情報（営業時間・公式サイト導線）をタイムライン詳細に控えめに表示する。
@@ -714,382 +711,6 @@ const LeafletMap: React.FC<{
 };
 
 
-// 入力途中のフォームを自動保存するキー（重複入力を防ぐ・UX確定事項）
-const CREATE_DRAFT_KEY = 'satotrip_create_draft_v1';
-
-/** 表紙の趣味カードから来たときは、その趣味を選択済みにする */
-const withHobby = (request: PlanRequest): PlanRequest => {
-  const hobby = new URLSearchParams(window.location.hash.split('?')[1]).get('hobby');
-  const label = CATEGORY_TOKENS[hobby as HobbyCategory]?.label;
-  return label && !request.themes.includes(label) ? { ...request, themes: [...request.themes, label] } : request;
-};
-
-export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => {
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [generationPhase, setGenerationPhase] = useState<string>('');
-  // 下書き、選んだスポット、表紙の趣味(?hobby=)を引き継いで始める。「もう一度入力し直す」ことが起きないようにする
-  const [initial] = useState(() => openCreateState(
-    localStorage.getItem(CREATE_DRAFT_KEY), localStorage.getItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS)
-  ));
-  const [request, setRequest] = useState<PlanRequest>(() => withHobby(initial.request));
-  const [pendingSpots, setPendingSpots] = useState<Spot[]>(initial.spots);
-  const [previousAreas, setPreviousAreas] = useState(initial.previousAreas);
-  const [draftRestored, setDraftRestored] = useState(initial.restored);
-  const [registered, setRegistered] = useState<Record<string, number> | null>(null);
-
-  // 作成画面を開いた時点でバックエンドを起こしておく（コールドスタート対策）。
-  // ユーザーが入力している間に起動が完了し、送信時は生成だけを待てばよい。
-  useEffect(() => {
-    warmupBackend();
-    // 取れなくても作れる。県ごとの件数と「準備中」を出さないだけにする
-    spotApi.getPrefectureCounts().then(setRegistered).catch(() => {});
-  }, []);
-
-  // 入力のたびに下書きを保存（生成成功時とリセット時に破棄）
-  useEffect(() => {
-    try {
-      localStorage.setItem(CREATE_DRAFT_KEY, JSON.stringify({ request, spotIds: pendingSpots.map(s => s.id) }));
-    } catch { /* ストレージ不可でも入力は継続できる */ }
-  }, [request, pendingSpots]);
-
-  const resetForm = () => {
-    setRequest({ ...DEFAULT_PLAN_REQUEST, areas: areasOfSpots(pendingSpots) });
-    setPreviousAreas([]);
-    setDraftRestored(false);
-  };
-
-  const removeSpots = (ids: string[]) => {
-    const rest = pendingSpots.filter(spot => !ids.includes(spot.id));
-    setPendingSpots(rest);
-    try {
-      localStorage.setItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS, JSON.stringify(rest));
-    } catch { /* 同上 */ }
-  };
-
-  const destination = joinAreas(request.areas);
-  // 登録スポットが1つも無い県だけでは作れない（サーバーが必ず断る）
-  const hasCandidates = pendingSpots.length > 0 || !registered || request.areas.some(pref => registered[pref]);
-
-  const handleThemeToggle = (theme: string) => {
-    setRequest(prev => ({
-      ...prev,
-      themes: prev.themes.includes(theme)
-        ? prev.themes.filter(t => t !== theme)
-        : [...prev.themes, theme]
-    }));
-  };
-
-  const handleGenerate = async () => {
-    setIsGenerating(true);
-    setGenerationPhase('データベースから候補地を選定中...');
-
-    // Simulate phases for UI effect
-    setTimeout(() => setGenerationPhase('トレンドデータと照合中...'), 1500);
-    setTimeout(() => setGenerationPhase('最適なルートとタイムラインを生成中...'), 3500);
-
-    try {
-      // バックエンドAPIを呼び出し
-      const newPlan = await planApi.generatePlan({
-        destination,
-        town: request.town.trim() || undefined,
-        days: request.days,
-        budget: request.budget,
-        themes: request.themes,
-        pending_spots: pendingSpots.map(spot => ({
-          id: spot.id,
-          name: spot.name,
-          description: spot.description,
-          area: spot.area,
-          category: spot.category,
-          durationMinutes: spot.durationMinutes,
-          rating: spot.rating,
-          image: spot.image,
-          price: spot.price,
-          tags: spot.tags,
-          location: spot.location,
-        })),
-        check_in_date: request.checkInDate,
-        check_out_date: request.checkOutDate,
-        num_guests: request.numGuests,
-        include_hotels: request.includeHotels ?? true,
-      });
-
-      // 除外されたスポットがある場合、ユーザーに通知
-      if (newPlan.excludedSpots && newPlan.excludedSpots.length > 0) {
-        const excludedNames = newPlan.excludedSpots.map(s => s.name).join('、');
-        const message = `以下のスポットはデータベースに存在しないため、プランから除外されました:\n${excludedNames}\n\n管理者画面に登録されているスポットのみ使用できます。`;
-        alert(message);
-      }
-
-      // 生成に成功したので下書きと選んだスポットを破棄し、プラン詳細ページに遷移
-      localStorage.removeItem(CREATE_DRAFT_KEY);
-      localStorage.removeItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS);
-      onNavigate(`/plan/${newPlan.id}`);
-
-    } catch (e: any) {
-      console.error("AI Generation Error", e);
-      const errorMessage = e.detail || e.message || "プラン生成中にエラーが発生しました。";
-      alert(errorMessage);
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  if (isGenerating) {
-    // 「しおりが編まれる」生成待ち画面（DESIGN_PROPOSAL §6 / WeavingLoader）
-    return (
-      <div
-        className="min-h-screen flex flex-col items-center justify-center px-4"
-        style={{ background: 'var(--st-paper)', color: 'var(--st-ink)', fontFamily: 'var(--st-gothic)' }}
-      >
-        <div
-          style={{
-            border: '1px solid var(--st-line-strong)', borderRadius: 8,
-            background: 'var(--st-paper-2)', padding: 28, marginBottom: 24,
-          }}
-        >
-          <WeavingLoader size={260} />
-        </div>
-        <h2
-          aria-live="polite"
-          style={{ fontFamily: 'var(--st-serif)', fontWeight: 600, fontSize: 20, letterSpacing: '0.06em', color: 'var(--st-ai)', margin: '0 0 10px' }}
-        >
-          {generationPhase}
-        </h2>
-        <p style={{ color: 'var(--st-ink-soft)', textAlign: 'center', maxWidth: '42ch', fontSize: 14, lineHeight: 1.9, margin: 0 }}>
-          {destination}の一日を、一冊のしおりに編んでいます。
-          <br />
-          地元インサイダーの情報を織り込むため、少しだけお待ちください。
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="st-manga min-h-screen bg-background-light py-12 px-4">
-      <div className="max-w-2xl mx-auto">
-        <div className="text-center mb-10">
-          <h1 className="manga-route-title manga-route-title--center text-3xl md:text-4xl mb-3" data-manga-route-title tabIndex={-1} style={{ fontFamily: 'var(--st-serif)', fontWeight: 600 }}>しおりを編む</h1>
-          <p className="text-sm" style={{ color: 'var(--st-ink-soft)' }}>すべての項目はこのページでいつでも直せます。入力は自動保存されます。</p>
-          {draftRestored && (
-            <div className="mt-3 inline-flex items-center gap-3 text-xs px-4 py-2 rounded-full" style={{ background: 'var(--st-paper-2)', border: '1px solid var(--st-line)', color: 'var(--st-ink-soft)' }}>
-              前回の入力を復元しました
-              <button onClick={resetForm} className="underline hover:no-underline" style={{ color: 'var(--st-shu)' }}>最初からやり直す</button>
-            </div>
-          )}
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-xl p-4 md:p-10 relative overflow-hidden">
-          {/* 目的地と日数（単一ページ化：全セクション常時表示・随時修正可能） */}
-          {(
-            <div>
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2" style={{ fontFamily: 'var(--st-serif)' }}>
-                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm" style={{ background: 'var(--st-paper-2)', color: 'var(--st-shu)', border: '1px solid var(--st-line)' }}>一</span>
-                どこへ行きますか？
-              </h2>
-
-              <div className="space-y-6">
-                <PickedSpots spots={pendingSpots} onRemove={removeSpots} />
-                <AreaPicker
-                  areas={request.areas}
-                  onChange={areas => setRequest(prev => ({ ...prev, areas }))}
-                  spots={pendingSpots}
-                  onRemoveSpots={removeSpots}
-                  registered={registered}
-                  previousAreas={previousAreas}
-                />
-                <label className="st-manga area-town">
-                  <span>とくに行きたい町（任意）</span>
-                  <small>その町のスポットを先に選びます。</small>
-                  <input
-                    type="text"
-                    maxLength={50}
-                    placeholder="例: 霧島市"
-                    value={request.town}
-                    onChange={e => setRequest({ ...request, town: e.target.value })}
-                  />
-                </label>
-
-                <div>
-                  <label className="block font-bold text-text-muted text-sm mb-2">日数</label>
-                  <div className="flex items-center gap-4">
-                    <button onClick={() => setRequest({ ...request, days: Math.max(1, request.days - 1) })} className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 font-bold text-xl">-</button>
-                    <span className="text-2xl font-black w-20 text-center">{request.days}日間</span>
-                    <button onClick={() => setRequest({ ...request, days: Math.min(7, request.days + 1) })} className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 font-bold text-xl">+</button>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          )}
-
-          {/* 予算とスタイル */}
-          {(
-            <div className="mt-12">
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2" style={{ fontFamily: 'var(--st-serif)' }}>
-                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm" style={{ background: 'var(--st-paper-2)', color: 'var(--st-shu)', border: '1px solid var(--st-line)' }}>二</span>
-                予算とスタイル
-              </h2>
-
-              <div className="space-y-8">
-                <div>
-                  <label className="block font-bold text-text-muted text-sm mb-4">予算の目安</label>
-                  <div className="grid grid-cols-3 gap-4">
-                    {[
-                      { id: 'budget', label: '節約', icon: 'savings' },
-                      { id: 'standard', label: '標準', icon: 'payments' },
-                      { id: 'luxury', label: '贅沢', icon: 'diamond' }
-                    ].map((opt) => (
-                      <button
-                        key={opt.id}
-                        onClick={() => setRequest({ ...request, budget: opt.id })}
-                        className={`p-4 rounded-xl border-2 flex flex-col items-center gap-2 transition-all ${request.budget === opt.id ? 'border-primary bg-primary/5 text-primary' : 'border-gray-200 hover:border-gray-300 text-text-muted'}`}
-                      >
-                        <span className="material-symbols-outlined text-2xl">{opt.icon}</span>
-                        <span className="font-bold text-sm">{opt.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          )}
-
-          {/* 趣味（8和色チップ。ランディングの趣味カードから自動で選択済みになる） */}
-          {(
-            <div className="mt-12">
-              <h2 className="text-2xl font-bold mb-2 flex items-center gap-2" style={{ fontFamily: 'var(--st-serif)' }}>
-                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm" style={{ background: 'var(--st-paper-2)', color: 'var(--st-shu)', border: '1px solid var(--st-line)' }}>三</span>
-                どんな趣味の旅にしたい？
-              </h2>
-              <p className="text-text-muted mb-6 text-sm">趣味の解像度でスポットを選び出します。複数選択可。</p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-                {(Object.keys(CATEGORY_TOKENS) as HobbyCategory[]).map(key => {
-                  const cat = CATEGORY_TOKENS[key];
-                  const selected = request.themes.includes(cat.label);
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => handleThemeToggle(cat.label)}
-                      aria-pressed={selected}
-                      className="py-3 px-2 rounded-lg text-sm font-bold transition-all flex flex-col items-center gap-1"
-                      style={selected
-                        ? { background: cat.chip, color: '#fff', border: `1px solid ${cat.chip}`, boxShadow: `0 6px 18px -8px ${cat.chip}` }
-                        : { background: 'var(--st-paper)', color: cat.text, border: '1px solid var(--st-line-strong)' }}
-                    >
-                      <CategoryGlyph category={key} size={26} strokeWidth={3} />
-                      <span className="block text-[10px] tracking-widest opacity-70">{cat.waName}</span>
-                      {cat.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* 宿泊先情報入力セクション */}
-              <div className="mb-8">
-                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary">hotel</span>
-                  宿泊情報（オプション）
-                </h3>
-                {/* 宿泊は自分で確保する人向けのスキップ選択（重複提案の抑止） */}
-                <div className="flex gap-3 mb-4">
-                  {[
-                    { v: true, label: '宿泊先も提案してほしい' },
-                    { v: false, label: '宿泊は自分で手配する（提案不要）' },
-                  ].map(opt => (
-                    <button
-                      key={String(opt.v)}
-                      onClick={() => setRequest({ ...request, includeHotels: opt.v })}
-                      aria-pressed={(request.includeHotels ?? true) === opt.v}
-                      className="px-4 py-2 rounded-full text-sm font-bold transition-all"
-                      style={(request.includeHotels ?? true) === opt.v
-                        ? { background: 'var(--st-ai, #2A4B7C)', color: '#fff', border: '1px solid var(--st-ai, #2A4B7C)' }
-                        : { background: 'var(--st-paper, #fff)', color: 'var(--st-ink-soft, #718096)', border: '1px solid var(--st-line-strong, #C3BBA9)' }}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-                {(request.includeHotels ?? true) && (
-                <div className="space-y-4 bg-gray-50 p-4 rounded-xl">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block font-bold text-text-muted text-sm mb-2">チェックイン日</label>
-                      <input
-                        type="date"
-                        className="w-full px-4 py-2 bg-white rounded-lg border border-gray-200 focus:border-primary focus:outline-none"
-                        value={request.checkInDate || ''}
-                        onChange={e => setRequest({ ...request, checkInDate: e.target.value })}
-                        min={new Date().toISOString().split('T')[0]}
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-text-muted text-sm mb-2">チェックアウト日</label>
-                      <input
-                        type="date"
-                        className="w-full px-4 py-2 bg-white rounded-lg border border-gray-200 focus:border-primary focus:outline-none"
-                        value={request.checkOutDate || ''}
-                        onChange={e => setRequest({ ...request, checkOutDate: e.target.value })}
-                        min={request.checkInDate || new Date().toISOString().split('T')[0]}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block font-bold text-text-muted text-sm mb-2">予約人数</label>
-                    <div className="flex items-center gap-4">
-                      <button
-                        onClick={() => setRequest({ ...request, numGuests: Math.max(1, (request.numGuests || 2) - 1) })}
-                        className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-100 font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="text-lg font-bold w-12 text-center">{request.numGuests || 2}名</span>
-                      <button
-                        onClick={() => setRequest({ ...request, numGuests: Math.min(20, (request.numGuests || 2) + 1) })}
-                        className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-100 font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                )}
-              </div>
-
-
-              {/* いまの選択内容の要約。ここを見れば入力し直さなくても全体が分かる */}
-              <div className="p-4 rounded-xl mb-6 text-sm" style={{ background: 'var(--st-paper-2)', border: '1px solid var(--st-line)', color: 'var(--st-ink-soft)' }}>
-                <span className="font-bold" style={{ color: 'var(--st-ink)' }}>このしおり：</span>
-                {destination ? `${destination}${request.town.trim() && `（${request.town.trim()}中心）`}・` : '行き先は未選択・'}
-                {request.days}日間・
-                {{ budget: '節約', standard: '標準', luxury: '贅沢' }[request.budget] || request.budget}
-                {request.themes.length > 0 ? `・${request.themes.join('、')}` : '・趣味未選択（全ジャンルから提案）'}
-              </div>
-
-              <button
-                onClick={handleGenerate}
-                disabled={!destination || !hasCandidates}
-                className="w-full text-white py-4 rounded-full font-bold text-lg transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ background: 'var(--st-shu)', boxShadow: '0 10px 30px -12px var(--st-shu)', fontFamily: 'var(--st-gothic)', letterSpacing: '0.06em' }}
-              >
-                しおりを編みはじめる →
-              </button>
-              {(!destination || !hasCandidates) && (
-                <p className="text-center text-sm mt-3" style={{ color: 'var(--st-ink-soft)' }}>
-                  {destination ? `${request.areas.join('と')}には、まだ登録したスポットがありません。` : ''}
-                  上の「一」で、{destination ? 'スポットのある県も' : '行き先の都道府県を'}選ぶと作れます。
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
-
 /** 保存されている移動手段を、画面の3択に直す */
 const toModeChoice = (mode: PlanSpot['transportMode']): 'public' | 'car' | 'walk' =>
   mode === 'walk' || mode === 'car' ? mode : 'public';
@@ -1112,6 +733,9 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
   const [checkInDate, setCheckInDate] = useState<string>('');
   const [checkOutDate, setCheckOutDate] = useState<string>('');
   const [isUpdatingDates, setIsUpdatingDates] = useState(false);
+  // 作ったときに入れられなかったスポット。1回だけ知らせる
+  const [excluded] = useState(() => readExcluded(planId));
+  useEffect(() => clearExcluded(planId), [planId]);
 
   // ドラッグ&ドロップ用のセンサー設定
   const sensors = useSensors(
@@ -1724,6 +1348,11 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
 
   return (
     <div className="st-manga min-h-screen bg-background-light pb-20">
+      {excluded.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 pt-4">
+          <Notice kind="yellow">「{excluded.join('」「')}」は入れられませんでした。</Notice>
+        </div>
+      )}
       {/* Header & Hero */}
       <div className="bg-white border-b border-primary/10">
         <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">

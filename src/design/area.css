@@ -96,9 +96,3 @@
 .area-spots li > span { display: grid; flex: 1; min-width: 0; }
 .area-spots li small { font-size: .8125rem; }
 .area-spots li button { flex: none; padding-inline: .6rem; text-decoration: underline; text-underline-offset: .2em; }
-
-/* とくに行きたい町 */
-.area-town { display: grid; gap: .3rem; font-family: var(--manga-heading); }
-.area-town span { font-weight: 800; }
-.area-town small { font-size: .8125rem; }
-.area-town input { min-height: 48px; padding: .5rem .8rem; border: var(--manga-edge) solid var(--manga-ink); border-radius: .5rem; background: #fff; color: #181510; font-size: 1rem; }

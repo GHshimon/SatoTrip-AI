@@ -8,7 +8,8 @@ import { PlanList } from './pages/FeaturePages';
 import { SpotsPage } from './pages/SpotsPage';
 import { SpotDetailPage } from './pages/SpotDetailPage';
 import { MySpotsPage } from './pages/MySpotsPage';
-import { PlanDetail, CreatePlan } from './pages/PlanPages';
+import { PlanDetail } from './pages/PlanPages';
+import { CreatePlanPage } from './pages/CreatePlanPage';
 import { PlanItinerary } from './pages/PlanItinerary';
 import { LandingPage } from './pages/LandingPage';
 import { DesignPreview } from './pages/DesignPreview';
@@ -145,7 +146,7 @@ const AppContent: React.FC = () => {
     if (path === '/contact') return inLayout(<Contact />);
 
     // Route to Plan Creator
-    if (path === '/create') return inLayout(<CreatePlan onNavigate={navigate} />);
+    if (path === '/create') return inLayout(<CreatePlanPage onNavigate={navigate} />);
     
     // Dynamic Routes (Matching logic)
     if (path.startsWith('/plan/')) {

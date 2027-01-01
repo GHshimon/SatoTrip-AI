@@ -115,7 +115,7 @@ export const WeavingLoader: React.FC<WeavingLoaderProps> = ({
       className={className}
       style={{ width: size, height: size }}
       role="img"
-      aria-label="プランを生成しています"
+      aria-label="プランを作っています"
     />
   );
 };

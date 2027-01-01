@@ -200,6 +200,8 @@ export interface PlanRequest {
   checkInDate?: string;
   checkOutDate?: string;
   numGuests?: number;
+  /** 主な移動手段（おまかせ・車・電車・バス・徒歩） */
+  transportation?: string;
   /** false で宿泊施設の提案をスキップ（自分で手配する場合） */
   includeHotels?: boolean;
 }
