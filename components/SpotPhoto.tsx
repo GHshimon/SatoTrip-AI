@@ -86,10 +86,12 @@ interface SpotPhotoProps {
   hideGooglePhoto?: boolean;
   /** 写真の上に重ねるボタンなど */
   children?: React.ReactNode;
+  /** 写真がないときに出すもの（種類の図など） */
+  fallback?: React.ReactNode;
 }
 
 /** カードの写真。枠のすぐ下に撮影者と Google Maps の表記を出す */
-export const SpotPhoto: React.FC<SpotPhotoProps> = ({ src, alt, frameClassName, className = '', galleryName, hideGooglePhoto, children }) => {
+export const SpotPhoto: React.FC<SpotPhotoProps> = ({ src, alt, frameClassName, className = '', galleryName, hideGooglePhoto, children, fallback }) => {
   const { frameRef, photo, isGoogle, onError } = useFirstPhoto(src, hideGooglePhoto);
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -97,7 +99,7 @@ export const SpotPhoto: React.FC<SpotPhotoProps> = ({ src, alt, frameClassName, 
       <div ref={frameRef} className={frameClassName}>
         {photo
           ? <img src={photo.url} alt={alt} loading="lazy" referrerPolicy="no-referrer" className={`w-full h-full object-cover ${className}`} onError={onError} />
-          : <Placeholder className="w-full h-full" />}
+          : fallback ?? <Placeholder className="w-full h-full" />}
         {children}
       </div>
       {photo && isGoogle && (
@@ -122,17 +124,19 @@ interface SpotThumbProps {
   className: string;
   /** Google 以外の地図がある画面では true。AppConfig.MAP.IS_GOOGLE を参照 */
   hideGooglePhoto?: boolean;
+  /** 写真がないときに出すもの（種類の図など） */
+  fallback?: React.ReactNode;
 }
 
 /** 行の先頭などの小さい写真。Google の写真は、押すと撮影者つきの大きい写真が開く */
-export const SpotThumb: React.FC<SpotThumbProps> = ({ src, name, className, hideGooglePhoto }) => {
+export const SpotThumb: React.FC<SpotThumbProps> = ({ src, name, className, hideGooglePhoto, fallback }) => {
   const { frameRef, photo, isGoogle, onError } = useFirstPhoto(src, hideGooglePhoto);
   const [isOpen, setIsOpen] = useState(false);
   const image = photo && <img src={photo.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" onError={onError} />;
   return (
     <>
       <div ref={frameRef} className={`${className} overflow-hidden flex-shrink-0`}>
-        {!image ? <Placeholder className="w-full h-full" />
+        {!image ? fallback ?? <Placeholder className="w-full h-full" />
           : !isGoogle ? image
           : <button type="button" aria-haspopup="dialog" aria-label={`${name}の写真を見る`} className="block w-full h-full"
               onClick={e => { e.stopPropagation(); setIsOpen(true); }}>{image}</button>}

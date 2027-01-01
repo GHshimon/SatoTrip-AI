@@ -33,6 +33,7 @@ export interface Activity {
 export interface ItineraryVisit {
   visit_id: string;
   number: number;
+  spot_id?: string | null;
   name: string;
   category: string | null;
   note: string | null;
@@ -86,8 +87,27 @@ export interface SetStayChange {
   undecided?: true;
 }
 
+/** 足す場所。before / after / position はどれか1つ。何も無ければ、その日の最後（宿の前） */
+export interface AddChange {
+  type: 'add';
+  spot_id: string;
+  day: number;
+  before_visit_id?: string;
+  after_visit_id?: string;
+  position?: 'first' | 'last';
+  start_time?: string;
+  stay_minutes?: number;
+}
+
+export interface RemoveChange {
+  type: 'remove';
+  visit_id: string;
+}
+
 export type ItineraryChange =
   | MoveChange
+  | AddChange
+  | RemoveChange
   | SetStayChange
   | { type: 'fix_start'; visit_id: string; start_time: string | null; fixed?: boolean };
 
