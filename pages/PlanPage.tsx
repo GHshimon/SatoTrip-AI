@@ -1,5 +1,5 @@
 /** しおり（設計 04-4、07-2、07-4、06-3）。時刻はサーバーの値を出すだけで、画面では計算しない */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '../src/design/order.css';
 import type { Plan, PlanSpot } from '../types';
 import { DayStartEditor } from '../components/DayStartEditor';
@@ -58,7 +58,7 @@ function overnightPair(days: ItineraryDay[], visit: ItineraryVisit, day: number)
   const other = visit.note === '出発' ? day - 1 : day + 1;
   const note = visit.note === '出発' ? '宿泊' : '出発';
   const partner = days.find(d => d.day === other)?.visits
-    .find(v => v.category === 'Hotel' && v.note === note && v.spot_id === visit.spot_id);
+    .find(v => v.category === 'Hotel' && v.note === note && (v.spot_id === visit.spot_id || v.name === visit.name));
   return partner ? [visit, partner] : [visit];
 }
 
@@ -79,6 +79,12 @@ const TripBook: React.FC<PlanPageProps & { trip: Trip }> = ({ trip, planId, onNa
   const [isBusy, setBusy] = useState(false);
 
   useEffect(() => clearExcluded(planId), [planId]);
+
+  // 日が多いと、選んだ日のボタンが横に隠れる
+  const daysRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    daysRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [day]);
 
   const chooseDay = (value: number) => {
     setDay(value);
@@ -206,7 +212,7 @@ const TripBook: React.FC<PlanPageProps & { trip: Trip }> = ({ trip, planId, onNa
           )}
 
           {plan.days > 1 && (
-            <div className="mg-days mg-days-sticky" role="group" aria-label="日の切り替え">
+            <div ref={daysRef} className="mg-days mg-days-sticky" role="group" aria-label="日の切り替え">
               {Array.from({ length: plan.days }, (_, i) => i + 1).map(value => (
                 <button key={value} type="button" aria-pressed={value === day} onClick={() => chooseDay(value)}>
                   {dayLabel(value, plan.checkInDate)}<small>{visitsOf(value).length}件</small>

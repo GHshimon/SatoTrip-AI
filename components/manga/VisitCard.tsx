@@ -3,9 +3,10 @@ import { AppConfig } from '../../config';
 import type { PlanSpot } from '../../types';
 import type { ItineraryVisit } from '../../src/api/itinerary';
 import { categoryLabel } from '../../src/data/labels';
-import { activitiesLabel, isOvernight, startLabel, stayLabel } from '../../src/data/itineraryView';
+import { activitiesLabel, isOvernight, overnightLabel, startLabel, stayLabel } from '../../src/data/itineraryView';
 import { hasPosition } from '../../src/data/position';
 import { isPublished } from '../../src/data/published';
+import { safeHttpUrl, telHref } from '../../src/data/spotLinks';
 import { searchUrl } from '../../src/data/tripView';
 import { useCurrentOpenDataSpot } from '../OpenDataInfo';
 import { SpotThumb } from '../SpotPhoto';
@@ -22,8 +23,6 @@ interface VisitCardProps {
   onRemove: () => void;
 }
 
-const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
-
 export const VisitCard: React.FC<VisitCardProps> = ({ visit, planSpot, planId, isOpen, onToggle, onRemove }) => {
   const overnight = isOvernight(visit);
   const noPlace = !!planSpot && !hasPosition(planSpot.spot.location);
@@ -36,7 +35,7 @@ export const VisitCard: React.FC<VisitCardProps> = ({ visit, planSpot, planId, i
 
   const meta = [
     categoryLabel(visit.category),
-    overnight ? 'この日の宿' : stayLabel(visit),
+    overnightLabel(visit) ?? stayLabel(visit),
     activitiesLabel(visit.activities),
   ].filter(Boolean).join('・');
 
@@ -78,6 +77,8 @@ export const VisitCard: React.FC<VisitCardProps> = ({ visit, planSpot, planId, i
 
 function VisitFacts({ planSpot, visit, noPlace }: { planSpot: PlanSpot; visit: ItineraryVisit; noPlace: boolean }) {
   const spot = useCurrentOpenDataSpot(planSpot.spot);
+  const tel = telHref(spot.phone);
+  const website = safeHttpUrl(spot.website);
   const note = visit.note && !['宿泊', '出発'].includes(visit.note) ? visit.note : null;
   const memo = (visit as { memo?: string | null }).memo;
   const tags = (spot.tags ?? []).map((tag: any) => (typeof tag === 'string' ? tag : tag?.value ?? '')).filter(Boolean);
@@ -86,9 +87,9 @@ function VisitFacts({ planSpot, visit, noPlace }: { planSpot: PlanSpot; visit: I
       <SpotFacts spot={spot} />
       <dl className="mg-facts">
         {spot.address && <div><dt>住所</dt><dd>{spot.address}</dd></div>}
-        {spot.phone && <div><dt>電話</dt><dd><a className="mg-link" href={telHref(spot.phone)}>{spot.phone}</a></dd></div>}
-        {spot.website && (
-          <div><dt>公式サイト</dt><dd><a className="mg-link" href={spot.website} target="_blank" rel="noopener noreferrer">公式サイトを開く</a></dd></div>
+        {tel && <div><dt>電話</dt><dd><a className="mg-link" href={tel}>{spot.phone}</a></dd></div>}
+        {website && (
+          <div><dt>公式サイト</dt><dd><a className="mg-link" href={website} target="_blank" rel="noopener noreferrer">公式サイトを開く</a></dd></div>
         )}
         {memo && <div><dt>メモ</dt><dd>{memo}</dd></div>}
         {note && <div><dt>ひとこと</dt><dd>{note}<p className="mg-fine">AIが書いた文のことがあります。行く前に公式の情報も確かめてください。</p></dd></div>}

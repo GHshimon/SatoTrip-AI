@@ -3,11 +3,13 @@ import { SPOT_DISCOVERY_PATH, AppConfig } from '../../config';
 import type { Spot } from '../../types';
 import { getFavoriteSpots } from '../../src/api/favorites';
 import { getSpotsByArea } from '../../src/api/spots';
-import { toItineraryError } from '../../src/api/itinerary';
+import { MAX_CHANGES, toItineraryError } from '../../src/api/itinerary';
 import { addChanges, splitExisting } from '../../src/data/addToTrip';
 import { errorText } from '../../src/data/errorText';
 import { categoryLabel } from '../../src/data/labels';
 import { prefecturesIn } from '../../src/data/prefectures';
+import { isPublished } from '../../src/data/published';
+import { toggleSelected } from '../../src/data/selection';
 import { cityOf, countBy, filterSpots, NO_FILTERS } from '../../src/data/spotSearch';
 import { UNKNOWN_MESSAGE, type Trip } from '../../src/hooks/useTrip';
 import { Failed } from './Failed';
@@ -64,19 +66,28 @@ export function AddSpotsSheet({ trip, day, dayName, clippedOnly = false, categor
       Promise.all((areas.length ? areas : [trip.plan!.area]).map(loadArea)).then(lists => lists.flat()),
       getFavoriteSpots().catch(() => []),
     ])
-      .then(([all, favorites]) => { if (!cancelled) { setSpots(all); setClipped(favorites); } })
+      .then(([all, favorites]) => { if (!cancelled) { 
+          setSpots(all);
+          // 公開を止めたものは足せない
+          setClipped(favorites.filter(isPublished));
+          // 宿として載せているものが無ければ、全部から選べるようにする
+          if (category && !all.some(spot => spot.category === category)) setFilters(now => ({ ...now, categories: [] }));
+        } })
       .catch(error => { if (!cancelled) setLoadError(errorText(error, 'スポットを読み込めませんでした。')); });
     return () => { cancelled = true; };
   }, [attempt]);
 
   const source = (onlyClipped ? clipped : spots) ?? [];
   const shown = filterSpots(source, filters);
+  const filterCount = filters.cities.length + filters.categories.length;
   const existing = splitExisting(picked, trip.itinerary!).existing;
 
   const toggle = (spot: Spot) => {
     setIssues([]);
     setMessage('');
-    setPicked(list => (list.some(s => s.id === spot.id) ? list.filter(s => s.id !== spot.id) : [...list, spot].slice(0, 20)));
+    const { selected, full } = toggleSelected(picked, spot, MAX_CHANGES);
+    setPicked(selected);
+    if (full) setMessage(`一度に選べるのは${MAX_CHANGES}件までです。`);
   };
   const toggleFilter = (key: 'cities' | 'categories', value: string) => setFilters({
     ...filters, [key]: filters[key].includes(value) ? filters[key].filter(v => v !== value) : [...filters[key], value],
@@ -145,8 +156,14 @@ export function AddSpotsSheet({ trip, day, dayName, clippedOnly = false, categor
                 <input type="checkbox" checked={onlyClipped} onChange={() => setOnlyClipped(!onlyClipped)} />
                 マイスポットだけ
               </label>
-              {chips('市町村', 'cities', countBy(source, cityOf), v => v)}
-              {chips('種類', 'categories', countBy(source, s => s.category), categoryLabel)}
+              {/* 開いたままだと、スマホで一覧が面の下へ押し出される */}
+              <details>
+                <summary className="mg-link">市町村と種類で絞る{filterCount > 0 && `（${filterCount}）`}</summary>
+                <div className="mg-stack">
+                  {chips('市町村', 'cities', countBy(source, cityOf), v => v)}
+                  {chips('種類', 'categories', countBy(source, s => s.category), categoryLabel)}
+                </div>
+              </details>
               <p role="status" className="mg-number">{shown.length}件{shown.length > SHOWN && `（${SHOWN}件まで表示）`}</p>
               {!shown.length && <p>条件に合うスポットがありません。</p>}
               <div className="mg-rows">

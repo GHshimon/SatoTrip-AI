@@ -3,6 +3,7 @@ import type { HotelCategory, HotelSearchResult, Plan } from '../../types';
 import { getHotelCategories, searchHotels } from '../../src/api/hotels';
 import { errorText } from '../../src/data/errorText';
 import { prefectureOf, prefecturesIn } from '../../src/data/prefectures';
+import { lastDayOf } from '../../src/data/planRequest';
 import { todayInJapan } from '../../src/data/spotHours';
 import { Failed } from './Failed';
 import { Icon } from './Icon';
@@ -36,9 +37,11 @@ export function HotelSearch({ plan, day, onAddHotel }: HotelSearchProps) {
   const area = areas.length > 1
     ? picked ?? [...dayAreas].reverse().find(pref => pref && areas.includes(pref)) ?? areas[0]
     : plan.area;
-  const { checkInDate, checkOutDate } = plan;
+  const { checkInDate } = plan;
+  // 保存された最後の日は、日数と食い違うことがあるので使わない
+  const checkOutDate = checkInDate && plan.days > 1 ? lastDayOf(checkInDate, plan.days) : undefined;
   // 過ぎた日や日帰りを送ると、サーバーがリンクを作らない
-  const sendDates = !!checkInDate && !!checkOutDate && checkInDate >= todayInJapan() && checkOutDate > checkInDate;
+  const sendDates = !!checkInDate && !!checkOutDate && checkInDate >= todayInJapan();
 
   const search = async () => {
     setBusy(true);

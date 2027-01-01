@@ -3,7 +3,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import type { Plan, PlanSpot } from '../types';
 import type { Itinerary, ItineraryVisit } from '../src/api/itinerary';
 import { errorText } from '../src/data/errorText';
-import { dayLabel, describeIssue, readableTime, startLabel, travelLabel } from '../src/data/itineraryView';
+import { dayLabel, describeIssue, overnightLabel, readableTime, startLabel, travelLabel } from '../src/data/itineraryView';
+import { telHref } from '../src/data/spotLinks';
 import { planTitle } from '../src/data/planTitle';
 import { hasPosition } from '../src/data/position';
 import { japanNow, todayView } from '../src/data/today';
@@ -21,6 +22,21 @@ import { SpotFacts } from '../components/manga/SpotFacts';
 import { TripMenu, type TripDialog } from '../components/manga/TripMenu';
 
 interface Loaded { plan: Plan; itinerary: Itinerary; /** 写しを出しているときだけ、読んだ時刻 */ cachedAt?: string }
+
+const fromCache = (planId: string): Loaded | null => {
+  const saved = readTripCache(planId);
+  return saved && { plan: saved.plan, itinerary: saved.itinerary, cachedAt: saved.readAt };
+};
+
+/** もう見られないしおり。ほかの失敗では、最後に読んだ内容を出しておく */
+const isGone = (status: unknown) => [401, 403, 404].includes(status as number);
+
+/** 読んだ時刻。今日でなければ日付も付ける */
+const readAtLabel = (iso: string, now: Date) => {
+  const at = new Date(iso);
+  const { date } = japanNow(at);
+  return date === japanNow(now).date ? clock(at) : `${dayLabel(1, date)} ${clock(at)}`;
+};
 
 const clock = (date: Date) => {
   const { minutes } = japanNow(date);
@@ -41,23 +57,26 @@ function useNow(onReturn: () => void) {
 }
 
 export const TodayPage: React.FC<{ planId: string }> = ({ planId }) => {
-  const [data, setData] = useState<Loaded | null>(null);
+  // サーバーが起きるまで1分ほどかかる。外で待たせないよう、写しを先に出してから確かめる
+  const [data, setData] = useState<Loaded | null>(() => fromCache(planId));
+  const [isChecking, setChecking] = useState(false);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState<TripDialog | null>(null);
 
   const load = useCallback(() => {
     setError('');
+    setChecking(true);
     return readTrip(planId)
       .then(read => {
         setData(read);
         saveTripCache({ planId, readAt: new Date().toISOString(), ...read });
       })
       .catch(e => {
-        // 通信が無いときだけ、最後に読んだ内容を出す。無い、見られないしおりは出さない
-        const saved = e?.status ? null : readTripCache(planId);
-        if (saved) setData({ plan: saved.plan, itinerary: saved.itinerary, cachedAt: saved.readAt });
-        else setError(errorText(e, 'しおりを読み込めませんでした。'));
-      });
+        const saved = isGone(e?.status) ? null : fromCache(planId);
+        setData(saved);
+        if (!saved) setError(errorText(e, 'しおりを読み込めませんでした。'));
+      })
+      .finally(() => setChecking(false));
   }, [planId]);
   useEffect(() => { void load(); }, [load]);
   const now = useNow(load);
@@ -82,8 +101,8 @@ export const TodayPage: React.FC<{ planId: string }> = ({ planId }) => {
       <div className="mg-stack">
         <p className="mg-note">{planTitle(plan)}</p>
         {cachedAt && (
-          <Notice kind="plain" action={<button type="button" className="mg-button" onClick={() => void load()}>もう一度読み込む</button>}>
-            {clock(new Date(cachedAt))}に読み込んだ内容です。
+          <Notice kind="plain" action={!isChecking && <button type="button" className="mg-button" onClick={() => void load()}>もう一度読み込む</button>}>
+            {readAtLabel(cachedAt, now)}に読み込んだ内容です。{isChecking ? '最新の内容を確かめています。' : 'サーバーにつながりませんでした。'}
           </Notice>
         )}
 
@@ -116,7 +135,7 @@ export const TodayPage: React.FC<{ planId: string }> = ({ planId }) => {
             </div>
             {view.current && <p>今は「{view.current.name}」（{readableTime(view.current.end!)}まで）</p>}
             {view.passed && <p>{readableTime(view.passed.start!)}の予定でした「{view.passed.name}」</p>}
-            {view.unknown.map(visit => <p key={visit.visit_id}>時刻は未確認「{visit.name}」</p>)}
+            {view.unknown.map(visit => <p key={visit.visit_id}>時刻は{startLabel(visit)}「{visit.name}」</p>)}
             {view.next ? (
               <NextKoma visit={view.next} planSpot={planSpots.get(view.next.visit_id)}
                 previous={itinerary.days.find(d => d.day === view.day)?.visits.find((_, i, list) => list[i + 1] === view.next)} />
@@ -133,7 +152,7 @@ export const TodayPage: React.FC<{ planId: string }> = ({ planId }) => {
                 <h2 className="mg-heading">このあと</h2>
                 <ul className="mg-facts">
                   {view.rest.map(visit => (
-                    <li key={visit.visit_id}><span className="mg-number">{startLabel(visit)}</span> {visit.name}</li>
+                    <li key={visit.visit_id}><span className="mg-number">{startLabel(visit)}</span> {visit.name}{overnightLabel(visit) && `（${overnightLabel(visit)}）`}</li>
                   ))}
                 </ul>
               </section>
@@ -158,8 +177,9 @@ function NextKoma({ visit, planSpot, previous }: { visit: ItineraryVisit; planSp
   const warnings = visit.issues.map(issue => describeIssue(visit.name, issue)).filter((text): text is string => !!text);
   return (
     <section className="mg-koma">
-      <p className="mg-number mg-number--big">次は {visit.start ? readableTime(visit.start) : '時刻は未確認'}</p>
+      <p className="mg-number mg-number--big">{visit.start ? `次は ${readableTime(visit.start)}` : `次の予定（時刻は${startLabel(visit)}）`}</p>
       <p className="mg-koma-name">{visit.name}</p>
+      {overnightLabel(visit) && <p>{overnightLabel(visit)}</p>}
       {previous?.travel_to_next && <p>{travelLabel(previous.travel_to_next)}</p>}
       {warnings.map(text => <p key={text} className="mg-warning">{text}</p>)}
       {route && (
@@ -178,7 +198,7 @@ function KomaFacts({ planSpot, hasPlace }: { planSpot: PlanSpot; hasPlace: boole
     <>
       <dl className="mg-facts">
         {spot.address && <div><dt>住所</dt><dd>{spot.address}</dd></div>}
-        {spot.phone && <div><dt>電話</dt><dd><a className="mg-link" href={`tel:${spot.phone.replace(/[^\d+]/g, '')}`}>{spot.phone}</a></dd></div>}
+        {telHref(spot.phone) && <div><dt>電話</dt><dd><a className="mg-link" href={telHref(spot.phone)!}>{spot.phone}</a></dd></div>}
       </dl>
       {!hasPlace && spot.address && (
         <a className="mg-link" href={searchUrl(spot.address)} target="_blank" rel="noopener noreferrer">Googleマップで住所を探す</a>

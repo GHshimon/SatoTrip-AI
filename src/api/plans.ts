@@ -54,7 +54,7 @@ export interface PlanUpdateRequest {
   is_favorite?: boolean;
   folder_id?: string | null;
   check_in_date?: string;
-  check_out_date?: string;
+  check_out_date?: string | null;
   /** 編集を始めたときの版。その後に旅程が変わっていると 409 になる */
   base_revision?: number;
 }

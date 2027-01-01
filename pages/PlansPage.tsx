@@ -132,7 +132,7 @@ export const PlansPage: React.FC = () => {
     return (
       <div key={plan.id} className="mg-book" data-selected={checked}>
         <div className="mg-cover" aria-hidden="true">
-          {visits.slice(0, 3).map(visit => <span key={visit.id}><SpotGlyph category={visit.spot?.category} /></span>)}
+          {visits.slice(0, 3).map((visit, i) => <span key={i}><SpotGlyph category={visit.spot?.category} /></span>)}
         </div>
         <div className="mg-book-foot">
           {selected && (

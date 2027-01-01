@@ -115,7 +115,7 @@ export function TripMenu({ plan, days, dialog, onOpen, update, onDeleted }: Trip
 
       <Sheet isOpen={dialog === 'date'} title="初日を変える" onClose={close} keepOnBackdrop
         footer={footer('保存する', !!date && date !== plan.checkInDate,
-          () => run(() => update({ check_in_date: date, ...(plan.days > 1 && { check_out_date: lastDayOf(date, plan.days) }) }),
+          () => run(() => update({ check_in_date: date, check_out_date: plan.days > 1 ? lastDayOf(date, plan.days) : null }),
             '初日を変えました。', '初日を変えられませんでした。'))}>
         <label className="mg-field">
           <span className="mg-label">初日</span>
