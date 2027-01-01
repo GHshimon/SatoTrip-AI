@@ -57,7 +57,7 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
               <MangaIcon name="pin" /><span>スポットを探す</span><MangaIcon name="arrow" />
             </a>
             <a className="manga-action manga-action--primary" href="#/create">
-              <MangaIcon name="calendar" /><span>旅のプランを作る</span><MangaIcon name="arrow" />
+              <MangaIcon name="calendar" /><span>プランを作る</span><MangaIcon name="arrow" />
             </a>
           </nav>
           <div className="manga-clip-guide">

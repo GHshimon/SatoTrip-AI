@@ -38,6 +38,8 @@ export const ProfilePage: React.FC = () => {
       setAvatar(data.avatar || '');
     } catch (err) {
       setLoadError(errorText(err, 'プロフィールを読み込めませんでした。'));
+      // 期限が切れていたら、App.tsx がログインの誘いに替える
+      if ((err as { status?: number })?.status === 401) refreshUser();
     } finally {
       setLoading(false);
     }

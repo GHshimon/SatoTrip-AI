@@ -13,6 +13,8 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  /** ログイン中のはずだが、サーバーにつながらず確かめられていない */
+  isUnreachable: boolean;
   login: (username: string, password: string) => Promise<void>;
   register: (username: string, email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -24,6 +26,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isUnreachable, setIsUnreachable] = useState(false);
 
   /**
    * ユーザー情報を取得
@@ -39,11 +42,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const userData = await userApi.getCurrentUser();
       setUser(userData);
+      setIsUnreachable(false);
     } catch (error) {
       console.error('Failed to fetch user:', error);
-      // トークンが無効な場合はクリア
-      apiClient.clearToken();
-      setUser(null);
+      // ログインの情報を捨てるのは、サーバーが「無効」と答えたときだけ（apiClient が 401 で捨てる）。
+      // つながらないだけで捨てると、サーバーが起きるのを待つ間や電波の無い所でログアウトしてしまう
+      if (apiClient.getToken()) {
+        setIsUnreachable(true);
+      } else {
+        setUser(null);
+        setIsUnreachable(false);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -94,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error('Logout failed:', error);
     } finally {
       setUser(null);
+      setIsUnreachable(false);
     }
   };
 
@@ -108,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isAuthenticated: !!user,
     isLoading,
+    isUnreachable,
     login,
     register,
     logout,

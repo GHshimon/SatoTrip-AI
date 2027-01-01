@@ -3,6 +3,8 @@ import { useAuth } from '../src/hooks/useAuth';
 import { requestPasswordReset } from '../src/api/auth';
 import { errorText } from '../src/data/errorText';
 import { safeNext } from '../src/data/loginPath';
+import { focusFirstError } from '../src/data/focusFirstError';
+import { NEW_PASSWORD_HINT, newPasswordError } from '../src/data/newPassword';
 import { PageTitle } from '../components/manga/PageTitle';
 import { TextField } from '../components/manga/TextField';
 import { Failed } from '../components/manga/Failed';
@@ -16,7 +18,7 @@ type Errors = Partial<Record<Field, string>>;
 const readQuery = () => new URLSearchParams(window.location.hash.split('?')[1] ?? '');
 
 export const LoginPage: React.FC = () => {
-  const { login, register } = useAuth();
+  const { login, register, isAuthenticated } = useAuth();
   const query = readQuery();
   const modeInAddress = query.get('mode') === 'register';
 
@@ -38,6 +40,13 @@ export const LoginPage: React.FC = () => {
   // 住所の mode が変わったら合わせる（メニューから来たときも）
   useEffect(() => { setRegistering(modeInAddress); clearMessages(); }, [modeInAddress]);
 
+  // もうログインしている（ほかのタブや、確かめ終わった直後）なら、そのまま元の画面へ
+  useEffect(() => {
+    if (isAuthenticated && window.location.hash.startsWith('#/login')) {
+      window.location.replace(`#${safeNext(readQuery().get('next'))}`);
+    }
+  }, [isAuthenticated]);
+
   const switchMode = (next: boolean) => {
     setRegistering(next);
     clearMessages();
@@ -55,8 +64,9 @@ export const LoginPage: React.FC = () => {
     if (isRegistering && !EMAIL.test(email.trim())) found.email = 'メールアドレスを、例のように入れてください（name@example.com）。';
     if (!username.trim()) found.username = 'ユーザー名を入れてください。';
     if (!password) found.password = 'パスワードを入れてください。';
-    else if (isRegistering && password.length < 8) found.password = 'パスワードは8文字以上にしてください。';
+    else if (isRegistering) found.password = newPasswordError(password) ?? undefined;
     if (isRegistering && !agreed) found.agreed = '登録するには、同意のチェックを入れてください。';
+    if (!found.password) delete found.password;
     return found;
   };
 
@@ -67,16 +77,16 @@ export const LoginPage: React.FC = () => {
     setErrors(found);
     setServerError(null);
     if (Object.keys(found).length > 0) {
-      // 画面に反映されたあと、最初の間違った欄へ
-      requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      focusFirstError(form.current);
       return;
     }
     setSending(true);
+    const target = safeNext(readQuery().get('next'));
     try {
       if (isRegistering) await register(username, email.trim(), password, name);
       else await login(username, password);
       // 戻るボタンでログイン画面に戻らないようにする。/admin から出たときは表紙へ
-      window.location.replace(`#${safeNext(readQuery().get('next'))}`);
+      window.location.replace(`#${target}`);
     } catch (error) {
       setServerError(errorText(error, isRegistering
         ? '登録できませんでした。入力を確かめて、もう一度お試しください。'
@@ -103,10 +113,10 @@ export const LoginPage: React.FC = () => {
             value={username} onChange={(e) => setUsername(e.target.value)} error={errors.username} />
           <TextField label="パスワード" name="password" type={showPassword ? 'text' : 'password'}
             autoComplete={isRegistering ? 'new-password' : 'current-password'} autoCapitalize="none"
-            hint={isRegistering ? '8文字以上' : undefined}
+            hint={isRegistering ? NEW_PASSWORD_HINT : undefined}
             value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password}
             action={
-              <button type="button" className="mg-link" aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>
+              <button type="button" className="mg-link" aria-label={showPassword ? 'パスワードを隠す' : 'パスワードを表示する'} onClick={() => setShowPassword(!showPassword)}>
                 {showPassword ? '隠す' : '表示する'}
               </button>
             } />

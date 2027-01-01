@@ -70,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, isAuthenticated, on
           ))}
         </nav>
         {path !== '/create' && (
-          <a className="mg-button mg-button--primary mg-header-create" href="#/create">プランを作る</a>
+          <a className="mg-button mg-header-create" href="#/create">プランを作る</a>
         )}
         <details className="manga-menu" ref={menu}>
           <summary aria-label="メニュー"><span className="manga-menu-icon" aria-hidden="true" /></summary>

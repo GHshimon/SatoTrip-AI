@@ -87,7 +87,9 @@ class ApiClient {
       // ログインそのものの401は入力の間違いなので、画面を移さず、下でサーバーの文を出す
       if (response.status === 401 && endpoint !== '/auth/login') {
         this.clearToken();
-        goToLogin();
+        // 起動時に「今の人」を確かめただけのときは、表紙や一覧を見ている人を追い出さない。
+        // ログインが要る画面では、App.tsx が誘いを出す
+        if (endpoint !== '/api/users/me' || options.method !== 'GET') goToLogin();
         // status を保持して throw（errorHandler.isAuthError が判定できるように）
         throw { detail: '認証が必要です。再度ログインしてください。', status: 401 } as ApiError;
       }

@@ -17,6 +17,7 @@ import { ToastProvider } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PageTitle } from './components/manga/PageTitle';
 import { Loading } from './components/manga/Loading';
+import { Failed } from './components/manga/Failed';
 import { LoginInvite } from './components/manga/LoginInvite';
 import './src/design/manga.css';
 import './src/design/kit.css';
@@ -33,7 +34,7 @@ function redirectTarget(path: string): string | null {
 // Simple Hash Router Implementation
 const AppContent: React.FC = () => {
   const [route, setRoute] = useState(window.location.hash.replace('#', '') || '/');
-  const { isAuthenticated, isLoading, user, logout: handleLogout } = useAuth();
+  const { isAuthenticated, isLoading, isUnreachable, refreshUser, user, logout: handleLogout } = useAuth();
   const path = route.split('?')[0];
   const previousPath = useRef(path);
   useEffect(() => {
@@ -82,6 +83,14 @@ const AppContent: React.FC = () => {
         <div className="mg-main mg-main--form">
           <PageTitle title={title} />
           <Loading label="ログインを確かめています。" />
+        </div>
+      );
+    }
+    if (!isAuthenticated && isUnreachable) {
+      return inLayout(
+        <div className="mg-main mg-main--form">
+          <PageTitle title={title} />
+          <Failed message="サーバーにつながりませんでした。電波を確かめて、もう一度お試しください。" onRetry={refreshUser} />
         </div>
       );
     }

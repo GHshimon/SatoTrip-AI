@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { confirmPasswordReset } from '../src/api/auth';
 import { errorText } from '../src/data/errorText';
+import { focusFirstError } from '../src/data/focusFirstError';
 import { PageTitle } from '../components/manga/PageTitle';
 import { TextField } from '../components/manga/TextField';
 import { Failed } from '../components/manga/Failed';
@@ -26,7 +27,10 @@ export const ResetPasswordPage: React.FC = () => {
     if (confirm !== password) found.confirm = '上の欄と同じパスワードを入れてください。';
     setErrors(found);
     setFailed(null);
-    if (found.password || found.confirm) return;
+    if (found.password || found.confirm) {
+      focusFirstError(event.currentTarget as HTMLElement);
+      return;
+    }
     setSending(true);
     try {
       await confirmPasswordReset(token, password);

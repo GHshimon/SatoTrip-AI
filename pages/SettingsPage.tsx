@@ -4,6 +4,7 @@ import * as userApi from '../src/api/users';
 import * as paymentApi from '../src/api/payments';
 import { getPlanUsage } from '../src/api/plans';
 import { errorText } from '../src/data/errorText';
+import { focusFirstError } from '../src/data/focusFirstError';
 import { planName } from '../src/data/labels';
 import { useToast } from '../components/Toast';
 import { PageTitle } from '../components/manga/PageTitle';
@@ -42,7 +43,10 @@ function PasswordSection() {
     if (confirm !== next) found.confirm = '上の欄と同じパスワードを入れてください。';
     setErrors(found);
     setFailed(null);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(found).length > 0) {
+      focusFirstError(event.currentTarget as HTMLElement);
+      return;
+    }
     setSending(true);
     try {
       await userApi.changePassword(current, next);
