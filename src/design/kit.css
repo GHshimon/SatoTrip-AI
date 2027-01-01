@@ -1,0 +1,246 @@
+/* マンガ版の共通部品（docs/design/manga/01-standard.md）。
+   色と線は manga.css の変数を使う。値を変えるときは、画面ごとではなく、このファイルを直す。
+   幅の切り替えは画面ではなく .mg-main の幅で決める。rem なので、文字を大きくすると1列に戻る。 */
+.mg-page {
+  --mg-soft: #4d473e;
+  --mg-tint: #f0ead6;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--manga-paper);
+  color: var(--manga-ink);
+  font-family: var(--manga-heading);
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.mg-page.st-theme-dark, .st-theme-dark .mg-page { --mg-soft: #d3cab8; --mg-tint: #31291f; }
+.mg-page :where(h1, h2, h3, h4) { font-family: inherit; line-height: 1.35; text-wrap: pretty; }
+.mg-page :where(strong, b) { font-weight: 800; }
+.mg-page button:disabled, .mg-sheet button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------------------------------------------------------------- 枠と余白 */
+.mg-main { flex: 1; width: min(100% - 1.5rem, 72rem); margin-inline: auto; padding-block: 1.25rem 3rem; container-type: inline-size; }
+.mg-main--reading { max-width: 42rem; }
+.mg-main--form { max-width: 30rem; }
+.mg-stack { display: grid; gap: 1rem; min-width: 0; }
+.mg-stack > * { min-width: 0; }
+.mg-section { display: grid; gap: .75rem; padding-block: 1.25rem; border-block-start: var(--manga-edge) solid; }
+.mg-section > * { min-width: 0; }
+.mg-inline { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+/* ---------------------------------------------------------------- 文字 */
+.mg-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-block-end: 1rem; }
+.mg-title h1 { display: flex; align-items: center; gap: .5rem; font-size: 1.5rem; font-weight: 900; }
+.mg-title h1 > svg { flex: none; width: 2.25rem; height: 2.25rem; }
+.mg-title h1:focus { outline: none; }
+/* 見出しの黄色い一筆。表紙と同じ役目で、1画面に1本だけ */
+.mg-title h1 > span { background: linear-gradient(var(--manga-yellow), var(--manga-yellow)) 0 100% / 100% .28em no-repeat; padding-inline: .1em; }
+.mg-heading { font-size: 1.25rem; font-weight: 800; }
+.mg-lead { font-size: 1rem; }
+.mg-note { font-size: .875rem; line-height: 1.6; color: var(--mg-soft); }
+.mg-fine { font-size: .8125rem; line-height: 1.55; color: var(--mg-soft); }
+.mg-number { font-variant-numeric: tabular-nums; font-weight: 800; }
+.mg-number--big { font-size: 1.5rem; line-height: 1.3; }
+.mg-warning { color: var(--manga-red); font-weight: 800; }
+
+/* ---------------------------------------------------------------- ボタン */
+.mg-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: .35rem 1rem;
+  border: var(--manga-edge) solid var(--manga-ink);
+  border-radius: .5rem;
+  background: var(--manga-paper);
+  color: var(--manga-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mg-button--primary { background: #be2019; border-color: #be2019; color: #fff; }
+.mg-button--large { min-height: 52px; padding-inline: 1.25rem; border-radius: .75rem; font-size: 1.0625rem; }
+.mg-button--block { width: 100%; }
+.mg-button--danger { border-color: var(--manga-red); color: var(--manga-red); }
+.mg-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; cursor: pointer; }
+.mg-icon-button { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: .5rem; cursor: pointer; }
+.mg-icon { width: 1.5rem; height: 1.5rem; flex: none; }
+@media (hover: hover) {
+  .mg-button:not(:disabled):hover { box-shadow: 0 3px var(--manga-ink); }
+  .mg-icon-button:hover { background: var(--mg-tint); }
+}
+
+/* 選ぶもの。選択中は、黄色の面＋チェック＋太い枠の3つで示す */
+.mg-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mg-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 44px;
+  padding: .25rem .9rem;
+  border: 1.5px solid var(--manga-ink);
+  border-radius: 2rem;
+  font-size: .9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.mg-chip[aria-pressed="true"], .mg-chip:has(:checked) { background: var(--manga-yellow); color: #181510; box-shadow: inset 0 0 0 1px #181510; font-weight: 800; }
+.mg-chip[aria-pressed="true"]::before, .mg-chip:has(:checked)::before { content: '✓'; font-weight: 900; }
+.mg-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.mg-chip:has(:focus-visible) { outline: 3px solid var(--manga-focus); outline-offset: 3px; }
+/* 横に並べて、幅を分け合う（節約・標準・贅沢、車・電車・バス・徒歩） */
+.mg-chips--even { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); }
+.mg-chips--even .mg-chip { border-radius: .5rem; padding-inline: .4rem; }
+
+/* 2つか3つの見せ方の切り替え（一覧と地図など） */
+.mg-switch { display: inline-flex; border: var(--manga-edge) solid var(--manga-ink); border-radius: .5rem; overflow: hidden; }
+.mg-switch button { min-height: 44px; padding: .2rem .9rem; font-size: .9375rem; font-weight: 800; cursor: pointer; }
+.mg-switch button + button { border-inline-start: var(--manga-edge) solid var(--manga-ink); }
+.mg-switch button[aria-pressed="true"] { background: var(--manga-yellow); color: #181510; }
+
+/* 日付。order.css の .order-tabs と同じ見た目 */
+.mg-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(5.25rem, 1fr); gap: .3rem; overflow-x: auto; padding: 2px; }
+.mg-days button { min-height: 48px; padding: .1rem .3rem; border: var(--manga-edge) solid var(--manga-ink); border-radius: .5rem; font-weight: 800; line-height: 1.25; cursor: pointer; }
+.mg-days button[aria-pressed="true"] { background: var(--manga-yellow); color: #181510; }
+.mg-days small { display: block; font-size: .8125rem; font-weight: 600; }
+
+/* ---------------------------------------------------------------- 入力 */
+.mg-field { display: grid; gap: .3rem; }
+.mg-field > :where(label, .mg-label), .mg-group > legend { font-size: 1rem; font-weight: 800; }
+.mg-group { display: grid; gap: .5rem; }
+.mg-group > legend { margin-block-end: .5rem; }
+/* 16px 未満だと iPhone が入力のたびに画面を拡大する */
+.mg-input {
+  width: 100%;
+  min-height: 48px;
+  padding: .4rem .75rem;
+  border: var(--manga-edge) solid var(--manga-ink);
+  border-radius: .5rem;
+  background: #fff;
+  color: #181510;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.mg-input::placeholder { color: #6b6459; font-weight: 500; opacity: 1; }
+.mg-input[aria-invalid="true"] { border-color: #be2019; }
+.mg-search { position: relative; }
+.mg-search .mg-icon { position: absolute; inset: 50% auto auto .7rem; transform: translateY(-50%); color: #181510; pointer-events: none; }
+.mg-search .mg-input { padding-inline-start: 2.75rem; }
+.mg-stepper { display: inline-flex; align-items: center; gap: .5rem; }
+.mg-stepper output { min-width: 5rem; text-align: center; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mg-stepper button { flex: none; width: 48px; height: 48px; border: var(--manga-edge) solid var(--manga-ink); border-radius: .5rem; font-size: 1.5rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.mg-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; }
+.mg-check input { flex: none; width: 1.35rem; height: 1.35rem; accent-color: #be2019; }
+
+/* ---------------------------------------------------------------- 札とお知らせ */
+.mg-tag { display: inline-block; padding: .05rem .45rem; border: 1px solid; border-radius: .3rem; font-size: .8125rem; font-weight: 800; line-height: 1.5; white-space: nowrap; }
+.mg-tag--red { background: #be2019; border-color: #be2019; color: #fff; }
+.mg-tag--yellow { background: var(--manga-yellow); border-color: #181510; color: #181510; }
+.mg-notice { display: grid; gap: .5rem; padding: .75rem; border: var(--manga-edge) solid var(--manga-ink); border-radius: .5rem; }
+.mg-notice--error { border-color: var(--manga-red); }
+.mg-notice--yellow { background: var(--manga-yellow); color: #181510; }
+
+/* 吹き出し。空のとき、待つとき、失敗したときの、いちばん伝えたい1文だけに使う */
+.mg-bubble { position: relative; justify-self: start; max-width: 32rem; padding: .9rem 1.1rem; border: var(--manga-edge) solid var(--manga-ink); border-radius: 1.25rem; background: #fff; color: #181510; font-size: 1.125rem; font-weight: 800; line-height: 1.5; }
+.mg-bubble::after { content: ''; position: absolute; inset: auto auto -.62rem 2rem; width: 1rem; height: 1rem; border: solid #181510; border-width: 0 var(--manga-edge) var(--manga-edge) 0; background: #fff; transform: skewX(20deg) rotate(45deg); }
+/* 網点。面の色の代わりに使う。文字の下には敷かない */
+.mg-dots { background-image: radial-gradient(circle, color-mix(in srgb, currentColor 34%, transparent) 1.1px, transparent 1.5px); background-size: 7px 7px; }
+
+/* ---------------------------------------------------------------- 短冊（スポット、予定、しおりの1行） */
+.mg-rows { display: grid; gap: .5rem; }
+.mg-row { position: relative; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; align-items: center; gap: .1rem .75rem; padding: .5rem; border: 1.5px solid var(--manga-ink); border-radius: .5rem; background: var(--manga-paper); }
+.mg-row--check { grid-template-columns: 1.75rem 4.5rem minmax(0, 1fr); cursor: pointer; }
+.mg-row--check input { width: 1.5rem; height: 1.5rem; accent-color: #be2019; }
+.mg-row[data-selected="true"], .mg-row--check:has(:checked) { box-shadow: inset 0 0 0 1.5px #181510; background: var(--manga-yellow); color: #181510; }
+.mg-row[data-selected="true"] :is(.mg-note, .mg-row-meta), .mg-row--check:has(:checked) :is(.mg-note, .mg-row-meta) { color: #181510; }
+.mg-row-body { display: grid; gap: .1rem; min-width: 0; }
+.mg-row-name { font-size: 1.0625rem; font-weight: 800; line-height: 1.35; }
+/* 行のどこを押しても開く。クリップなど、ほかのボタンは上に出す */
+.mg-row-name > :is(a, button) { text-align: start; color: inherit; }
+.mg-row-name > :is(a, button)::after { content: ''; position: absolute; inset: 0; border-radius: .5rem; }
+.mg-row > .mg-icon-button, .mg-row .mg-raise { position: relative; z-index: 1; }
+.mg-row-meta { font-size: .875rem; line-height: 1.5; color: var(--mg-soft); }
+/* 写真か、種類の図。大きさは同じで、行の高さが変わらない */
+.mg-thumb { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; overflow: hidden; border: 1.5px solid var(--manga-ink); border-radius: .4rem; background-color: #fff; color: #181510; }
+.mg-thumb svg { width: 2.5rem; height: 2.5rem; }
+.mg-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* クリップ。塗りと、読み上げの aria-pressed で示す */
+.mg-clip svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+.mg-clip[aria-pressed="true"] svg { fill: var(--manga-yellow); }
+
+/* しおりの小表紙。最初の3つの予定の図を、斜めのコマに分ける */
+.mg-cover { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 4.5rem; overflow: hidden; border: var(--manga-edge) solid var(--manga-ink); border-radius: .4rem; background: #fff; color: #181510; }
+.mg-cover > span { display: grid; place-items: center; }
+.mg-cover > span + span { border-inline-start: var(--manga-edge) solid #181510; transform: skewX(-8deg); }
+.mg-cover > span:nth-child(2) { background-color: var(--manga-yellow); }
+.mg-cover svg { width: 2.25rem; height: 2.25rem; }
+
+/* 見出しと値の並び（営業、休み、住所など） */
+.mg-facts { display: grid; }
+.mg-facts > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .15rem .75rem; padding-block: .6rem; border-block-end: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+.mg-facts dt { font-weight: 800; }
+
+/* ---------------------------------------------------------------- 下の操作帯、シート、通知 */
+.mg-bar { position: sticky; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); align-items: center; gap: .5rem; margin-inline: -.75rem; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom)); background: var(--manga-paper); border-block-start: var(--manga-edge) solid; }
+.mg-bar > p { grid-column: 1 / -1; font-weight: 800; line-height: 1.4; }
+.mg-sheet { width: min(100%, 34rem); max-width: none; max-height: 92vh; margin: auto auto 0; padding: 1rem; overflow-y: auto; border: var(--manga-edge) solid var(--manga-ink); border-radius: 1rem 1rem 0 0; background: var(--manga-paper); color: var(--manga-ink); font-family: var(--manga-heading); line-height: 1.7; }
+.mg-sheet::backdrop { background: rgb(24 21 16 / .55); }
+.mg-sheet h2 { font-family: inherit; font-size: 1.25rem; font-weight: 800; line-height: 1.35; margin-block-end: .75rem; }
+.mg-sheet .mg-bar { bottom: -1rem; margin: 1rem -1rem -1rem; padding-inline: 1rem; }
+.mg-toasts { position: fixed; inset: auto 0 calc(.75rem + env(safe-area-inset-bottom)); z-index: 9999; display: grid; justify-items: center; gap: .5rem; padding-inline: .75rem; pointer-events: none; }
+.mg-toast { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; width: min(100%, 30rem); padding: .4rem .4rem .4rem .9rem; border: var(--manga-edge) solid #181510; border-radius: .75rem; background: #181510; color: #fff5df; font-family: var(--manga-heading); font-weight: 700; pointer-events: auto; }
+.mg-toast > p { flex: 1 1 10rem; }
+.mg-toast--error { background: #be2019; border-color: #be2019; color: #fff; }
+
+/* ---------------------------------------------------------------- ヘッダとフッタ */
+.mg-header { position: sticky; top: 0; z-index: 30; border-block-end: var(--manga-edge) solid; background: var(--manga-paper); }
+.mg-header > div { display: flex; align-items: center; gap: .5rem; width: min(100% - 1.5rem, 72rem); min-height: 56px; margin-inline: auto; }
+.mg-header .manga-brand { margin-inline-end: auto; }
+.mg-header .manga-brand img { width: 2.75rem; }
+.mg-header .manga-brand strong { font-size: 1.375rem; white-space: nowrap; }
+.mg-header .manga-brand small { font-size: .75rem; margin-top: .1rem; }
+.mg-nav { display: none; }
+.mg-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .75rem; font-weight: 800; }
+.mg-nav a[aria-current="page"] { box-shadow: inset 0 -4px var(--manga-yellow); }
+.mg-footer { border-block-start: var(--manga-edge) solid; }
+.mg-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; width: min(100% - 1.5rem, 72rem); margin-inline: auto; padding-block: .75rem; }
+.mg-footer a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.mg-footer small { flex: 1 1 100%; font-size: .8125rem; color: var(--mg-soft); }
+@media (min-width: 52rem) {
+  .mg-nav { display: flex; }
+}
+
+/* ---------------------------------------------------------------- 広い画面 */
+@container (min-width: 40rem) {
+  .mg-title h1 { font-size: 1.875rem; }
+  .mg-rows--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 56rem) {
+  /* 左に読むもの、右に地図や要約を残す */
+  .mg-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 2rem; }
+  .mg-split > .mg-aside { position: sticky; top: 5rem; }
+}
+@container (min-width: 64rem) {
+  .mg-rows--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 40rem) {
+  .mg-sheet { margin: auto; border-radius: 1rem; }
+  .mg-sheet .mg-bar { border-radius: 0 0 1rem 1rem; }
+}
+/* 文字200%など、狭いとき: 貼り付けをやめて、縦に並べる */
+@container (max-width: 17rem) {
+  .mg-row, .mg-row--check { grid-template-columns: minmax(0, 1fr) auto; }
+  .mg-row > .mg-row-body { grid-column: 1 / -1; grid-row: 2; }
+  .mg-facts > div { grid-template-columns: minmax(0, 1fr); }
+  .mg-bar { position: static; }
+}
