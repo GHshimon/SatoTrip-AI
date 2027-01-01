@@ -40,7 +40,7 @@
 | 見出し | 部品 | 送る値 |
 |---|---|---|
 | 人数 | `Stepper` 1〜20人、最初は2 | `num_guests` |
-| 主な移動手段 | `.mg-chips--even` おまかせ・車・電車・バス・徒歩 | `transportation`。おまかせは `null` |
+| 主な移動手段 | `.mg-chips` おまかせ・車・電車・バス・徒歩 | `transportation`。おまかせは `null` |
 | 予算 | `.mg-chips--even` 節約・標準・贅沢 | `budget`（今の id） |
 | 楽しみたいこと | `.mg-chip` 8種、`CategoryGlyph` と名前。複数。和色の名前は出さない | `themes`（今の label） |
 | 宿 | `.mg-chips--even` 「宿も提案してほしい」「自分で決める」 | `include_hotels` |

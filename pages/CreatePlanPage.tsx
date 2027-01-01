@@ -46,7 +46,8 @@ function Choice<T extends string | boolean>({ label, options, value, onChange }:
   return (
     <div className="mg-field" role="group" aria-label={label}>
       <span className="mg-label" aria-hidden="true">{label}</span>
-      <div className="mg-chips mg-chips--even">
+      {/* 4つより多いと、幅をそろえたときに名前が折り返す */}
+      <div className={options.length > 3 ? 'mg-chips' : 'mg-chips mg-chips--even'}>
         {options.map(option => (
           <button key={String(option.value)} type="button" className="mg-chip" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
             {option.label}
@@ -213,7 +214,7 @@ export const CreatePlanPage: React.FC<{ onNavigate: (path: string) => void }> = 
 
   if (isGenerating) {
     const period = periodLabel(request.checkInDate, request.days);
-    return <Generating summary={[joinAreas(request.areas), period, `${guests}人・${transportLabel(request)}`]} />;
+    return <Generating summary={[joinAreas(request.areas), ...period.split('、'), `${guests}人・${transportLabel(request)}`]} />;
   }
 
   return (
