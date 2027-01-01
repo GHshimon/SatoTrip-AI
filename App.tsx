@@ -4,7 +4,7 @@ import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { PlanList } from './pages/FeaturePages';
+import { PlansPage } from './pages/PlansPage';
 import { SpotsPage } from './pages/SpotsPage';
 import { SpotDetailPage } from './pages/SpotDetailPage';
 import { MySpotsPage } from './pages/MySpotsPage';
@@ -131,7 +131,7 @@ const AppContent: React.FC = () => {
 
     // Static Layout Routes
     if (path === '/plans') return forMember('マイしおり', '作ったしおりを見るには、ログインしてください。',
-      () => inLayout(<PlanList onNavigate={navigate} />));
+      () => inLayout(<PlansPage />));
     if (path === '/myspots') return forMember('マイスポット', 'クリップしたスポットを見るには、ログインしてください。',
       () => inLayout(<MySpotsPage />));
     if (path === '/profile') return forMember('プロフィール', 'プロフィールを見るには、ログインしてください。',
