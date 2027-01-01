@@ -11,6 +11,9 @@ import { readOrderDraft } from '../src/api/itineraryDraft';
 import { activitiesLabel, totalLabel } from '../src/data/itineraryView';
 import { DayStartEditor } from '../components/DayStartEditor';
 import { SpotAddModal } from '../components/SpotAddModal';
+import { AreaPicker, PickedSpots } from '../components/AreaPicker';
+import { areasOfSpots, DEFAULT_PLAN_REQUEST, openCreateState } from '../src/data/createDraft';
+import { joinAreas, prefectureOf, prefecturesIn } from '../src/data/prefectures';
 import WeavingLoader from '../components/design/WeavingLoader';
 import RouteCrest from '../components/RouteCrest';
 import CategoryGlyph from '../components/design/CategoryGlyph';
@@ -88,40 +91,6 @@ const stayText = ({ spot, stayUnknown, activities = [] }: PlanSpot): string => {
   const time = !stayUnknown ? `${spot.durationMinutes || 60}分` : activities.length > 0 ? totalLabel(activities) : '未定';
   return `滞在: ${time}${activities.length > 0 ? `・${activitiesLabel(activities)}` : ''}`;
 };
-
-// 47 Prefectures Data grouped by Region
-const regions = [
-  {
-    id: 'hokkaido_tohoku',
-    name: '北海道・東北',
-    prefs: ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県']
-  },
-  {
-    id: 'kanto',
-    name: '関東',
-    prefs: ['茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県']
-  },
-  {
-    id: 'chubu',
-    name: '中部',
-    prefs: ['新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県']
-  },
-  {
-    id: 'kinki',
-    name: '近畿',
-    prefs: ['三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県']
-  },
-  {
-    id: 'chugoku_shikoku',
-    name: '中国・四国',
-    prefs: ['鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県']
-  },
-  {
-    id: 'kyushu_okinawa',
-    name: '九州・沖縄',
-    prefs: ['福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県']
-  }
-];
 
 // Consistent Color Definitions
 const DAY_COLORS = ['red', 'blue', 'green', 'orange', 'violet', 'gold', 'grey', 'black'];
@@ -727,11 +696,12 @@ const LeafletMap: React.FC<{
     } else {
       // Fallback centers
       let center = AppConfig.MAP.DEFAULT_CENTER;
-      if (areaName.includes('京都')) center = [35.0116, 135.7681];
-      if (areaName.includes('大阪')) center = [34.6937, 135.5023];
-      if (areaName.includes('鹿児島')) center = [31.5966, 130.5571];
-      if (areaName.includes('北海道') || areaName.includes('札幌')) center = [43.0618, 141.3545];
-      if (areaName.includes('沖縄')) center = [26.2124, 127.6809];
+      const centers: Record<string, typeof center> = {
+        京都府: [35.0116, 135.7681], 大阪府: [34.6937, 135.5023], 鹿児島県: [31.5966, 130.5571],
+        北海道: [43.0618, 141.3545], 沖縄県: [26.2124, 127.6809],
+      };
+      const known = prefecturesIn(areaName).find(pref => centers[pref]);
+      if (known) center = centers[known];
       map.setView(center, 12);
     }
 
@@ -747,93 +717,58 @@ const LeafletMap: React.FC<{
 // 入力途中のフォームを自動保存するキー（重複入力を防ぐ・UX確定事項）
 const CREATE_DRAFT_KEY = 'satotrip_create_draft_v1';
 
-const DEFAULT_PLAN_REQUEST: PlanRequest = {
-  destination: '',
-  days: 2,
-  budget: 'standard',
-  themes: [],
-  checkInDate: undefined,
-  checkOutDate: undefined,
-  numGuests: 2
+/** 表紙の趣味カードから来たときは、その趣味を選択済みにする */
+const withHobby = (request: PlanRequest): PlanRequest => {
+  const hobby = new URLSearchParams(window.location.hash.split('?')[1]).get('hobby');
+  const label = CATEGORY_TOKENS[hobby as HobbyCategory]?.label;
+  return label && !request.themes.includes(label) ? { ...request, themes: [...request.themes, label] } : request;
 };
 
 export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationPhase, setGenerationPhase] = useState<string>('');
-  const [request, setRequest] = useState<PlanRequest>(DEFAULT_PLAN_REQUEST);
-  const [pendingSpots, setPendingSpots] = useState<Spot[]>([]);
-  const [activeRegion, setActiveRegion] = useState(regions[1].id); // Default to Kanto
-  const [draftRestored, setDraftRestored] = useState(false);
+  // 下書き、選んだスポット、表紙の趣味(?hobby=)を引き継いで始める。「もう一度入力し直す」ことが起きないようにする
+  const [initial] = useState(() => openCreateState(
+    localStorage.getItem(CREATE_DRAFT_KEY), localStorage.getItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS)
+  ));
+  const [request, setRequest] = useState<PlanRequest>(() => withHobby(initial.request));
+  const [pendingSpots, setPendingSpots] = useState<Spot[]>(initial.spots);
+  const [previousAreas, setPreviousAreas] = useState(initial.previousAreas);
+  const [draftRestored, setDraftRestored] = useState(initial.restored);
+  const [registered, setRegistered] = useState<Record<string, number> | null>(null);
 
   // 作成画面を開いた時点でバックエンドを起こしておく（コールドスタート対策）。
   // ユーザーが入力している間に起動が完了し、送信時は生成だけを待てばよい。
   useEffect(() => {
     warmupBackend();
-  }, []);
-
-  // 下書きの復元 → ランディングから渡された趣味(?hobby=)の追加 → お気に入りスポット
-  // の順に初期化する。どの経路でも「もう一度入力し直す」ことが起きないようにする。
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(CREATE_DRAFT_KEY);
-      if (raw) {
-        const draft = JSON.parse(raw);
-        setRequest(prev => ({ ...prev, ...draft }));
-        setDraftRestored(true);
-      }
-    } catch { /* 壊れた下書きは無視 */ }
-
-    // ランディングの趣味カードから遷移した場合、選択済みとして引き継ぐ
-    const query = window.location.hash.split('?')[1];
-    const hobby = query ? new URLSearchParams(query).get('hobby') : null;
-    if (hobby && (CATEGORY_TOKENS as Record<string, { label: string }>)[hobby]) {
-      const label = CATEGORY_TOKENS[hobby as HobbyCategory].label;
-      setRequest(prev =>
-        prev.themes.includes(label) ? prev : { ...prev, themes: [...prev.themes, label] }
-      );
-    }
-
-    // Check for pending spots passed from Favorites page
-    const stored = localStorage.getItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS);
-    if (!stored) return;
-
-    // 保存側（FeaturePages）から渡されたスポットオブジェクトをそのまま使う。
-    // mockData との突き合わせは行わず、実APIのスポットでも反映されるようにする。
-    let selected: Spot[] = [];
-    try {
-      const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed)) {
-        // 壊れた/想定外の要素を除外し、最低限 id を持つオブジェクトのみ採用
-        selected = parsed.filter(
-          (s): s is Spot => !!s && typeof s === 'object' && typeof s.id === 'string'
-        );
-      }
-    } catch (e) {
-      console.error('Failed to parse pending spots from storage', e);
-      selected = [];
-    }
-
-    setPendingSpots(selected);
-
-    if (selected.length > 0) {
-      // Pre-fill destination from the first selected spot's area
-      setRequest(prev => ({ ...prev, destination: selected[0].area }));
-    }
+    // 取れなくても作れる。県ごとの件数と「準備中」を出さないだけにする
+    spotApi.getPrefectureCounts().then(setRegistered).catch(() => {});
   }, []);
 
   // 入力のたびに下書きを保存（生成成功時とリセット時に破棄）
   useEffect(() => {
     try {
-      localStorage.setItem(CREATE_DRAFT_KEY, JSON.stringify(request));
+      localStorage.setItem(CREATE_DRAFT_KEY, JSON.stringify({ request, spotIds: pendingSpots.map(s => s.id) }));
     } catch { /* ストレージ不可でも入力は継続できる */ }
-  }, [request]);
+  }, [request, pendingSpots]);
 
   const resetForm = () => {
-    localStorage.removeItem(CREATE_DRAFT_KEY);
-    setRequest(DEFAULT_PLAN_REQUEST);
+    setRequest({ ...DEFAULT_PLAN_REQUEST, areas: areasOfSpots(pendingSpots) });
+    setPreviousAreas([]);
     setDraftRestored(false);
   };
 
+  const removeSpots = (ids: string[]) => {
+    const rest = pendingSpots.filter(spot => !ids.includes(spot.id));
+    setPendingSpots(rest);
+    try {
+      localStorage.setItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS, JSON.stringify(rest));
+    } catch { /* 同上 */ }
+  };
+
+  const destination = joinAreas(request.areas);
+  // 登録スポットが1つも無い県だけでは作れない（サーバーが必ず断る）
+  const hasCandidates = pendingSpots.length > 0 || !registered || request.areas.some(pref => registered[pref]);
 
   const handleThemeToggle = (theme: string) => {
     setRequest(prev => ({
@@ -848,9 +783,6 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
     setIsGenerating(true);
     setGenerationPhase('データベースから候補地を選定中...');
 
-    // Clear the pending spots from storage
-    localStorage.removeItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS);
-
     // Simulate phases for UI effect
     setTimeout(() => setGenerationPhase('トレンドデータと照合中...'), 1500);
     setTimeout(() => setGenerationPhase('最適なルートとタイムラインを生成中...'), 3500);
@@ -858,11 +790,13 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
     try {
       // バックエンドAPIを呼び出し
       const newPlan = await planApi.generatePlan({
-        destination: request.destination,
+        destination,
+        town: request.town.trim() || undefined,
         days: request.days,
         budget: request.budget,
         themes: request.themes,
         pending_spots: pendingSpots.map(spot => ({
+          id: spot.id,
           name: spot.name,
           description: spot.description,
           area: spot.area,
@@ -887,8 +821,9 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
         alert(message);
       }
 
-      // 生成に成功したので下書きを破棄し、プラン詳細ページに遷移
+      // 生成に成功したので下書きと選んだスポットを破棄し、プラン詳細ページに遷移
       localStorage.removeItem(CREATE_DRAFT_KEY);
+      localStorage.removeItem(AppConfig.STORAGE_KEYS.PENDING_SPOTS);
       onNavigate(`/plan/${newPlan.id}`);
 
     } catch (e: any) {
@@ -922,7 +857,7 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
           {generationPhase}
         </h2>
         <p style={{ color: 'var(--st-ink-soft)', textAlign: 'center', maxWidth: '42ch', fontSize: 14, lineHeight: 1.9, margin: 0 }}>
-          {request.destination}の一日を、一冊のしおりに編んでいます。
+          {destination}の一日を、一冊のしおりに編んでいます。
           <br />
           地元インサイダーの情報を織り込むため、少しだけお待ちください。
         </p>
@@ -944,7 +879,7 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
           )}
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl p-6 md:p-10 relative overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-xl p-4 md:p-10 relative overflow-hidden">
           {/* 目的地と日数（単一ページ化：全セクション常時表示・随時修正可能） */}
           {(
             <div>
@@ -953,66 +888,27 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
                 どこへ行きますか？
               </h2>
 
-              {pendingSpots.length > 0 && (
-                <div className="mb-6 bg-secondary/20 text-text-light p-4 rounded-xl flex items-center gap-3 border border-secondary/30">
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-secondary shadow-sm">
-                    <span className="material-symbols-outlined">bookmark_added</span>
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm">お気に入りから追加</p>
-                    <p className="text-xs opacity-80">選択した {pendingSpots.length} 件のスポットを含めてプランを作成します。</p>
-                  </div>
-                </div>
-              )}
-
               <div className="space-y-6">
-                <div>
-                  <label className="block font-bold text-text-muted text-sm mb-2">目的地・エリア</label>
-
-                  {/* Region Tabs */}
-                  <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
-                    {regions.map(region => (
-                      <button
-                        key={region.id}
-                        onClick={() => setActiveRegion(region.id)}
-                        className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors ${activeRegion === region.id
-                          ? 'bg-secondary text-text-light border border-secondary shadow-sm'
-                          : 'bg-gray-50 text-text-muted border border-gray-200 hover:bg-gray-100'
-                          }`}
-                      >
-                        {region.name}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Prefecture Grid */}
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-6 max-h-48 overflow-y-auto">
-                    {regions.find(r => r.id === activeRegion)?.prefs.map(pref => (
-                      <button
-                        key={pref}
-                        onClick={() => setRequest({ ...request, destination: pref })}
-                        className={`py-2 px-1 rounded-lg text-sm transition-all ${request.destination === pref
-                          ? 'bg-primary text-white font-bold shadow-md'
-                          : 'bg-white border border-gray-100 text-text-light hover:border-primary/50'
-                          }`}
-                      >
-                        {pref}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Free Input Fallback */}
-                  <div className="relative">
-                    <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-text-muted">search</span>
-                    <input
-                      type="text"
-                      placeholder="詳細なエリアや都市名を入力 (例: 箱根、金沢)..."
-                      className="w-full pl-12 pr-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:border-primary focus:bg-white transition-all text-base outline-none font-medium"
-                      value={request.destination}
-                      onChange={e => setRequest({ ...request, destination: e.target.value })}
-                    />
-                  </div>
-                </div>
+                <PickedSpots spots={pendingSpots} onRemove={removeSpots} />
+                <AreaPicker
+                  areas={request.areas}
+                  onChange={areas => setRequest(prev => ({ ...prev, areas }))}
+                  spots={pendingSpots}
+                  onRemoveSpots={removeSpots}
+                  registered={registered}
+                  previousAreas={previousAreas}
+                />
+                <label className="st-manga area-town">
+                  <span>とくに行きたい町（任意）</span>
+                  <small>その町のスポットを先に選びます。</small>
+                  <input
+                    type="text"
+                    maxLength={50}
+                    placeholder="例: 霧島市"
+                    value={request.town}
+                    onChange={e => setRequest({ ...request, town: e.target.value })}
+                  />
+                </label>
 
                 <div>
                   <label className="block font-bold text-text-muted text-sm mb-2">日数</label>
@@ -1166,7 +1062,7 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
               {/* いまの選択内容の要約。ここを見れば入力し直さなくても全体が分かる */}
               <div className="p-4 rounded-xl mb-6 text-sm" style={{ background: 'var(--st-paper-2)', border: '1px solid var(--st-line)', color: 'var(--st-ink-soft)' }}>
                 <span className="font-bold" style={{ color: 'var(--st-ink)' }}>このしおり：</span>
-                {request.destination ? `${request.destination}・` : '目的地未選択・'}
+                {destination ? `${destination}${request.town.trim() && `（${request.town.trim()}中心）`}・` : '行き先は未選択・'}
                 {request.days}日間・
                 {{ budget: '節約', standard: '標準', luxury: '贅沢' }[request.budget] || request.budget}
                 {request.themes.length > 0 ? `・${request.themes.join('、')}` : '・趣味未選択（全ジャンルから提案）'}
@@ -1174,14 +1070,17 @@ export const CreatePlan: React.FC<{ onNavigate: (path: string) => void }> = ({ o
 
               <button
                 onClick={handleGenerate}
-                disabled={!request.destination}
+                disabled={!destination || !hasCandidates}
                 className="w-full text-white py-4 rounded-full font-bold text-lg transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
                 style={{ background: 'var(--st-shu)', boxShadow: '0 10px 30px -12px var(--st-shu)', fontFamily: 'var(--st-gothic)', letterSpacing: '0.06em' }}
               >
                 しおりを編みはじめる →
               </button>
-              {!request.destination && (
-                <p className="text-center text-xs mt-3" style={{ color: 'var(--st-ink-soft)' }}>目的地を選ぶと生成できます（上の「一」で選択）</p>
+              {(!destination || !hasCandidates) && (
+                <p className="text-center text-sm mt-3" style={{ color: 'var(--st-ink-soft)' }}>
+                  {destination ? `${request.areas.join('と')}には、まだ登録したスポットがありません。` : ''}
+                  上の「一」で、{destination ? 'スポットのある県も' : '行き先の都道府県を'}選ぶと作れます。
+                </p>
               )}
             </div>
           )}
@@ -1227,6 +1126,7 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
   const [selectedHotelCategory, setSelectedHotelCategory] = useState<string | null>(null);
   const [hotelName, setHotelName] = useState<string>('');
   const [hotelSearchResult, setHotelSearchResult] = useState<HotelSearchResult | null>(null);
+  const [pickedHotelArea, setPickedHotelArea] = useState<string | null>(null);
   const [isSearchingHotels, setIsSearchingHotels] = useState(false);
 
   useEffect(() => {
@@ -1278,6 +1178,15 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
     };
     fetchCategories();
   }, []);
+
+  // 予約サイトは1つの地域でしか探せない。複数の県のプランでは、その日の最後の予定がある県から始める
+  const hotelAreas = plan ? prefecturesIn(plan.area) : [];
+  const dayAreas = (localPlanSpots.length > 0 ? localPlanSpots : plan?.spots ?? [])
+    .filter(ps => ps.day === selectedDay)
+    .map(ps => prefectureOf(ps.spot?.area, ps.spot?.address));
+  const hotelArea = hotelAreas.length > 1
+    ? pickedHotelArea ?? [...dayAreas].reverse().find(pref => pref && hotelAreas.includes(pref)) ?? hotelAreas[0]
+    : plan?.area ?? '';
 
   // 宿泊施設検索
   // 宿泊施設検索結果からスポットを取得してプランに追加
@@ -1355,7 +1264,7 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
     setIsSearchingHotels(true);
     try {
       const searchRequest: HotelSearchRequest = {
-        area: plan.area,
+        area: hotelArea,
         category: selectedHotelCategory || undefined,
         hotelName: hotelName || undefined,
         checkIn: undefined, // プラン生成時の日付を使用する場合はここで設定
@@ -2153,8 +2062,22 @@ export const PlanDetail: React.FC<{ planId: string; onNavigate: (path: string) =
 
             <div className="mb-4">
               <p className="text-sm text-text-muted mb-2">
-                <span className="font-bold">推薦エリア: {plan.area}</span>
+                <span className="font-bold">探す地域: {hotelArea}</span>
               </p>
+              {hotelAreas.length > 1 && (
+                <div className="flex flex-wrap gap-2" role="group" aria-label="探す地域">
+                  {hotelAreas.map(pref => (
+                    <button
+                      key={pref}
+                      onClick={() => { setPickedHotelArea(pref); setHotelSearchResult(null); }}
+                      aria-pressed={pref === hotelArea}
+                      className={`min-h-[44px] px-4 rounded-lg border-2 text-sm font-bold ${pref === hotelArea ? 'border-primary bg-primary/5 text-primary' : 'border-gray-200 text-text-muted'}`}
+                    >
+                      {pref}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* 宿泊施設カテゴリ選択 */}

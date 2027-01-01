@@ -5,7 +5,7 @@ import asyncio
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query, BackgroundTasks, Response
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from typing import Dict, List, Optional
 from app.utils.database import SessionLocal, get_db
 from app.dependencies import get_current_user, get_current_admin_user
 from app.models.user import User
@@ -19,6 +19,7 @@ from app.utils.tag_normalizer import (
 )
 from collections import Counter
 from app.services.spot_service import (
+    count_spots_by_prefecture,
     create_spot,
     get_spots,
     get_spot,
@@ -76,6 +77,15 @@ async def list_spots(
     allow_unverified = bool(include_unverified) and bool(current_user) and current_user.role == "admin"
     spots = get_spots(db, area, category, keyword, skip, limit, include_unverified=allow_unverified)
     return spots
+
+
+@router.get("/prefectures", response_model=Dict[str, int])
+def get_prefecture_counts(db: Session = Depends(get_db)):
+    """公開しているスポットの数を都道府県ごとに返す（プラン作成で、作れる県を見せるため）
+
+    ※ /{spot_id} より先に定義すること（パスマッチ順の都合）
+    """
+    return count_spots_by_prefecture(db)
 
 
 @router.get("/photos", response_model=List[SpotPhoto])
