@@ -11,6 +11,7 @@ import {
 } from '../api/itinerary';
 import { errorText } from '../data/errorText';
 import { describeIssue } from '../data/itineraryView';
+import { useToast } from '../../components/Toast';
 
 export const STALE_MESSAGE = '別の画面で、このしおりが変わりました。最新の内容を読み込みました。';
 export const UNKNOWN_MESSAGE = '保存できたかどうか、返事が届きませんでした。もう一度確かめても、二重には保存されません。';
@@ -29,6 +30,7 @@ export type SendResult =
   | { ok: false; failure: ItineraryError };
 
 export function useTrip(planId: string) {
+  const { showError } = useToast();
   const [trip, setTrip] = useState<{ plan: Plan; itinerary: Itinerary } | null>(null);
   const [loadError, setLoadError] = useState('');
   // 同じ変更のやり直しには、同じ番号を使う
@@ -55,6 +57,11 @@ export function useTrip(planId: string) {
 
   const requestIdFor = (key: string) => (requestIds.current[key] ??= newRequestId());
 
+  /** 保存の途中でほかの画面へ移った人は連れ戻さず、失敗を通知で知らせる */
+  const tellIfGone = (message: string) => {
+    if (!window.location.hash.startsWith(`#/plan/${planId}`)) showError(`しおりを保存できませんでした。${message}`);
+  };
+
   /** 下見。何も保存しない。新しく出る遅れや重なりを返す */
   const check = async (changes: ItineraryChange[]): Promise<string[]> => {
     const preview = await previewChanges(planId, trip!.itinerary.revision, changes);
@@ -69,6 +76,7 @@ export function useTrip(planId: string) {
       return { ok: true, from, revision };
     } catch (error) {
       const failure = toItineraryError(error);
+      tellIfGone(failure.noResponse ? '返事が届きませんでした。' : failure.message);
       if (failure.stale) {
         await reload();
         return { ok: false, failure: { ...failure, message: STALE_MESSAGE } };
@@ -89,7 +97,12 @@ export function useTrip(planId: string) {
 
   /** 題、日付、お気に入り、整理先、移動の変更。読み直すまで画面は変えない */
   const update = async (data: planApi.PlanUpdateRequest) => {
-    await planApi.updatePlan(planId, data);
+    try {
+      await planApi.updatePlan(planId, data);
+    } catch (error) {
+      tellIfGone(errorText(error, ''));
+      throw error;
+    }
     await reload();
   };
 

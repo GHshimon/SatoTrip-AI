@@ -29,6 +29,8 @@ export function FolderSheet({ folders, onChanged, onClose }: FolderSheetProps) {
       setDeleting('');
     } catch (e) {
       setError(errorText(e, fallback));
+      // 返事が届かないだけで済んでいることがあるので、今の一覧を読み直す
+      await onChanged().catch(() => {});
     } finally {
       setBusy(false);
     }

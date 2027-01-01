@@ -154,10 +154,11 @@ export function TripMenu({ plan, days, dialog, onOpen, update, onDeleted }: Trip
           setBusy(true);
           setError('');
           try {
-            await planApi.deletePlan(plan.id);
+            await planApi.deletePlanIfThere(plan.id);
             onDeleted();
           } catch (e) {
             setError(errorText(e, '消せませんでした。'));
+            if (!window.location.hash.startsWith(`#/plan/${plan.id}`)) showError('しおりを消せませんでした。');
             setBusy(false);
           }
         }}>

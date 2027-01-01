@@ -133,6 +133,15 @@ export async function deletePlan(id: string): Promise<void> {
   await apiClient.delete(`/api/plans/${id}`);
 }
 
+/** 返事が届かなかった削除をやり直せるように、もう無いものは消せたとみなす */
+export async function deletePlanIfThere(id: string): Promise<void> {
+  try {
+    await deletePlan(id);
+  } catch (error) {
+    if ((error as { status?: number }).status !== 404) throw error;
+  }
+}
+
 /**
  * プラン生成の使用量と現在の契約プラン名を取得
  */

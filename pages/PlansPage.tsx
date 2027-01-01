@@ -85,6 +85,9 @@ export const PlansPage: React.FC = () => {
 
   const closeJob = () => { if (!isBusy) { setJob(null); setJobError(''); } };
 
+  /** 途中でほかの画面へ移った人には、失敗を通知で知らせる */
+  const tellIfGone = (message: string) => { if (!window.location.hash.startsWith('#/plans')) showError(message); };
+
   const move = async (folderId: string | null, label: string) => {
     const ids = job!.ids;
     setBusy(true);
@@ -94,6 +97,7 @@ export const PlansPage: React.FC = () => {
     if (failed.length) {
       setJob({ kind: 'move', ids: failed });
       setJobError(`${ids.length}冊のうち${failed.length}冊を移せませんでした。移す先をもう一度選んでください。`);
+      tellIfGone(`${ids.length}冊のうち${failed.length}冊を移せませんでした。`);
       return;
     }
     setJob(null);
@@ -106,12 +110,13 @@ export const PlansPage: React.FC = () => {
   const deletable = job?.kind === 'delete' ? job.ids.filter(id => !kept.some(p => p.id === id)) : [];
   const remove = async () => {
     setBusy(true);
-    const failed = await eachPlan(deletable, planApi.deletePlan);
+    const failed = await eachPlan(deletable, planApi.deletePlanIfThere);
     setPlans(list => list!.filter(p => !deletable.includes(p.id) || failed.includes(p.id)));
     setBusy(false);
     if (failed.length) {
       setJob({ kind: 'delete', ids: failed });
       setJobError(`${deletable.length}冊のうち${failed.length}冊を消せませんでした。`);
+      tellIfGone(`${deletable.length}冊のうち${failed.length}冊を消せませんでした。`);
       return;
     }
     setJob(null);
@@ -220,18 +225,17 @@ export const PlansPage: React.FC = () => {
               )}
             </>
           )}
-        </div>
-      )}
-
-      {selected && (
-        <div className="mg-bar">
-          <p role="status">{selected.length}冊を選んでいます</p>
-          <button type="button" className="mg-link mg-bar-wide"
-            onClick={() => setSelected(selected.length === shown.length ? [] : shown.map(p => p.id))}>
-            {selected.length === shown.length ? 'すべて外す' : 'すべて選ぶ'}
-          </button>
-          <button type="button" className="mg-button" disabled={!selected.length} onClick={() => setJob({ kind: 'move', ids: selected })}>整理先へ移す</button>
-          <button type="button" className="mg-button mg-button--danger" disabled={!selected.length} onClick={() => setJob({ kind: 'delete', ids: selected })}>消す</button>
+          {selected && (
+            <div className="mg-bar">
+              <p role="status">{selected.length}冊を選んでいます</p>
+              <button type="button" className="mg-link mg-bar-wide"
+                onClick={() => setSelected(selected.length === shown.length ? [] : shown.map(p => p.id))}>
+                {selected.length === shown.length ? 'すべて外す' : 'すべて選ぶ'}
+              </button>
+              <button type="button" className="mg-button" disabled={!selected.length} onClick={() => setJob({ kind: 'move', ids: selected })}>整理先へ移す</button>
+              <button type="button" className="mg-button mg-button--danger" disabled={!selected.length} onClick={() => setJob({ kind: 'delete', ids: selected })}>消す</button>
+            </div>
+          )}
         </div>
       )}
 

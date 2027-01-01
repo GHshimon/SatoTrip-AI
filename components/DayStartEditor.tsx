@@ -4,6 +4,7 @@ import {
   type ItineraryChange, type ItineraryDay, type ItineraryVisit,
 } from '../src/api/itinerary';
 import { describeIssue, readableTime, toMinutes, toTime } from '../src/data/itineraryView';
+import { useToast } from './Toast';
 import { Loading } from './manga/Loading';
 import { Notice } from './manga/Notice';
 import { Sheet } from './manga/Sheet';
@@ -30,6 +31,7 @@ const LAST_MINUTE = 23 * 60 + 59;
 export const DayStartEditor: React.FC<DayStartEditorProps> = ({
   planId, day, revision, startTime, isUndecided, onChanged,
 }) => {
+  const { showError } = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const [current, setCurrent] = useState<ItineraryDay | null>(null);
   const [time, setTime] = useState(startTime);
@@ -113,7 +115,9 @@ export const DayStartEditor: React.FC<DayStartEditorProps> = ({
     try {
       await action();
     } catch (e) {
-      setError(toItineraryError(e));
+      const failure = toItineraryError(e);
+      setError(failure);
+      if (!window.location.hash.startsWith(`#/plan/${planId}`)) showError(`始まりの時刻を保存できませんでした。${failure.message}`);
     } finally {
       setIsSaving(false);
     }
