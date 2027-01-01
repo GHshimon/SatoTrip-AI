@@ -8,7 +8,7 @@ import { getTags, getRecommendedTags, normalizeTags, TagResponse, TagStats } fro
 import { useToast } from '../components/Toast';
 import { SpotMap } from '../components/SpotMap';
 import { SpotPhoto, SpotThumb } from '../components/SpotPhoto';
-import { AppConfig } from '../config';
+import { useHidePhotosNearMap } from '../src/map/googleStatus';
 
 // 47 Prefectures Data grouped by Region
 const regions = [
@@ -225,6 +225,7 @@ export const AdminDashboard: React.FC = () => {
 
 export const AdminSpots: React.FC = () => {
   const { showSuccess, showError, showWarning } = useToast();
+  const hidePhotosNearMap = useHidePhotosNearMap();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPrefecture, setSelectedPrefecture] = useState<string | null>(null);
   const [expandedRegions, setExpandedRegions] = useState<Set<string>>(new Set());
@@ -1522,7 +1523,7 @@ export const AdminSpots: React.FC = () => {
                   {editForm.image && (
                     <div className="mt-2">
                       <SpotPhoto src={editForm.image} alt="Preview" frameClassName="h-32 w-full bg-gray-100 rounded-lg overflow-hidden"
-                        hideGooglePhoto={viewMode === 'map' && !AppConfig.MAP.IS_GOOGLE} />
+                        hideGooglePhoto={viewMode === 'map' && hidePhotosNearMap} />
                     </div>
                   )}
                 </div>

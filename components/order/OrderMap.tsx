@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import type { MapView } from '../../src/map/geometry';
+import type { TripMap } from '../../src/map/tripMap';
+import { useTripMap } from '../../src/map/useTripMap';
 
 export interface OrderPin {
   number: number;
@@ -32,91 +35,54 @@ const groupByPlace = (pins: OrderPin[]): OrderPin[][] => {
  */
 export const OrderMap: React.FC<OrderMapProps> = ({ pins, focusDays, missing, isProposal }) => {
   const frameRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<any>(null);
-  const layerRef = useRef<any>(null);
-  const viewBeforeProposal = useRef<{ center: any; zoom: number } | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const viewBeforeProposal = useRef<MapView | null>(null);
   const [isLarge, setIsLarge] = useState(false);
   const [wholeTrip, setWholeTrip] = useState(true);
   const hasPins = pins.length > 0;
-
-  // Leaflet は index.html の CDN から入る。読み込みが遅れることがあるので待つ
-  useEffect(() => {
-    if (!hasPins) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const startedAt = Date.now();
-    const start = () => {
-      const L = (window as any).L;
-      if (!L) {
-        if (Date.now() - startedAt > 10000) setStatus('error');
-        else timer = setTimeout(start, 100);
-        return;
-      }
-      // 小さい地図の上でも、指1本で画面を送れるようにする。地図の移動は［拡大］してから
-      const map = L.map(frameRef.current, { dragging: false, scrollWheelZoom: false, zoomControl: false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      }).addTo(map);
-      layerRef.current = L.layerGroup().addTo(map);
-      mapRef.current = map;
-      setStatus('ready');
-    };
-    start();
-    return () => {
-      clearTimeout(timer);
-      mapRef.current?.remove();
-      mapRef.current = null;
-    };
-  }, [hasPins]);
+  const { map, status } = useTripMap(frameRef, {}, hasPins);
 
   const focusKey = focusDays.join();
   const pinKey = JSON.stringify(pins);
 
   useEffect(() => {
-    const map = mapRef.current;
-    if (status !== 'ready' || !map) return;
-    const L = (window as any).L;
-    layerRef.current.clearLayers();
-    for (const group of groupByPlace(pins)) {
+    map?.setPins(groupByPlace(pins).map(group => {
       const isFocused = group.some(pin => focusDays.includes(pin.day));
-      const label = document.createElement('span');
-      label.className = `order-pin${isFocused ? ' order-pin--focus' : ''}`;
-      label.textContent = group.map(pin => pin.number).join('・');
-      L.marker([group[0].lat, group[0].lng], {
-        icon: L.divIcon({ className: 'order-pin-anchor', html: label, iconSize: [0, 0] }),
+      return {
+        lat: group[0].lat,
+        lng: group[0].lng,
         title: group.map(pin => `${pin.number} ${pin.name}`).join('、'),
-        keyboard: false,
-        interactive: false,
-        zIndexOffset: isFocused ? 1000 : 0,
-      }).addTo(layerRef.current);
-    }
-  }, [status, pinKey, focusKey]);
+        className: `order-pin${isFocused ? ' order-pin--focus' : ''}`,
+        text: group.map(pin => pin.number).join('・'),
+        isFront: isFocused,
+      };
+    }));
+  }, [map, pinKey, focusKey]);
 
   // 変更案の間だけ対象の日へ寄り、終わったら元の位置と倍率に戻す
   const inView = pins.filter(pin => (wholeTrip && !isProposal) || focusDays.includes(pin.day));
-  const viewKey = JSON.stringify((inView.length ? inView : pins).map(pin => [pin.lat, pin.lng]));
+  const viewKey = JSON.stringify((inView.length ? inView : pins).map(({ lat, lng }) => ({ lat, lng })));
+  const fittedMap = useRef<TripMap | null>(null);
   useEffect(() => {
-    const map = mapRef.current;
-    if (status !== 'ready' || !map) return;
+    if (!map) return;
+    const isNewMap = fittedMap.current !== map;
+    fittedMap.current = map;
     if (isProposal) {
-      viewBeforeProposal.current ??= { center: map.getCenter(), zoom: map.getZoom() };
+      // 出したばかりの地図には、戻る先の位置がまだ無い
+      if (!isNewMap) viewBeforeProposal.current ??= map.getView();
     } else if (viewBeforeProposal.current) {
-      const { center, zoom } = viewBeforeProposal.current;
+      map.setView(viewBeforeProposal.current);
       viewBeforeProposal.current = null;
-      map.setView(center, zoom, { animate: false });
       return;
     }
-    map.fitBounds(JSON.parse(viewKey), { padding: [28, 28], maxZoom: 14, animate: false });
-  }, [status, viewKey, isProposal]);
+    map.fit(JSON.parse(viewKey), 14);
+  }, [map, viewKey, isProposal]);
 
+  // 小さい地図の上でも、指1本で画面を送れるようにする。地図の移動は［拡大］してから
   useEffect(() => {
-    const map = mapRef.current;
-    if (status !== 'ready' || !map) return;
-    map.invalidateSize();
-    map.dragging[isLarge ? 'enable' : 'disable']();
-    if (isLarge) map.addControl(map.zoomControl ??= (window as any).L.control.zoom());
-    else if (map.zoomControl) map.removeControl(map.zoomControl);
-  }, [status, isLarge]);
+    map?.refreshSize();
+    map?.setMovable(isLarge);
+    map?.setZoomButtons(isLarge);
+  }, [map, isLarge]);
 
   const missingNote = missing > 0 && `位置が分からない${missing}件は、地図に出ません。`;
   if (!hasPins) {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SPOT_DISCOVERY_PATH, AppConfig } from '../../config';
+import { SPOT_DISCOVERY_PATH } from '../../config';
 import type { Spot } from '../../types';
 import { getFavoriteSpots } from '../../src/api/favorites';
 import { getSpotsByArea } from '../../src/api/spots';
@@ -12,6 +12,7 @@ import { isPublished } from '../../src/data/published';
 import { toggleSelected } from '../../src/data/selection';
 import { cityOf, countBy, filterSpots, NO_FILTERS } from '../../src/data/spotSearch';
 import { UNKNOWN_MESSAGE, type Trip } from '../../src/hooks/useTrip';
+import { useHidePhotosNearMap } from '../../src/map/googleStatus';
 import { Failed } from './Failed';
 import { Loading } from './Loading';
 import { Sheet } from './Sheet';
@@ -57,6 +58,7 @@ export function AddSpotsSheet({ trip, day, dayName, clippedOnly = false, categor
   const [isUnknown, setUnknown] = useState(false);
   const [isBusy, setBusy] = useState(false);
   const busy = useRef(false);
+  const hidePhotosNearMap = useHidePhotosNearMap();
 
   const areas = prefecturesIn(trip.plan!.area);
   useEffect(() => {
@@ -168,7 +170,7 @@ export function AddSpotsSheet({ trip, day, dayName, clippedOnly = false, categor
               {!shown.length && <p>条件に合うスポットがありません。</p>}
               <div className="mg-rows">
                 {shown.slice(0, SHOWN).map(spot => (
-                  <SpotRow key={spot.id} spot={spot} hideGooglePhoto={!AppConfig.MAP.IS_GOOGLE}
+                  <SpotRow key={spot.id} spot={spot} hideGooglePhoto={hidePhotosNearMap}
                     check={{ checked: picked.some(s => s.id === spot.id), onChange: () => toggle(spot) }} />
                 ))}
               </div>

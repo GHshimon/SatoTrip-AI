@@ -320,6 +320,12 @@ body:has(.mg-stack > .mg-bar) .mg-toasts { inset-block-end: calc(9.5rem + env(sa
 /* 予定の短冊。押すと、その場で開く */
 .mg-visit { border: 1.5px solid var(--manga-ink); border-radius: .5rem; scroll-margin-top: 9rem; }
 .mg-visit > h3 > button { display: grid; grid-template-columns: 3.25rem 4.5rem minmax(0, 1fr); align-items: center; gap: .1rem .6rem; width: 100%; padding: .5rem; font: inherit; text-align: start; cursor: pointer; }
+/* 絵は行のボタンの外にあり、2列目の空きに重なる。絵の所を押しても予定が開き、写真のときだけ写真が開く */
+.mg-visit > h3 { display: grid; align-items: center; }
+.mg-visit > h3 > * { grid-area: 1 / 1; }
+.mg-visit-thumb-space { width: 4.5rem; height: 4.5rem; }
+.mg-visit-thumb { justify-self: start; margin-inline-start: calc(.5rem + 3.25rem + .6rem); pointer-events: none; }
+.mg-visit-thumb > button { pointer-events: auto; }
 .mg-visit-time { font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.25; }
 .mg-visit-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 0 .75rem .75rem; }
 /* 予定と予定の間の移動 */
@@ -338,6 +344,7 @@ body:has(.mg-stack > .mg-bar) .mg-toasts { inset-block-end: calc(9.5rem + env(sa
   .mg-days-sticky { position: static; }
   .mg-koma { padding: .5rem; }
   .mg-visit > h3 > button { grid-template-columns: minmax(0, 1fr); }
+  .mg-visit-thumb { align-self: start; margin-block-start: calc(.5rem + 1.25em + .1rem); margin-inline-start: .5rem; }
 }
 /* 渡す前の文章をそのまま見せる */
 .mg-text { padding: .75rem; border: 1px dashed var(--manga-ink); border-radius: .5rem; font: inherit; font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }

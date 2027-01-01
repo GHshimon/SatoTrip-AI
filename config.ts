@@ -7,6 +7,7 @@
  * - .env または .env.local ファイルを作成し、以下の変数を設定してください:
  *   - VITE_API_BASE_URL: バックエンドAPIのベースURL（デフォルト: http://localhost:8000）
  *   - VITE_IS_DEMO_MODE: デモモードフラグ（true/false、デフォルト: false）
+ *   - VITE_GOOGLE_MAPS_BROWSER_KEY: 画面用の Google Maps の鍵（無ければ OpenStreetMap の地図）
  * 
  * 例:
  *   VITE_API_BASE_URL=http://localhost:8000
@@ -42,8 +43,8 @@ export const AppConfig = {
   MAP: {
     DEFAULT_CENTER: [35.6895, 139.6917] as [number, number], // Tokyo
     DEFAULT_ZOOM: 13,
-    // 今の地図は Leaflet + OpenStreetMap。Google の写真は Google 以外の地図と一緒に出せないため、
-    // 地図のある画面では写真を出さない。地図を Google Maps に替えたら true にする
-    IS_GOOGLE: false,
+    // 画面用の Google Maps の鍵。入っていれば Google Maps、無ければ Leaflet + OpenStreetMap（src/map/）。
+    // ブラウザから見える鍵なので、サーバーの GOOGLE_MAPS_API_KEY とは必ず別に作る（docs/OWNER_TASKS.md）
+    GOOGLE_KEY: (import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY || '').trim() as string,
   }
 };

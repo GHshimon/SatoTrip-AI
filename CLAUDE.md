@@ -31,6 +31,7 @@
 ## デプロイ構成
 
 - **フロント**: Vercel。`VITE_API_BASE_URL` は**ビルド時に焼き込み**なので変更後は Redeploy 必須。プレビューURLには Vercel の SSO 保護がかかる（外部から curl 不可）。
+- **地図**: `VITE_GOOGLE_MAPS_BROWSER_KEY`（Vercel の Production だけ）があれば Google Maps、無いときと失敗したときは Leaflet。切り替えは `src/map/`、鍵の手順は docs/OWNER_TASKS.md の9番。サーバーの `GOOGLE_MAPS_API_KEY` を画面に使わない。
 - **バックエンド**: Render（`render.yaml` Blueprint、**デプロイブランチは main**）。無料プランは15分無アクセスで休眠、初回リクエストに30〜60秒。URL: https://satotrip-ai-backend.onrender.com（/health で死活確認）。
 - CORS は `CORS_ORIGINS` 環境変数（カンマ区切り）。フロントのURLを追加したら Render が自動再デプロイ。
 - DB は Supabase Postgres（`DATABASE_URL`）。**スポットデータは鹿児島の数件のみ**で、他エリアの生成は「スポット必須」エラーになる。全国展開にはスポット投入が必須。
