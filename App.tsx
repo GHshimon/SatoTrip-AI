@@ -5,6 +5,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PlansPage } from './pages/PlansPage';
+import { TodayPage } from './pages/TodayPage';
 import { SpotsPage } from './pages/SpotsPage';
 import { SpotDetailPage } from './pages/SpotDetailPage';
 import { MySpotsPage } from './pages/MySpotsPage';
@@ -152,6 +153,8 @@ const AppContent: React.FC = () => {
     if (path.startsWith('/plan/')) {
       const parts = path.split('/');
       const planId = parts[2];
+      // 当日の画面は、つながらないときも、最後に読んだ内容を出す
+      if (parts[3] === 'today' && !isAuthenticated && isUnreachable) return inLayout(<TodayPage planId={planId} />);
       return forMember('しおり', 'しおりを開くには、ログインしてください。', () => {
         // 順番の画面と過ごし方の画面は、日付と保存状態の入った自前のヘッダを持つ。
         // 行き来しても下書きが消えないよう、同じ部品のまま中身だけ替える
@@ -159,6 +162,7 @@ const AppContent: React.FC = () => {
           return <PlanItinerary key={planId} planId={planId} onNavigate={navigate}
             stayVisitId={parts[3] === 'stay' ? decodeURIComponent(parts[4] ?? '') : null} />;
         }
+        if (parts[3] === 'today') return inLayout(<TodayPage key={planId} planId={planId} />);
         return inLayout(<PlanPage planId={planId} onNavigate={navigate} />);
       });
     }
