@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { AppConfig } from '../../config';
 import type { PlanSpot } from '../../types';
 import type { ItineraryVisit } from '../../src/api/itinerary';
 import { categoryLabel } from '../../src/data/labels';
@@ -8,6 +7,7 @@ import { hasPosition } from '../../src/data/position';
 import { isPublished } from '../../src/data/published';
 import { safeHttpUrl, telHref } from '../../src/data/spotLinks';
 import { searchUrl } from '../../src/data/tripView';
+import { useHidePhotosNearMap } from '../../src/map/googleStatus';
 import { useCurrentOpenDataSpot } from '../OpenDataInfo';
 import { SpotThumb } from '../SpotPhoto';
 import { SpotGlyph } from '../design/SpotGlyph';
@@ -26,6 +26,7 @@ interface VisitCardProps {
 export const VisitCard: React.FC<VisitCardProps> = ({ visit, planSpot, planId, isOpen, onToggle, onRemove }) => {
   const overnight = isOvernight(visit);
   const noPlace = !!planSpot && !hasPosition(planSpot.spot.location);
+  const hidePhotosNearMap = useHidePhotosNearMap();
   const ref = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(isOpen);
   useEffect(() => {
@@ -44,8 +45,7 @@ export const VisitCard: React.FC<VisitCardProps> = ({ visit, planSpot, planId, i
       <h3>
         <button type="button" aria-expanded={isOpen} onClick={onToggle}>
           <span className="mg-visit-time">{startLabel(visit)}</span>
-          <SpotThumb src={planSpot?.spot.image} name={visit.name} className="mg-thumb"
-            hideGooglePhoto={!AppConfig.MAP.IS_GOOGLE} fallback={<SpotGlyph category={visit.category as any} />} />
+          <span className="mg-visit-thumb-space" />
           <span className="mg-row-body">
             <span className="mg-row-name">{visit.name}</span>
             <span className="mg-row-meta">{meta}</span>
@@ -56,6 +56,9 @@ export const VisitCard: React.FC<VisitCardProps> = ({ visit, planSpot, planId, i
             </span>
           </span>
         </button>
+        {/* 写真は押すと大きく開くボタンになるので、予定を開くボタンの外に置いて、上の空きに重ねる */}
+        <SpotThumb src={planSpot?.spot.image} name={visit.name} className="mg-thumb mg-visit-thumb"
+          hideGooglePhoto={hidePhotosNearMap} fallback={<SpotGlyph category={visit.category as any} />} />
       </h3>
       {isOpen && (
         <div className="mg-visit-more">

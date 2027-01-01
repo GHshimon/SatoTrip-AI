@@ -98,7 +98,8 @@
 ## 9. 写真と出典（規約なので変えない）
 
 - Google の写真は `SpotPhoto` / `SpotThumb` だけで出す。一覧は1件1枚、詳細で開いた人だけ最大5枚。撮影者と「Google Maps」の表記を消さない・隠さない・重ねない。
-- Google 以外の地図がある画面では Google の写真を出さない（`hideGooglePhoto={!AppConfig.MAP.IS_GOOGLE}`）。一覧⇄地図の切り替えでは、**地図を出している間**は写真を読まない。
+- Google 以外の地図がある画面では Google の写真を出さない（`hideGooglePhoto={useHidePhotosNearMap()}`）。Google の地図が実際に出たあとだけ写真を出し、鍵が無いときや、読み込みに失敗して今までの地図に戻ったときは隠す。一覧⇄地図の切り替えでは、**Google 以外の地図を出している間**は写真を読まない。
+- 地図は `src/map/useTripMap.ts` で出す。画面から Leaflet や Google の部品を直接呼ばない。Google の料金は地図を1枚作るごとに1回なので、作った地図を使い回す。
 - 写真が無い、読めないときは種類の図（`SpotGlyph`）。灰色の箱を出さない。
 - 公開データのスポットが1件でもある画面には、`OpenDataCredit` を出す。一覧では最後に1回。
 - 評価の星、点数、件数は出さない。

@@ -43,7 +43,8 @@ function useFirstPhoto(src: string | null | undefined, hideGooglePhoto?: boolean
 
   useEffect(() => {
     const frame = frameRef.current;
-    if (!wanted || !frame) return;
+    // 一覧と地図を行き来しただけで、同じ写真を取り直さない（1枚ごとに無料枠を使う）
+    if (!wanted || !frame || (result?.src === wanted && result.photo)) return;
     let cancelled = false;
     const load = () => {
       getSpotPhotos(wanted, 1)
@@ -82,7 +83,7 @@ interface SpotPhotoProps {
   className?: string;
   /** スポットの名前。渡すと、写真を最大5枚見られるボタンが付く */
   galleryName?: string;
-  /** Google 以外の地図がある画面では true。AppConfig.MAP.IS_GOOGLE を参照 */
+  /** Google 以外の地図がある画面では true。useHidePhotosNearMap を参照 */
   hideGooglePhoto?: boolean;
   /** 写真の上に重ねるボタンなど */
   children?: React.ReactNode;
@@ -122,7 +123,7 @@ interface SpotThumbProps {
   src?: string | null;
   name: string;
   className: string;
-  /** Google 以外の地図がある画面では true。AppConfig.MAP.IS_GOOGLE を参照 */
+  /** Google 以外の地図がある画面では true。useHidePhotosNearMap を参照 */
   hideGooglePhoto?: boolean;
   /** 写真がないときに出すもの（種類の図など） */
   fallback?: React.ReactNode;

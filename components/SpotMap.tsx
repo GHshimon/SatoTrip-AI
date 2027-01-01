@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Spot } from '../types';
 import { AppConfig } from '../config';
 import { isGooglePhoto } from '../src/api/spotPhotos';
+import { hasPosition } from '../src/data/position';
+import { useGoogleMapStatus } from '../src/map/googleStatus';
+import { useTripMap } from '../src/map/useTripMap';
 
 // Escape HTML special characters to prevent XSS when injecting
 // external/AI-derived strings into Leaflet popup HTML.
@@ -23,7 +26,43 @@ declare global {
     }
 }
 
-export const SpotMap: React.FC<SpotMapProps> = ({
+/** 管理画面の地図。鍵があれば Google Maps、無いときと出せなかったときは今までの地図 */
+export const SpotMap: React.FC<SpotMapProps> = props => {
+    const google = useGoogleMapStatus();
+    return google === 'waiting' || google === 'shown' ? <GoogleSpotMap {...props} /> : <LeafletSpotMap {...props} />;
+};
+
+const GoogleSpotMap: React.FC<SpotMapProps> = ({ spots, onSpotClick, height = '500px' }) => {
+    const frameRef = useRef<HTMLDivElement>(null);
+    const { map, status } = useTripMap(frameRef, { clusters: true, zoomButtons: true });
+
+    useEffect(() => map?.setMovable(true), [map]);
+
+    useEffect(() => {
+        if (!map) return;
+        const placed = spots.filter(spot => hasPosition(spot.location));
+        if (placed.length) map.fit(placed.map(spot => spot.location!), 15);
+        else map.setView({ center: { lat: AppConfig.MAP.DEFAULT_CENTER[0], lng: AppConfig.MAP.DEFAULT_CENTER[1] }, zoom: AppConfig.MAP.DEFAULT_ZOOM });
+        map.setPins(placed.map(spot => ({
+            lat: spot.location!.lat,
+            lng: spot.location!.lng,
+            title: spot.name,
+            className: 'mg-pin',
+            onClick: () => onSpotClick?.(spot),
+        })));
+    }, [map, spots]);
+
+    return (
+        <div className="relative w-full rounded-2xl overflow-hidden shadow-inner border border-gray-200 z-0" style={{ height }}>
+            <div ref={frameRef} className="w-full h-full" />
+            {status !== 'ready' && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-100"><p>マップを読み込み中...</p></div>
+            )}
+        </div>
+    );
+};
+
+const LeafletSpotMap: React.FC<SpotMapProps> = ({
     spots,
     onSpotClick,
     height = '500px',

@@ -6,6 +6,7 @@ import { NO_FILTERS, filterSpots, groupByCity, readFilters, writeFilters, type S
 import { takeListPosition } from '../../src/hooks/listPosition';
 import { useClips } from '../../src/hooks/useClips';
 import { useSelection } from '../../src/hooks/useSelection';
+import { useHidePhotosNearMap } from '../../src/map/googleStatus';
 import { useToast } from '../Toast';
 import { OpenDataCredit } from '../OpenDataInfo';
 import { AddToTripSheet } from './AddToTripSheet';
@@ -43,8 +44,9 @@ export function SpotBrowser({ spots, allowMap, showSearch = true }: SpotBrowserP
   const shown = filterSpots(spots, filters);
   const groups = groupByCity(shown);
   const isMap = view === 'map';
-  // 地図を出している間は、Google の写真を読まない（地図が Google でないため）
-  const hideGooglePhoto = isMap && !AppConfig.MAP.IS_GOOGLE;
+  // Google 以外の地図を出している間は、Google の写真を読まない
+  const hidePhotosNearMap = useHidePhotosNearMap();
+  const hideGooglePhoto = isMap && hidePhotosNearMap;
   const pinnedSpot = shown.find(spot => spot.id === pinned);
 
   const [count, setCount] = useState(shown.length);
