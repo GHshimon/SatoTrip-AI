@@ -136,7 +136,8 @@ const spare: Stage[] = [];
 
 function createStage(frame: HTMLElement): Stage {
   const root = document.createElement('div');
-  root.style.cssText = 'width:100%;height:100%;';
+  // Google の部品の重なり順を枠の中に閉じ込める。「読み込んでいます」や「変更案」の札の上に出さない
+  root.style.cssText = 'width:100%;height:100%;isolation:isolate;';
   frame.append(root);
   const map = new library.Map(root, {
     disableDefaultUI: true,
