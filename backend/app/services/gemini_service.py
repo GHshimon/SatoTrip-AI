@@ -6,6 +6,7 @@ import google.generativeai as genai
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 from app.config import settings
+from app.utils.areas import split_areas
 from app.utils.error_handler import (
     retry_on_error,
     safe_json_parse,
@@ -194,6 +195,17 @@ def build_plan_generation_prompt(
         f"- テーマ: {', '.join(themes_list) if themes_list else '人気'}",
     ]
     
+    # 複数の県: 候補のない県を入れるよう頼むと、登録されていないスポットを作ってしまう
+    areas = [
+        area for area in split_areas(destination)
+        if any(area in (spot.get("area") or "") for spot in [*pending_spots, *(database_spots or [])])
+    ]
+    if len(areas) > 1:
+        requirements.append(
+            f"- 回り方: {'、'.join(areas)}のそれぞれから1か所以上を選ぶ。同じ地域の予定は続けて回り、"
+            "県をまたぐ移動はできるだけ少なくする。日数が足りないときは、選択されたスポットを優先する"
+        )
+
     if start_time:
         requirements.append(f"- 開始時間: {start_time}")
     if end_time:

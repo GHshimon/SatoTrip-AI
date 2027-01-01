@@ -21,7 +21,8 @@ def create_spot_index(spots: List[Spot]) -> Dict[str, Spot]:
     for spot in spots:
         # 基本の名前でインデックス化
         if spot.name:
-            index[spot.name] = spot
+            # 同じ名前が複数の県にあるときは、先に並んでいるもの（選んだスポット）を使う
+            index.setdefault(spot.name, spot)
             # 別名や部分一致も考慮
             if spot.area:
                 key = f"{spot.name} ({spot.area})"

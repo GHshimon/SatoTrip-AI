@@ -30,6 +30,7 @@ from app.utils.plan_export import export_to_pdf, export_to_ical
 import asyncio
 import uuid
 from datetime import datetime
+from app.utils.areas import prefecture_of, prefecture_stem, split_areas
 from app.utils.geocoding import get_coordinates
 from app.utils.spot_matcher import create_spot_index, match_spot
 from app.utils.route_service import get_route_info, get_route_info_batch
@@ -127,26 +128,13 @@ def add_hotels_to_plan_spots(
             except Exception:
                 pass
         
-        # データベースから宿泊施設のスポットを取得
-        # エリア名で検索（部分一致）
-        hotel_spots = get_spots(
-            db=db,
-            area=area,
-            category="Hotel",
-            limit=10
-        )
-        
-        # エリア名で見つからない場合、エリア名の部分文字列で再検索を試みる
-        if not hotel_spots and area:
-            # エリア名から都道府県名を抽出（例：「鹿児島県」→「鹿児島」）
-            area_parts = area.replace("県", "").replace("府", "").replace("都", "").replace("道", "").strip()
-            if area_parts and area_parts != area:
-                hotel_spots = get_spots(
-                    db=db,
-                    area=area_parts,
-                    category="Hotel",
-                    limit=10
-                )
+        # 宿泊施設を、行き先の県ごとに探す（部分一致。無ければ「鹿児島県」→「鹿児島」でも探す）
+        hotel_spots = []
+        for part in split_areas(area):
+            hotel_spots += (
+                get_spots(db=db, area=part, category="Hotel", limit=10)
+                or get_spots(db=db, area=prefecture_stem(part), category="Hotel", limit=10)
+            )
         
         # それでも見つからない場合、カテゴリのみで検索（エリア指定なし）
         if not hotel_spots:
@@ -163,7 +151,12 @@ def add_hotels_to_plan_spots(
             logging.warning(f"宿泊施設が見つかりませんでした（エリア: {area}）")
             return plan_spots
         
-        # 最初の宿泊施設を使用（複数ある場合は最初の1つ）
+        # その日の最後の予定と同じ県の宿を使う。無ければ前の晩と同じ宿にする
+        def hotel_for(day_spots, previous):
+            visited = [prefecture_of(ps.get("spot", {}).get("area")) for ps in reversed(day_spots)]
+            last = next((prefecture for prefecture in visited if prefecture), None)
+            return next((h for h in hotel_spots if last and prefecture_of(h.area, h.address) == last), previous)
+
         hotel_spot = hotel_spots[0]
         
         # 日ごとにグループ化
@@ -213,6 +206,7 @@ def add_hotels_to_plan_spots(
             
             # 既存のスポットを追加
             updated_plan_spots.extend(day_spots)
+            hotel_spot = hotel_for(day_spots, hotel_spot)
             
             # その日の最後のスポットの終了時刻を計算
             last_end_time = "18:00"  # デフォルト
@@ -368,7 +362,9 @@ async def generate_ai_plan(
         db=db,
         area=request.destination,
         themes=request.themes,
-        limit=100
+        limit=100,
+        selected=request.pending_spots,
+        town=request.town
     )
     
     # pending_spotsをデータベースと照合してフィルタリング（管理者画面にないスポットを除外）
@@ -429,7 +425,7 @@ async def generate_ai_plan(
             plan_spots=plan_spots,
             request=request,
             db=db,
-            area=cached_plan_data.get("area", request.destination)
+            area=request.destination
         )
         
         # キャッシュから取得した場合でも時刻を再計算
@@ -584,7 +580,7 @@ async def generate_ai_plan(
         
         plan_data = {
             "title": cached_plan_data.get("title", f"{request.destination}の{request.days}日間旅行"),
-            "area": cached_plan_data.get("area", request.destination),
+            "area": request.destination,  # AIの返事ではなく、利用者が選んだ地域を残す
             "days": request.days,
             "people": 2,
             "budget": cached_plan_data.get("budget", 100000),
@@ -709,7 +705,7 @@ async def generate_ai_plan(
         plan_spots=plan_spots_raw,
         request=request,
         db=db,
-        area=generated_plan.get("area", request.destination)
+        area=request.destination
     )
     
     # 時刻を再計算（実際の移動時間に基づく）
@@ -893,7 +889,7 @@ async def generate_ai_plan(
     # プランデータを作成
     plan_data = {
         "title": generated_plan.get("title", f"{request.destination}の{request.days}日間旅行"),
-        "area": generated_plan.get("area", request.destination),
+        "area": request.destination,  # AIの返事ではなく、利用者が選んだ地域を残す
         "days": request.days,
         "people": 2,
         "budget": generated_plan.get("budget", 100000),

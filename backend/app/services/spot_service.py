@@ -4,8 +4,10 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from app.models.spot import Spot
-from typing import List, Optional
+from itertools import zip_longest
+from typing import Dict, List, Optional
 from fastapi import HTTPException, status
+from app.utils.areas import PREFECTURES, prefecture_of, split_areas
 from app.utils.tag_normalizer import (
     normalize_tags,
     extract_tag_values,
@@ -85,7 +87,7 @@ def get_spots(
         query = _apply_public_visibility_filter(query)
 
     if area:
-        query = query.filter(Spot.area.contains(area))
+        query = query.filter(_area_filter(area))
     if category:
         query = query.filter(Spot.category == category)
     if keyword:
@@ -182,19 +184,88 @@ def map_themes_to_structured_tags(themes: List[str]) -> List[dict]:
     return tags_to_dict_list(structured_tags)
 
 
+def _area_filter(area: str):
+    """「鹿児島県・宮崎県」のように複数の地域が入っているときは、どれかに当たるスポットを通す
+
+    area に市町村名だけが入っているスポットは、住所の県で見る。
+    """
+    conditions = []
+    for part in split_areas(area) or [area]:
+        conditions.append(Spot.area.contains(part))
+        if part in PREFECTURES:
+            conditions.append(Spot.address.startswith(part))
+    return or_(*conditions)
+
+
+def count_spots_by_prefecture(db: Session) -> Dict[str, int]:
+    """公開しているスポットの数を、都道府県ごとに数える"""
+    counts: Dict[str, int] = {}
+    for area, address in _apply_public_visibility_filter(db.query(Spot.area, Spot.address)):
+        prefecture = prefecture_of(area, address)
+        if prefecture:
+            counts[prefecture] = counts.get(prefecture, 0) + 1
+    return counts
+
+
 def get_spots_for_plan(
     db: Session,
     area: str,
     themes: List[str],
-    limit: int = 100
+    limit: int = 100,
+    selected: Optional[List[dict]] = None,
+    town: Optional[str] = None,
 ) -> List[Spot]:
-    """プラン生成用にスポットを取得（エリアとテーマでフィルタリング）"""
+    """プラン生成用にスポットを取得する
+
+    並びは、利用者が選んだスポット、行きたい町のスポット、残りの候補の順。
+    - selected: 利用者が選んだスポット。地域やテーマに合わなくても、公開中なら必ず入れる
+    - town: とくに行きたい町。絞り込まずに、先に並べる
+    - area に複数の県があるときは、件数の多い県だけで埋まらないように取り、県ごとにまとめて並べる
+    """
+    visible = _apply_public_visibility_filter(db.query(Spot))
+    chosen = _selected_spots(visible, selected or [])
+
+    in_town: List[Spot] = []
+    if town:
+        in_town = visible.filter(
+            _area_filter(area), or_(Spot.area.contains(town), Spot.address.contains(town))
+        ).limit(limit).all()
+
+    groups = [_area_spots(db, part, themes, limit) for part in split_areas(area) or [area]]
+    fair = [spot for row in zip_longest(*groups) for spot in row if spot]
+    first = {spot.id: spot for spot in chosen + in_town}
+    kept = {**first, **{spot.id: spot for spot in fair if spot.id not in first}}
+    kept = dict(list(kept.items())[:max(limit, len(chosen))])
+    by_area = {spot.id: spot for group in groups for spot in group}
+    return [spot for id, spot in kept.items() if id in first] + [
+        spot for id, spot in by_area.items() if id in kept and id not in first
+    ]
+
+
+def _selected_spots(visible, selected: List[dict]) -> List[Spot]:
+    """選んだスポットを、選んだ順に取る。IDがない古い形は名前で探す"""
+    ids = [s["id"] for s in selected if s.get("id")]
+    names = [s["name"] for s in selected if not s.get("id") and s.get("name")]
+    if not ids and not names:
+        return []
+    found = visible.filter(or_(Spot.id.in_(ids), Spot.name.in_(names))).all()
+    order = {key: index for index, key in enumerate(ids + names)}
+    return sorted(found, key=lambda spot: order.get(spot.id, order.get(spot.name, len(order))))
+
+
+def _area_spots(
+    db: Session,
+    area: str,
+    themes: List[str],
+    limit: int
+) -> List[Spot]:
+    """1つの地域のスポットを取得（エリアとテーマでフィルタリング）"""
     # テーマをタグにマッピング
     tags = map_themes_to_tags(themes)
     
     # エリアでフィルタリング
     # プランには未検証・閉業スポットを出さないため、常に公開フィルタを適用する。
-    query = _apply_public_visibility_filter(db.query(Spot)).filter(Spot.area.contains(area))
+    query = _apply_public_visibility_filter(db.query(Spot)).filter(_area_filter(area))
     
     # タグでフィルタリング（JSON配列内の検索）
     if tags:
