@@ -8,7 +8,7 @@ import { PlansPage } from './pages/PlansPage';
 import { SpotsPage } from './pages/SpotsPage';
 import { SpotDetailPage } from './pages/SpotDetailPage';
 import { MySpotsPage } from './pages/MySpotsPage';
-import { PlanDetail } from './pages/PlanPages';
+import { PlanPage } from './pages/PlanPage';
 import { CreatePlanPage } from './pages/CreatePlanPage';
 import { PlanItinerary } from './pages/PlanItinerary';
 import { LandingPage } from './pages/LandingPage';
@@ -159,8 +159,7 @@ const AppContent: React.FC = () => {
           return <PlanItinerary key={planId} planId={planId} onNavigate={navigate}
             stayVisitId={parts[3] === 'stay' ? decodeURIComponent(parts[4] ?? '') : null} />;
         }
-        // PlanDetail コンポーネント内でAPIから取得する
-        return inLayout(<PlanDetail planId={planId} onNavigate={navigate} />);
+        return inLayout(<PlanPage planId={planId} onNavigate={navigate} />);
       });
     }
 

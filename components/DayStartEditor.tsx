@@ -4,6 +4,9 @@ import {
   type ItineraryChange, type ItineraryDay, type ItineraryVisit,
 } from '../src/api/itinerary';
 import { describeIssue, readableTime, toMinutes, toTime } from '../src/data/itineraryView';
+import { Loading } from './manga/Loading';
+import { Notice } from './manga/Notice';
+import { Sheet } from './manga/Sheet';
 
 interface DayStartEditorProps {
   planId: string;
@@ -14,8 +17,6 @@ interface DayStartEditorProps {
   startTime: string;
   /** 始まりの時刻がまだ決まっていない（startTime は仮の時刻） */
   isUndecided: boolean;
-  /** 編集モードに、まだ保存していない変更がある */
-  hasUnsavedEdits: boolean;
   /** 保存した、または読み込み直しが必要。最新の旅程を取り直して画面に反映する */
   onChanged: () => Promise<void>;
 }
@@ -27,7 +28,7 @@ const LAST_MINUTE = 23 * 60 + 59;
  * 保存の前に、サーバーの計算で後ろの予定がどう変わるかを見せる。
  */
 export const DayStartEditor: React.FC<DayStartEditorProps> = ({
-  planId, day, revision, startTime, isUndecided, hasUnsavedEdits, onChanged,
+  planId, day, revision, startTime, isUndecided, onChanged,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [current, setCurrent] = useState<ItineraryDay | null>(null);
@@ -143,107 +144,74 @@ export const DayStartEditor: React.FC<DayStartEditorProps> = ({
   const shown = isReady ? preview!.day : current;
   const before = new Map<string, ItineraryVisit>((current?.visits ?? []).map(v => [v.visit_id, v]));
   const warnings = isReady ? preview!.warnings : [];
-  const button = 'min-h-[48px] px-4 rounded-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed';
+
+  const failure = error && (
+    <Notice kind="error" action={
+      <button type="button" className="mg-button" disabled={isSaving}
+        onClick={error.stale ? reload : () => { setError(null); setRetry(n => n + 1); }}>
+        {error.stale ? '最新を読み込む' : 'もう一度'}
+      </button>
+    }>{error.message}</Notice>
+  );
 
   return (
-    <section aria-label={`${day}日目の始まり`} className="bg-white border border-gray-300 rounded-xl p-4">
-      {!isOpen ? (
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-text-light">
-            <span className="text-sm">{day}日目の始まり</span>
-            <span className="block text-2xl font-bold tabular-nums">{isUndecided ? '未定' : readableTime(startTime)}</span>
-          </p>
-          <button type="button" onClick={open} disabled={hasUnsavedEdits}
-            className={`${button} shrink-0 border border-gray-400 text-text-light`}>
-            時刻を変える
+    <section aria-label={`${day}日目の始まり`} className="mg-stack mg-stack--tight">
+      <div className="mg-inline mg-inline--between">
+        <p className="mg-number mg-number--big">{isUndecided ? '始まりは未定' : `${readableTime(startTime)} に始める`}</p>
+        <button type="button" className="mg-button" aria-haspopup="dialog" onClick={open}>変える</button>
+      </div>
+
+      <Sheet isOpen={isOpen} title={`${day}日目を始める時刻`} keepOnBackdrop={isSaving}
+        onClose={() => { if (!isSaving) setIsOpen(false); }}
+        footer={<>
+          <button type="button" className="mg-button" onClick={() => setIsOpen(false)} disabled={isSaving}>やめる</button>
+          <button type="button" className="mg-button mg-button--primary" onClick={save} disabled={!isReady || isSaving || !!error?.stale}>
+            {isSaving ? '保存しています' : isReady ? `${time}に変えて保存` : '保存'}
           </button>
+        </>}>
+        <div className="mg-inline">
+          <button type="button" className="mg-button" onClick={() => shift(-30)} disabled={isSaving} aria-label="30分早くする">−30分</button>
+          <input className="mg-input mg-input--time" type="time" aria-label="始める時刻" value={time} disabled={isSaving}
+            onChange={(e: { target: HTMLInputElement }) => chooseTime(e.target.value)} />
+          <button type="button" className="mg-button" onClick={() => shift(30)} disabled={isSaving} aria-label="30分遅くする">＋30分</button>
         </div>
-      ) : (
-        <div className="space-y-4">
-          <label htmlFor="day-start-time" className="block font-bold text-text-light">
-            {day}日目を始める時刻
-          </label>
-          <div className="flex items-stretch gap-2">
-            <button type="button" onClick={() => shift(-30)} disabled={isSaving} aria-label="30分早くする"
-              className={`${button} shrink-0 !px-3 border border-gray-400 text-text-light text-sm`}>−30分</button>
-            {/* 16px 未満だと iPhone が入力のたびに画面を拡大する */}
-            <input id="day-start-time" type="time" value={time} disabled={isSaving}
-              onChange={e => chooseTime(e.target.value)}
-              className="min-w-0 flex-1 min-h-[48px] px-2 text-center text-xl font-bold tabular-nums bg-white text-text-light border border-gray-400 rounded-lg" />
-            <button type="button" onClick={() => shift(30)} disabled={isSaving} aria-label="30分遅くする"
-              className={`${button} shrink-0 !px-3 border border-gray-400 text-text-light text-sm`}>＋30分</button>
+
+        {first?.fixed_start ? (
+          <p>最初の予定「{first.name}」は開始を固定しているため、ここでは変えられません。</p>
+        ) : shown ? (
+          <div aria-busy={!isReady && !isUnchanged}>
+            <h3 className="mg-row-name">{isUnchanged ? '今の予定' : isReady ? '変更後の予定' : '変更後を計算しています'}</h3>
+            <ol className="mg-facts">
+              {shown.visits.map(visit => {
+                const old = before.get(visit.visit_id);
+                const moved = isReady && old?.start !== visit.start;
+                return (
+                  <li key={visit.visit_id} className="mg-inline mg-inline--between">
+                    <span>{visit.name}</span>
+                    <span className="mg-number">
+                      {moved && old?.start && <><del>{readableTime(old.start)}</del><span aria-hidden="true"> → </span></>}
+                      <strong>{visit.start ? readableTime(visit.start) : '時刻は未確認'}</strong>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
+        ) : !error && <Loading label="予定を読み込んでいます。" />}
 
-          {first?.fixed_start ? (
-            <p className="text-sm text-text-light">
-              最初の予定「{first.name}」は開始を固定しているため、ここでは変えられません。
-            </p>
-          ) : shown && (
-            <div aria-busy={!isReady && !isUnchanged}>
-              <p className="text-sm font-bold text-text-light mb-1">
-                {isUnchanged ? '今の予定' : isReady ? '変更後の予定' : '変更後を計算しています…'}
-              </p>
-              <ol className={`divide-y divide-gray-200 text-text-light ${!isReady && !isUnchanged ? 'opacity-50' : ''}`}>
-                {shown.visits.map(visit => {
-                  const old = before.get(visit.visit_id);
-                  const moved = isReady && old?.start !== visit.start;
-                  return (
-                    <li key={visit.visit_id} className="flex items-baseline justify-between gap-3 py-2 text-sm">
-                      <span className="min-w-0 break-words">{visit.name}</span>
-                      <span className="shrink-0 tabular-nums">
-                        {moved && old?.start && (
-                          <><del className="opacity-60">{readableTime(old.start)}</del><span aria-hidden="true"> → </span></>
-                        )}
-                        <strong>{visit.start ? readableTime(visit.start) : '時刻は未確認'}</strong>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          )}
+        {warnings.map(text => <p key={text} className="mg-warning">{text}</p>)}
+        {failure}
+      </Sheet>
 
-          {warnings.length > 0 && (
-            <ul className="space-y-1 text-sm font-bold text-red-700">
-              {warnings.map(text => <li key={text}>{text}</li>)}
-            </ul>
-          )}
-
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setIsOpen(false)} disabled={isSaving}
-              className={`${button} border border-gray-400 text-text-light`}>やめる</button>
-            <button type="button" onClick={save} disabled={!isReady || isSaving || !!error?.stale}
-              className={`${button} flex-1 bg-gray-900 text-white`}>
-              {isSaving ? '保存しています…' : isReady ? `${time}に変えて保存` : '保存'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {hasUnsavedEdits && !isOpen && (
-        <p className="mt-2 text-sm text-text-light">編集中の変更を「更新」で保存すると、始まりの時刻を変えられます。</p>
-      )}
-
-      <div role="status" className="text-sm text-text-light">
+      <div role="status">
         {saved && saved.revision === revision && !isOpen && (
-          <p className="mt-3 flex items-center justify-between gap-3">
+          <p className="mg-inline mg-inline--between">
             <span>{day}日目の始まりを{saved.time}に変えました。</span>
-            <button type="button" onClick={undo} disabled={isSaving || hasUnsavedEdits}
-              className={`${button} shrink-0 underline`}>元に戻す</button>
+            <button type="button" className="mg-link" onClick={undo} disabled={isSaving}>元に戻す</button>
           </p>
         )}
       </div>
-
-      {error && (
-        <div role="alert" className="mt-3 flex items-center justify-between gap-3 text-sm text-red-700">
-          <span className="min-w-0">{error.message}</span>
-          <button type="button" disabled={isSaving}
-            onClick={error.stale ? reload : () => { setError(null); setRetry(n => n + 1); }}
-            className={`${button} shrink-0 border border-red-700`}>
-            {error.stale ? '最新を読み込む' : 'もう一度'}
-          </button>
-        </div>
-      )}
+      {!isOpen && failure}
     </section>
   );
 };
