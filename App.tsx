@@ -4,11 +4,13 @@ import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { PlanList } from './pages/FeaturePages';
+import { PlansPage } from './pages/PlansPage';
+import { TodayPage } from './pages/TodayPage';
+import { readTripCache } from './src/data/tripCache';
 import { SpotsPage } from './pages/SpotsPage';
 import { SpotDetailPage } from './pages/SpotDetailPage';
 import { MySpotsPage } from './pages/MySpotsPage';
-import { PlanDetail } from './pages/PlanPages';
+import { PlanPage } from './pages/PlanPage';
 import { CreatePlanPage } from './pages/CreatePlanPage';
 import { PlanItinerary } from './pages/PlanItinerary';
 import { LandingPage } from './pages/LandingPage';
@@ -131,7 +133,7 @@ const AppContent: React.FC = () => {
 
     // Static Layout Routes
     if (path === '/plans') return forMember('マイしおり', '作ったしおりを見るには、ログインしてください。',
-      () => inLayout(<PlanList onNavigate={navigate} />));
+      () => inLayout(<PlansPage />));
     if (path === '/myspots') return forMember('マイスポット', 'クリップしたスポットを見るには、ログインしてください。',
       () => inLayout(<MySpotsPage />));
     if (path === '/profile') return forMember('プロフィール', 'プロフィールを見るには、ログインしてください。',
@@ -152,6 +154,10 @@ const AppContent: React.FC = () => {
     if (path.startsWith('/plan/')) {
       const parts = path.split('/');
       const planId = parts[2];
+      // 当日の画面は、つながらないときも、サーバーが起きるのを待つ間も、最後に読んだ内容を出す
+      if (parts[3] === 'today' && !isAuthenticated && (isUnreachable || (isLoading && readTripCache(planId)))) {
+        return inLayout(<TodayPage key={planId} planId={planId} />);
+      }
       return forMember('しおり', 'しおりを開くには、ログインしてください。', () => {
         // 順番の画面と過ごし方の画面は、日付と保存状態の入った自前のヘッダを持つ。
         // 行き来しても下書きが消えないよう、同じ部品のまま中身だけ替える
@@ -159,8 +165,8 @@ const AppContent: React.FC = () => {
           return <PlanItinerary key={planId} planId={planId} onNavigate={navigate}
             stayVisitId={parts[3] === 'stay' ? decodeURIComponent(parts[4] ?? '') : null} />;
         }
-        // PlanDetail コンポーネント内でAPIから取得する
-        return inLayout(<PlanDetail planId={planId} onNavigate={navigate} />);
+        if (parts[3] === 'today') return inLayout(<TodayPage key={planId} planId={planId} />);
+        return inLayout(<PlanPage planId={planId} onNavigate={navigate} />);
       });
     }
 

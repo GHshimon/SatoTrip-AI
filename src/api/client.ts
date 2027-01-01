@@ -4,6 +4,7 @@
  */
 import { AppConfig } from '../../config';
 import { loginPath } from '../data/loginPath';
+import { clearTripCache } from '../data/tripCache';
 
 export interface ApiError {
   detail: string;
@@ -49,6 +50,7 @@ class ApiClient {
    */
   clearToken(): void {
     localStorage.removeItem(AppConfig.STORAGE_KEYS.AUTH_TOKEN);
+    clearTripCache();
   }
 
   /**

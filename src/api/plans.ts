@@ -54,7 +54,7 @@ export interface PlanUpdateRequest {
   is_favorite?: boolean;
   folder_id?: string | null;
   check_in_date?: string;
-  check_out_date?: string;
+  check_out_date?: string | null;
   /** 編集を始めたときの版。その後に旅程が変わっていると 409 になる */
   base_revision?: number;
 }
@@ -131,6 +131,15 @@ export async function updatePlan(id: string, planData: PlanUpdateRequest): Promi
  */
 export async function deletePlan(id: string): Promise<void> {
   await apiClient.delete(`/api/plans/${id}`);
+}
+
+/** 返事が届かなかった削除をやり直せるように、もう無いものは消せたとみなす */
+export async function deletePlanIfThere(id: string): Promise<void> {
+  try {
+    await deletePlan(id);
+  } catch (error) {
+    if ((error as { status?: number }).status !== 404) throw error;
+  }
 }
 
 /**

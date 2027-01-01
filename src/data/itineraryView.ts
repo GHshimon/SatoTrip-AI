@@ -114,6 +114,10 @@ const isHotelStay = (visit: ItineraryVisit) => visit.category === 'Hotel' && vis
 /** 泊まる宿と、翌朝の「出発」。滞在時間を持たない */
 export const isOvernight = (visit: ItineraryVisit) => isHotelDeparture(visit) || isHotelStay(visit);
 
+/** 宿の行に出す文。宿でなければ null */
+export const overnightLabel = (visit: ItineraryVisit): string | null =>
+  (isHotelDeparture(visit) ? '宿を出発' : isHotelStay(visit) ? 'この日の宿' : null);
+
 /** この画面で動かせない理由。動かせるなら null */
 export const lockedReason = (visit: ItineraryVisit): '固定' | '宿' | null => {
   if (visit.fixed_start) return '固定';

@@ -312,3 +312,32 @@ html:has(dialog.mg-sheet[open]) { overflow: hidden; }
 /* 通知で、下の帯のボタンを隠さない。まとめて選ぶ帯は3段ある */
 body:has(.mg-main > .mg-bar) .mg-toasts { inset-block-end: calc(4.5rem + env(safe-area-inset-bottom)); }
 body:has(.mg-stack > .mg-bar) .mg-toasts { inset-block-end: calc(9.5rem + env(safe-area-inset-bottom)); }
+
+/* ---------------------------------------------------------------- しおりと当日 */
+/* 日の切り替えは、下へ読んでも上に残す */
+.mg-days-sticky { position: sticky; top: calc(56px + var(--manga-edge)); z-index: 9; padding-block: .35rem; background: var(--manga-paper); }
+.mg-input--time { width: auto; flex: 1 1 8rem; text-align: center; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+/* 予定の短冊。押すと、その場で開く */
+.mg-visit { border: 1.5px solid var(--manga-ink); border-radius: .5rem; scroll-margin-top: 9rem; }
+.mg-visit > h3 > button { display: grid; grid-template-columns: 3.25rem 4.5rem minmax(0, 1fr); align-items: center; gap: .1rem .6rem; width: 100%; padding: .5rem; font: inherit; text-align: start; cursor: pointer; }
+.mg-visit-time { font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.mg-visit-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: 0 .75rem .75rem; }
+/* 予定と予定の間の移動 */
+.mg-leg { justify-self: start; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-inline-start: 1rem; padding-inline: .75rem; border-inline-start: var(--manga-edge) dashed var(--manga-ink); font-size: .9375rem; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+/* 当日の「次の1件」の大きなコマ */
+.mg-koma { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: 1rem; border: var(--manga-edge) solid var(--manga-ink); border-radius: .75rem; }
+.mg-koma-name { font-size: 1.5rem; font-weight: 900; line-height: 1.35; }
+/* しおりの1冊 */
+.mg-book { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .5rem; padding: .5rem; border: 1.5px solid var(--manga-ink); border-radius: .5rem; }
+.mg-book-foot { display: flex; align-items: flex-start; gap: .25rem; }
+.mg-book-foot > .mg-row-body { flex: 1; }
+.mg-book .mg-raise, .mg-book-foot > .mg-icon-button { position: relative; z-index: 1; }
+.mg-star svg { fill: none; }
+.mg-star[aria-pressed="true"] svg { fill: var(--manga-yellow); }
+@container (max-width: 17rem) {
+  .mg-days-sticky { position: static; }
+  .mg-koma { padding: .5rem; }
+  .mg-visit > h3 > button { grid-template-columns: minmax(0, 1fr); }
+}
+/* 渡す前の文章をそのまま見せる */
+.mg-text { padding: .75rem; border: 1px dashed var(--manga-ink); border-radius: .5rem; font: inherit; font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
