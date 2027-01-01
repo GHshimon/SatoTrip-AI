@@ -1,34 +1,58 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Layout } from './components/Shared';
-import { Home, NotFound, UserProfile, Settings, LoginPage } from './pages/PublicPages';
-import { PlanList, PrefectureSpots, HotelList, FavoriteSpots, MySpots } from './pages/FeaturePages';
-import { PlanDetail, PlanEditor, CreatePlan } from './pages/PlanPages';
+import { LoginPage } from './pages/LoginPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { SettingsPage } from './pages/SettingsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { PlanList, PrefectureSpots, FavoriteSpots } from './pages/FeaturePages';
+import { PlanDetail, CreatePlan } from './pages/PlanPages';
 import { PlanItinerary } from './pages/PlanItinerary';
 import { LandingPage } from './pages/LandingPage';
 import { DesignPreview } from './pages/DesignPreview';
 import { AdminDashboard, AdminUsers, AdminSpots, AdminAiSettings, AdminTags } from './pages/AdminPages';
 import { TermsOfService, PrivacyPolicy, CommercialTransactionAct, Contact } from './pages/LegalPages';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
-import { plans, currentUser } from './mockData';
-import { AppConfig } from './config';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { ToastProvider } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { PageTitle } from './components/manga/PageTitle';
+import { Loading } from './components/manga/Loading';
+import { LoginInvite } from './components/manga/LoginInvite';
+import './src/design/manga.css';
+import './src/design/kit.css';
+
+/** 使わなくなった道の行き先。null ならそのまま */
+function redirectTarget(path: string): string | null {
+  if (path === '/home') return '/';
+  if (path === '/favorites') return '/myspots';
+  if (path.startsWith('/hotels/')) return '/plans';
+  const edit = path.match(/^(\/plan\/[^/]+)\/edit\/?$/);
+  return edit ? edit[1] : null;
+}
 
 // Simple Hash Router Implementation
 const AppContent: React.FC = () => {
   const [route, setRoute] = useState(window.location.hash.replace('#', '') || '/');
-  const { isAuthenticated, user, logout: handleLogout } = useAuth();
+  const { isAuthenticated, isLoading, user, logout: handleLogout } = useAuth();
   const path = route.split('?')[0];
   const previousPath = useRef(path);
   useEffect(() => {
     if (previousPath.current === path) return;
     previousPath.current = path;
-    if (path === '/' || path === '/create' || path === '/favorites' || path.startsWith('/prefecture/')) {
-      window.scrollTo(0, 0);
-      document.querySelector<HTMLElement>('[data-manga-route-title]')?.focus({ preventScroll: true });
-    }
+    // 順番と過ごし方の画面は、自分で焦点を決める
+    if (/^\/plan\/[^/]+\/(order|stay)(\/|$)/.test(path)) return;
+    window.scrollTo(0, 0);
+    const title = document.querySelector<HTMLElement>('[data-manga-route-title]') ?? document.querySelector<HTMLElement>('#main h1');
+    if (!title) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
   }, [path]);
+
+  // 置き換えるので、戻るボタンに古い道が残らない
+  const redirect = redirectTarget(path);
+  useEffect(() => {
+    if (redirect) window.location.replace(`#${redirect}`);
+  }, [redirect]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -42,21 +66,37 @@ const AppContent: React.FC = () => {
     window.location.hash = path;
   };
 
-  const handleLogin = () => {
-    navigate('/');
-  };
-
   const onLogout = async () => {
     await handleLogout();
     navigate('/');
   };
 
+  const inLayout = (page: React.ReactNode) => (
+    <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}>{page}</Layout>
+  );
+
+  /** ログインが要る画面。確かめ終わる前に追い出さない */
+  const forMember = (title: string, reason: string, page: () => React.ReactNode) => {
+    if (isLoading) {
+      return inLayout(
+        <div className="mg-main mg-main--form">
+          <PageTitle title={title} />
+          <Loading label="ログインを確かめています。" />
+        </div>
+      );
+    }
+    if (!isAuthenticated) return inLayout(<LoginInvite title={title} reason={reason} />);
+    return page();
+  };
+
   const renderPage = () => {
+    if (redirect) return null;
+
     // Admin Routes - Protect
     if (path.startsWith('/admin')) {
       if (!isAuthenticated || user?.role !== 'admin') {
          // Redirect to login if not authenticated or not admin
-         return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><LoginPage onLogin={handleLogin} /></Layout>;
+         return inLayout(<LoginPage />);
       }
       
       if (path === '/admin/users') return <AdminUsers />;
@@ -67,9 +107,9 @@ const AppContent: React.FC = () => {
     }
     
     // Auth Routes
-    if (path === '/login') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><LoginPage onLogin={handleLogin} /></Layout>;
+    if (path === '/login') return inLayout(<LoginPage />);
     // パスワード再設定（メールのリンク: /reset-password?token=...）
-    if (path.startsWith('/reset-password')) return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><ResetPasswordPage onNavigate={navigate} /></Layout>;
+    if (path.startsWith('/reset-password')) return inLayout(<ResetPasswordPage />);
 
     // 新デザインのランディング（自前ヘッダを持つため Layout 外・DESIGN_PROPOSAL §8-3）
     if (path === '/') return <LandingPage isAuthenticated={isAuthenticated} />;
@@ -77,52 +117,47 @@ const AppContent: React.FC = () => {
     if (path === '/design-preview') return <DesignPreview />;
 
     // Static Layout Routes
-    if (path === '/home') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><Home onNavigate={navigate} /></Layout>;
-    if (path === '/plans') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><PlanList onNavigate={navigate} /></Layout>;
-    if (path === '/myspots') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><MySpots onNavigate={navigate} /></Layout>;
-    if (path === '/favorites') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><FavoriteSpots onNavigate={navigate} /></Layout>;
-    if (path === '/profile') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><UserProfile /></Layout>;
-    if (path === '/settings') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><Settings /></Layout>;
+    if (path === '/plans') return forMember('マイしおり', '作ったしおりを見るには、ログインしてください。',
+      () => inLayout(<PlanList onNavigate={navigate} />));
+    // クリップの一覧。マイスポットの画面を作り直すまでは、今までのお気に入りの画面を出す
+    if (path === '/myspots') return forMember('マイスポット', 'クリップしたスポットを見るには、ログインしてください。',
+      () => inLayout(<FavoriteSpots onNavigate={navigate} />));
+    if (path === '/profile') return forMember('プロフィール', 'プロフィールを見るには、ログインしてください。',
+      () => inLayout(<ProfilePage />));
+    if (path === '/settings') return forMember('設定', '設定を変えるには、ログインしてください。',
+      () => inLayout(<SettingsPage />));
 
     // 法務・情報ページ
-    if (path === '/terms') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><TermsOfService onNavigate={navigate} /></Layout>;
-    if (path === '/privacy') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><PrivacyPolicy onNavigate={navigate} /></Layout>;
-    if (path === '/legal') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><CommercialTransactionAct onNavigate={navigate} /></Layout>;
-    if (path === '/contact') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><Contact onNavigate={navigate} /></Layout>;
+    if (path === '/terms') return inLayout(<TermsOfService />);
+    if (path === '/privacy') return inLayout(<PrivacyPolicy />);
+    if (path === '/legal') return inLayout(<CommercialTransactionAct />);
+    if (path === '/contact') return inLayout(<Contact />);
 
     // Route to Plan Creator
-    if (path === '/create') return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><CreatePlan onNavigate={navigate} /></Layout>;
+    if (path === '/create') return inLayout(<CreatePlan onNavigate={navigate} />);
     
     // Dynamic Routes (Matching logic)
     if (path.startsWith('/plan/')) {
       const parts = path.split('/');
       const planId = parts[2];
-      const isEdit = parts[3] === 'edit';
-      // PlanDetailとPlanEditorコンポーネント内でAPIから取得するように変更
-      // 順番の画面と過ごし方の画面は、日付と保存状態の入った自前のヘッダを持つ。
-      // 行き来しても下書きが消えないよう、同じ部品のまま中身だけ替える
-      if (parts[3] === 'order' || parts[3] === 'stay') {
-        return <PlanItinerary key={planId} planId={planId} onNavigate={navigate}
-          stayVisitId={parts[3] === 'stay' ? decodeURIComponent(parts[4] ?? '') : null} />;
-      }
-      if (isEdit) {
-        return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><PlanEditor planId={planId} onNavigate={navigate} /></Layout>;
-      } else {
-        return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><PlanDetail planId={planId} onNavigate={navigate} /></Layout>;
-      }
+      return forMember('しおり', 'しおりを開くには、ログインしてください。', () => {
+        // 順番の画面と過ごし方の画面は、日付と保存状態の入った自前のヘッダを持つ。
+        // 行き来しても下書きが消えないよう、同じ部品のまま中身だけ替える
+        if (parts[3] === 'order' || parts[3] === 'stay') {
+          return <PlanItinerary key={planId} planId={planId} onNavigate={navigate}
+            stayVisitId={parts[3] === 'stay' ? decodeURIComponent(parts[4] ?? '') : null} />;
+        }
+        // PlanDetail コンポーネント内でAPIから取得する
+        return inLayout(<PlanDetail planId={planId} onNavigate={navigate} />);
+      });
     }
 
     if (path.startsWith('/prefecture/')) {
       const area = decodeURIComponent(path.split('/')[2]);
-      return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><PrefectureSpots area={area} onNavigate={navigate} /></Layout>;
+      return inLayout(<PrefectureSpots area={area} onNavigate={navigate} />);
     }
 
-    if (path.startsWith('/hotels/')) {
-      // For demo, ignore area param and show list
-      return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><HotelList onNavigate={navigate} /></Layout>;
-    }
-
-    return <Layout onNavigate={navigate} currentPath={route} isAuthenticated={isAuthenticated} onLogout={onLogout}><NotFound onNavigate={navigate} /></Layout>;
+    return inLayout(<NotFoundPage />);
   };
 
   // Special layout for admin to add side-nav

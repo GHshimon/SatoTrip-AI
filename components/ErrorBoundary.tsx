@@ -42,27 +42,22 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (this.state.hasError) {
+      // ほかの部品に頼らない。部品の失敗で、この画面まで壊れないように
       return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-background-light px-4 text-center">
-          <span className="material-symbols-outlined text-6xl text-primary/40 mb-4">error</span>
-          <h1 className="text-2xl font-bold text-text-light mb-2">問題が発生しました</h1>
-          <p className="text-text-muted mb-8 max-w-md">
-            画面の表示中に予期しないエラーが発生しました。ご迷惑をおかけします。
-            ページを再読み込みするか、トップページからやり直してください。
-          </p>
-          <div className="flex gap-3">
-            <button
-              onClick={this.handleReload}
-              className="bg-primary text-white px-6 py-3 rounded-full font-bold hover:opacity-90 transition-opacity"
-            >
-              再読み込み
-            </button>
-            <button
-              onClick={this.handleGoHome}
-              className="bg-white border border-gray-200 text-text-light px-6 py-3 rounded-full font-bold hover:bg-gray-50 transition-colors"
-            >
-              トップページへ
-            </button>
+        <div className="mg-page st-manga">
+          <div className="mg-main mg-main--form">
+            <div className="mg-title">
+              <h1><span>画面を表示できませんでした</span></h1>
+            </div>
+            <div className="mg-stack">
+              <p>読み込み直すか、表紙からやり直してください。</p>
+              <button type="button" className="mg-button mg-button--primary mg-button--large" onClick={this.handleReload}>
+                読み込み直す
+              </button>
+              <button type="button" className="mg-button" onClick={this.handleGoHome}>
+                表紙へ
+              </button>
+            </div>
           </div>
         </div>
       );

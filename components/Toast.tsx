@@ -1,20 +1,30 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
+import { Icon } from './manga/Icon';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
+
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+/** 数字は今までどおり表示する時間（ミリ秒）。0 は閉じるまで残す */
+export type ToastOptions = number | { duration?: number; action?: ToastAction | ToastAction[] };
 
 export interface Toast {
   id: string;
   type: ToastType;
   message: string;
-  duration?: number;
+  duration: number;
+  actions: ToastAction[];
 }
 
 interface ToastContextType {
-  showToast: (type: ToastType, message: string, duration?: number) => void;
-  showSuccess: (message: string, duration?: number) => void;
-  showError: (message: string, duration?: number) => void;
-  showWarning: (message: string, duration?: number) => void;
-  showInfo: (message: string, duration?: number) => void;
+  showToast: (type: ToastType, message: string, options?: ToastOptions) => void;
+  showSuccess: (message: string, options?: ToastOptions) => void;
+  showError: (message: string, options?: ToastOptions) => void;
+  showWarning: (message: string, options?: ToastOptions) => void;
+  showInfo: (message: string, options?: ToastOptions) => void;
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
@@ -27,110 +37,74 @@ export const useToast = () => {
   return context;
 };
 
+const ToastItem: React.FC<{ toast: Toast; onClose: (id: string) => void }> = ({ toast, onClose }) => {
+  const [isHovered, setHovered] = useState(false);
+  const [hasFocus, setFocus] = useState(false);
+  const isHeld = isHovered || hasFocus;
+
+  // 指が乗っている間と、中に焦点がある間は消さない
+  useEffect(() => {
+    if (isHeld || toast.duration <= 0) return;
+    const timer = setTimeout(() => onClose(toast.id), toast.duration);
+    return () => clearTimeout(timer);
+  }, [isHeld, toast.id, toast.duration, onClose]);
+
+  return (
+    <div
+      className={toast.type === 'error' ? 'mg-toast mg-toast--error' : 'mg-toast'}
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocus(true)}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocus(false); }}
+    >
+      {toast.type === 'warning' && <Icon name="warning" />}
+      <p>{toast.message}</p>
+      {toast.actions.map((action) => (
+        <button key={action.label} type="button" className="mg-link" onClick={() => { onClose(toast.id); action.onClick(); }}>
+          {action.label}
+        </button>
+      ))}
+      <button type="button" className="mg-icon-button" aria-label="閉じる" onClick={() => onClose(toast.id)}>
+        <Icon name="close" />
+      </button>
+    </div>
+  );
+};
+
 export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const count = useRef(0);
 
   const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
-  const showToast = useCallback((type: ToastType, message: string, duration: number = 5000) => {
-    const id = Math.random().toString(36).substring(7);
-    const toast: Toast = { id, type, message, duration };
-    
-    setToasts((prev) => [...prev, toast]);
-    
-    if (duration > 0) {
-      setTimeout(() => {
-        removeToast(id);
-      }, duration);
-    }
-  }, [removeToast]);
+  const showToast = useCallback((type: ToastType, message: string, options?: ToastOptions) => {
+    const { duration, action } = typeof options === 'number' ? { duration: options, action: undefined } : options ?? {};
+    const actions = (action ? [action].flat() : []).slice(0, 2);
+    const toast: Toast = {
+      id: String(++count.current),
+      type,
+      message,
+      actions,
+      duration: duration ?? (type === 'error' ? 0 : actions.length ? 8000 : 5000),
+    };
+    // 同じ文は重ねない。一度に出すのは2つまで
+    setToasts((prev) => [...prev.filter((t) => t.message !== message), toast].slice(-2));
+  }, []);
 
-  const showSuccess = useCallback((message: string, duration?: number) => {
-    showToast('success', message, duration);
-  }, [showToast]);
-
-  const showError = useCallback((message: string, duration?: number) => {
-    showToast('error', message, duration);
-  }, [showToast]);
-
-  const showWarning = useCallback((message: string, duration?: number) => {
-    showToast('warning', message, duration);
-  }, [showToast]);
-
-  const showInfo = useCallback((message: string, duration?: number) => {
-    showToast('info', message, duration);
-  }, [showToast]);
-
-  const getToastStyles = (type: ToastType) => {
-    switch (type) {
-      case 'success':
-        return 'bg-green-50 border-green-200 text-green-800';
-      case 'error':
-        return 'bg-red-50 border-red-200 text-red-800';
-      case 'warning':
-        return 'bg-yellow-50 border-yellow-200 text-yellow-800';
-      case 'info':
-        return 'bg-blue-50 border-blue-200 text-blue-800';
-      default:
-        return 'bg-gray-50 border-gray-200 text-gray-800';
-    }
-  };
-
-  const getToastIcon = (type: ToastType) => {
-    switch (type) {
-      case 'success':
-        return 'check_circle';
-      case 'error':
-        return 'error';
-      case 'warning':
-        return 'warning';
-      case 'info':
-        return 'info';
-      default:
-        return 'info';
-    }
-  };
+  const showSuccess = useCallback((message: string, options?: ToastOptions) => showToast('success', message, options), [showToast]);
+  const showError = useCallback((message: string, options?: ToastOptions) => showToast('error', message, options), [showToast]);
+  const showWarning = useCallback((message: string, options?: ToastOptions) => showToast('warning', message, options), [showToast]);
+  const showInfo = useCallback((message: string, options?: ToastOptions) => showToast('info', message, options), [showToast]);
 
   return (
     <ToastContext.Provider value={{ showToast, showSuccess, showError, showWarning, showInfo }}>
       {children}
-      <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-md w-full">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`${getToastStyles(toast.type)} border rounded-lg shadow-lg p-4 flex items-start gap-3 animate-slide-in`}
-          >
-            <span className="material-symbols-outlined flex-shrink-0">{getToastIcon(toast.type)}</span>
-            <div className="flex-1">
-              <p className="text-sm font-medium">{toast.message}</p>
-            </div>
-            <button
-              onClick={() => removeToast(toast.id)}
-              className="flex-shrink-0 text-current opacity-60 hover:opacity-100"
-            >
-              <span className="material-symbols-outlined text-sm">close</span>
-            </button>
-          </div>
-        ))}
+      <div className="mg-toasts st-manga">
+        {toasts.map((toast) => <ToastItem key={toast.id} toast={toast} onClose={removeToast} />)}
       </div>
-      <style>{`
-        @keyframes slide-in {
-          from {
-            transform: translateX(100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateX(0);
-            opacity: 1;
-          }
-        }
-        .animate-slide-in {
-          animation: slide-in 0.3s ease-out;
-        }
-      `}</style>
     </ToastContext.Provider>
   );
 };
-

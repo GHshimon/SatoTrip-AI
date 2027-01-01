@@ -35,9 +35,9 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
         <details className="manga-menu">
           <summary aria-label="メニュー"><span className="manga-menu-icon" aria-hidden="true" /></summary>
           <nav aria-label="メインメニュー">
-            <a href="#/plans">プラン一覧</a>
+            <a href="#/plans">マイしおり</a>
             <a href="#/myspots">マイスポット</a>
-            <a href={isAuthenticated ? '#/create' : '#/login'}>はじめる</a>
+            <a href={isAuthenticated ? '#/create' : '#/login'}>{isAuthenticated ? 'プランを作る' : 'ログインする'}</a>
             <button type="button" aria-pressed={dark} onClick={() => setDark(!dark)}>ダーク表示</button>
           </nav>
         </details>
@@ -61,7 +61,7 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
             </a>
           </nav>
           <div className="manga-clip-guide">
-            <a href={isAuthenticated ? '#/favorites' : '#/login'}><MangaIcon name="bookmark" /><span>気になる場所を<br />クリップ</span></a>
+            <a href={'#' + SPOT_DISCOVERY_PATH}><MangaIcon name="bookmark" /><span>気になる場所を<br />クリップ</span></a>
             <span aria-hidden="true" className="manga-guide-arrow">→</span>
             <span><MangaIcon name="calendar" /><strong>自分の旅に</strong></span>
           </div>
@@ -80,7 +80,7 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
         </section>
       </main>
 
-      <footer className="manga-footer"><span>SatoTrip</span><a href="#/plans">プラン一覧を見る</a></footer>
+      <footer className="manga-footer"><span>SatoTrip</span><a href="#/plans">マイしおりを見る</a></footer>
     </div>
   );
 }

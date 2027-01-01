@@ -244,3 +244,51 @@
   .mg-facts > div { grid-template-columns: minmax(0, 1fr); }
   .mg-bar { position: static; }
 }
+
+/* ---------------------------------------------------------------- 本文 */
+.mg-page > main { flex: 1; }
+.mg-page > main:focus { outline: none; }
+
+/* ---------------------------------------------------------------- 本文へ移る、入力の間違い、写真 */
+/* 普段は画面の外。キーボードで焦点が来たときだけ出す */
+.mg-skip { position: absolute; inset: 0 auto auto .75rem; z-index: 40; transform: translateY(-200%); background: var(--manga-paper); }
+.mg-skip:focus { transform: translateY(.25rem); }
+.mg-error { font-size: .875rem; font-weight: 800; line-height: 1.5; color: var(--manga-red); }
+.mg-avatar { display: grid; place-items: center; width: 72px; height: 72px; overflow: hidden; border: var(--manga-edge) solid var(--manga-ink); border-radius: 50%; background: #fff; color: #181510; }
+.mg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.mg-avatar .mg-icon { width: 2.25rem; height: 2.25rem; }
+
+/* ---------------------------------------------------------------- シートの題、後ろを止める */
+.mg-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.mg-sheet-head h2 { min-width: 0; padding-block-start: .4rem; }
+html:has(dialog.mg-sheet[open]) { overflow: hidden; }
+
+/* ---------------------------------------------------------------- ヘッダの中身 */
+.mg-header > div { container-type: inline-size; }
+.mg-header > div { gap: .25rem; }
+.mg-header .manga-brand { min-width: 0; gap: .4rem; }
+.mg-header .manga-brand span { padding-inline-start: .4rem; }
+.mg-header .manga-brand img { width: min(2.5rem, 13cqw); flex-shrink: 1; }
+.mg-header .manga-brand strong { font-size: min(1.375rem, 6.5cqw); }
+.mg-header .manga-brand small { font-size: min(.75rem, 4cqw); }
+.mg-header-create { white-space: nowrap; padding-inline: .7rem; }
+.mg-header .manga-menu { margin-inline-start: 0; }
+.mg-header .manga-menu nav { max-height: calc(100dvh - 5rem); overflow-y: auto; }
+.mg-header .manga-menu [aria-current="page"] { box-shadow: inset 0 -4px var(--manga-yellow); }
+/* 幅340px以下（文字を大きくしたときも同じ）は、メニューの中の「プランを作る」だけにする */
+@container (max-width: 19.75rem) {
+  .mg-header-create { display: none; }
+  /* ボタンが無い分、ロゴの名前を大きくできる */
+  .mg-header .manga-brand strong { font-size: min(1.375rem, 10cqw); }
+  .mg-header .manga-brand small { font-size: min(.75rem, 5.5cqw); }
+}
+/* 本文に同じ赤いボタンがある画面では、ヘッダの方を隠す */
+.mg-page:has(.mg-main :is(a.mg-button--primary[href^="#/create"], [data-create-cta])) .mg-header-create { display: none; }
+
+/* ---------------------------------------------------------------- 通知の中の操作（黒と赤の地の上） */
+.mg-toast .mg-icon-button:hover { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+.mg-toast :focus-visible { outline-color: var(--manga-yellow); }
+
+/* ---------------------------------------------------------------- 欄の名前と、その横の操作 */
+.mg-field-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; }
+.mg-field-head label { font-size: 1rem; font-weight: 800; }
