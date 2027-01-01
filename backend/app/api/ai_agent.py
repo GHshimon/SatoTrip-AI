@@ -75,7 +75,9 @@ async def generate_ai_plan_for_agent(
         db=db,
         area=request.destination,
         themes=request.themes,
-        limit=100
+        limit=100,
+        selected=request.pending_spots,
+        town=request.town
     )
     
     # 5. pending_spotsをデータベースと照合してフィルタリング

@@ -1,7 +1,7 @@
 """
 プラン関連のPydanticスキーマ
 """
-from pydantic import BaseModel, Field, field_validator, ValidationInfo
+from pydantic import BaseModel, Field, field_validator, model_validator, ValidationInfo
 from typing import List, Optional, Dict, Any, Union
 from datetime import datetime
 
@@ -99,7 +99,8 @@ class PlanResponse(PlanBase):
 
 class PlanGenerateRequest(BaseModel):
     """プラン生成リクエスト（改善版）"""
-    destination: str
+    destination: str  # 複数の県は「鹿児島県・宮崎県」のように「・」でつなぐ
+    town: Optional[str] = Field(default=None, max_length=50)  # とくに行きたい町
     days: int
     budget: str
     themes: List[str]
@@ -118,6 +119,15 @@ class PlanGenerateRequest(BaseModel):
     # 宿泊を自分で手配するユーザー向け: False でプランへのホテル追加をスキップ
     include_hotels: Optional[bool] = True
     
+    @model_validator(mode='after')
+    def add_town_to_preferences(self):
+        """行きたい町を、AIへの希望に加える（キャッシュも町ごとに分かれる）"""
+        self.town = (self.town or "").strip() or None
+        if self.town:
+            wish = f"「{self.town}」とその周辺を中心にする"
+            self.preferences = f"{wish}。{self.preferences}" if self.preferences else wish
+        return self
+
     @field_validator('days')
     @classmethod
     def validate_days(cls, v):

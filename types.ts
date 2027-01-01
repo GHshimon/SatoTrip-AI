@@ -190,7 +190,10 @@ export interface ChatMessage {
 }
 
 export interface PlanRequest {
-  destination: string;
+  /** 行き先の都道府県（北から南の順） */
+  areas: string[];
+  /** とくに行きたい町（任意） */
+  town: string;
   days: number;
   budget: string;
   themes: string[];

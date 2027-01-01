@@ -67,6 +67,13 @@ export async function getSpots(filters: SpotsFilters = {}): Promise<Spot[]> {
 }
 
 /**
+ * 公開しているスポットの数（都道府県ごと）
+ */
+export async function getPrefectureCounts(): Promise<Record<string, number>> {
+  return apiClient.get<Record<string, number>>('/api/spots/prefectures');
+}
+
+/**
  * スポット詳細取得
  */
 export async function getSpot(id: string): Promise<Spot> {

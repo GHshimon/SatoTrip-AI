@@ -5,7 +5,10 @@ import { apiClient } from './client';
 import { Plan, PlanRequest } from '../../types';
 
 export interface PlanGenerateRequest {
+  /** 複数の県は「鹿児島県・宮崎県」のように「・」でつなぐ */
   destination: string;
+  /** とくに行きたい町。そのスポットを優先する */
+  town?: string;
   days: number;
   budget: string;
   themes: string[];
