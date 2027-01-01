@@ -4,13 +4,13 @@ import { SPOT_DISCOVERY_PATH } from '../config';
 import { getSpot } from '../src/api/spots';
 import { errorText } from '../src/data/errorText';
 import { categoryLabel } from '../src/data/labels';
+import { isPublished } from '../src/data/published';
 import { mapsUrl, safeHttpUrl, telHref } from '../src/data/spotLinks';
 import { spotHoursView } from '../src/data/spotHours';
 import { cityOf } from '../src/data/spotSearch';
 import { cachedSpot, rememberSpots } from '../src/data/spotsCache';
 import { takeOpenedFromList } from '../src/hooks/listPosition';
 import { useClips } from '../src/hooks/useClips';
-import { useAuth } from '../src/contexts/AuthContext';
 import { OpenDataCredit } from '../components/OpenDataInfo';
 import { SpotPhoto } from '../components/SpotPhoto';
 import { SpotGlyph } from '../components/design/SpotGlyph';
@@ -20,7 +20,6 @@ import { Empty } from '../components/manga/Empty';
 import { Failed } from '../components/manga/Failed';
 import { Icon } from '../components/manga/Icon';
 import { Loading } from '../components/manga/Loading';
-import { LoginSheet } from '../components/manga/LoginSheet';
 import { PageTitle } from '../components/manga/PageTitle';
 import { SpotFacts } from '../components/manga/SpotFacts';
 
@@ -29,10 +28,8 @@ export const SpotDetailPage: React.FC<{ id: string }> = ({ id }) => {
   const [failure, setFailure] = useState<{ status?: number; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [toAdd, setToAdd] = useState<Spot[]>([]);
-  const [isInvited, setInvited] = useState(false);
   const [fromList] = useState(takeOpenedFromList);
   const clips = useClips();
-  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     let cancelled = false;
@@ -53,7 +50,8 @@ export const SpotDetailPage: React.FC<{ id: string }> = ({ id }) => {
     ? <button type="button" className="mg-link" onClick={() => window.history.back()}><Icon name="back" />戻る</button>
     : <a className="mg-link" href={`#${SPOT_DISCOVERY_PATH}`}><Icon name="back" />スポットの一覧へ</a>;
 
-  if (failure?.status === 404) {
+  // サーバーの詳細は、公開を止めたスポットも返す
+  if (failure?.status === 404 || (spot && !isPublished(spot))) {
     return (
       <div className="mg-main mg-main--reading">
         <PageTitle title="スポット" />
@@ -116,10 +114,9 @@ export const SpotDetailPage: React.FC<{ id: string }> = ({ id }) => {
           <Icon name={clipped ? 'check' : 'clip'} />{clipped ? 'クリップ済み' : 'クリップする'}
         </button>
         <button type="button" className="mg-button mg-button--primary"
-          onClick={() => (isAuthenticated ? setToAdd([spot]) : setInvited(true))}>しおりに足す</button>
+          onClick={() => setToAdd([spot])}>しおりに足す</button>
       </div>
       <ClipInvite spotId={clips.invited} onClose={clips.closeInvite} />
-      <LoginSheet isOpen={isInvited} title="しおりに足すには" reason="ログインすると、しおりに予定を足せます。" onClose={() => setInvited(false)} />
       <AddToTripSheet spots={toAdd} onClose={() => setToAdd([])} />
     </div>
   );

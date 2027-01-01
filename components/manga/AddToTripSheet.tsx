@@ -8,9 +8,11 @@ import {
 import { addChanges, splitExisting } from '../../src/data/addToTrip';
 import { errorText } from '../../src/data/errorText';
 import { dayLabel, describeIssue } from '../../src/data/itineraryView';
+import { useAuth } from '../../src/contexts/AuthContext';
 import { useToast } from '../Toast';
 import { Failed } from './Failed';
 import { Loading } from './Loading';
+import { LoginSheet } from './LoginSheet';
 import { Sheet } from './Sheet';
 
 interface AddToTripSheetProps {
@@ -27,7 +29,13 @@ const period = (plan: Plan) => (plan.checkInDate
   : `日程は未定・${plan.days}日間`);
 
 export function AddToTripSheet(props: AddToTripSheetProps) {
-  return props.spots.length ? <OpenSheet {...props} /> : null;
+  const { isAuthenticated, isUnreachable } = useAuth();
+  if (!props.spots.length) return null;
+  // つながらないだけの人にはログインを求めない。しおりの読み込みを試し、だめならやり直せる
+  if (!isAuthenticated && !isUnreachable) {
+    return <LoginSheet isOpen title="しおりに足すには" reason="ログインすると、しおりに予定を足せます。" onClose={props.onClose} />;
+  }
+  return <OpenSheet {...props} />;
 }
 
 function OpenSheet({ spots, onClose, onAdded }: AddToTripSheetProps) {
@@ -71,6 +79,13 @@ function OpenSheet({ spots, onClose, onAdded }: AddToTripSheetProps) {
       .catch(error => { if (!cancelled) setMessage(toItineraryError(error).message); });
     return () => { cancelled = true; };
   }, [planId, reload]);
+
+  // しおりが多いと、日を選ぶ欄が面の外に出る。読み込めたら見える所まで送る
+  const dayRef = useRef<HTMLFieldSetElement>(null);
+  const isDayReady = !!itinerary;
+  useEffect(() => {
+    if (isDayReady && plans && plans.length > 1) dayRef.current?.scrollIntoView({ block: 'start' });
+  }, [planId, isDayReady]);
 
   const plan = plans?.find(other => other.id === planId);
   const label = dayLabel(day, plan?.checkInDate);
@@ -179,7 +194,7 @@ function OpenSheet({ spots, onClose, onAdded }: AddToTripSheetProps) {
                 : <Loading label="予定を読み込んでいます。" />)}
               {plan && itinerary && (
                 <>
-                  <fieldset className="mg-group" disabled={unknown || isBusy}>
+                  <fieldset ref={dayRef} className="mg-group" disabled={unknown || isBusy}>
                     <legend>どの日に</legend>
                     <div className="mg-days">
                       {Array.from({ length: plan.days }, (_, i) => i + 1).map(value => (

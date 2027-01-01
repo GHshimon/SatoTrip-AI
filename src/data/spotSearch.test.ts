@@ -14,6 +14,10 @@ describe('cityOf', () => {
     expect(cityOf({ area: '南九州市' })).toBe('南九州市');
     expect(cityOf({ area: '鹿児島県肝付郡肝付町' })).toBe('肝付郡肝付町');
   });
+  it('名前の途中に「市」や「郡」がある市を、途中で切らない', () => {
+    expect(cityOf({ area: '三重県四日市市諏訪町' })).toBe('四日市市');
+    expect(cityOf({ area: '愛知県蒲郡市竹島町' })).toBe('蒲郡市');
+  });
   it('都道府県名だけなら null', () => {
     expect(cityOf({ area: '鹿児島県' })).toBeNull();
   });

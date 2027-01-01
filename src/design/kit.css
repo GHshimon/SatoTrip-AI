@@ -304,3 +304,6 @@ html:has(dialog.mg-sheet[open]) { overflow: hidden; }
 .mg-pin { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 2.5px solid #181510; border-radius: 50%; background: #be2019; color: #fff; font-size: .9375rem; font-weight: 900; }
 .mg-pin--selected { width: 2rem; height: 2rem; background: var(--manga-yellow); }
 .mg-pin--group { width: 2.25rem; height: 2.25rem; }
+/* 通知で、下の帯のボタンを隠さない。まとめて選ぶ帯は3段ある */
+body:has(.mg-main > .mg-bar) .mg-toasts { inset-block-end: calc(4.5rem + env(safe-area-inset-bottom)); }
+body:has(.mg-stack > .mg-bar) .mg-toasts { inset-block-end: calc(9.5rem + env(safe-area-inset-bottom)); }

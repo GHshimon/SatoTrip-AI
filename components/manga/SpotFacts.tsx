@@ -31,8 +31,7 @@ export function SpotFacts({ spot }: { spot: Spot }) {
           <div><dt>臨時の休み</dt><dd className="mg-warning">{view.closures.map(closure => <p key={closure}>{closure}</p>)}</dd></div>
         )}
         {view?.checkedOn && <div><dt>確認日</dt><dd>{view.checkedOn}</dd></div>}
-        {/* 公開データのスポットは、目安の根拠が無いので出さない */}
-        {!isCheckedSpot(spot) && spot.durationMinutes > 0 && <div><dt>滞在の目安</dt><dd>{spot.durationMinutes}分</dd></div>}
+        {/* 滞在の目安は出さない。サーバーの値は、決まった60分かAIの見積もりで、根拠を示せない */}
         {priceBand && (
           <div>
             <dt>価格帯</dt>

@@ -6,7 +6,6 @@ import { NO_FILTERS, filterSpots, groupByCity, readFilters, writeFilters, type S
 import { takeListPosition } from '../../src/hooks/listPosition';
 import { useClips } from '../../src/hooks/useClips';
 import { useSelection } from '../../src/hooks/useSelection';
-import { useAuth } from '../../src/contexts/AuthContext';
 import { useToast } from '../Toast';
 import { OpenDataCredit } from '../OpenDataInfo';
 import { AddToTripSheet } from './AddToTripSheet';
@@ -15,7 +14,6 @@ import { ClipInvite } from './ClipInvite';
 import { Empty } from './Empty';
 import { FilterSheet } from './FilterSheet';
 import { Icon } from './Icon';
-import { LoginSheet } from './LoginSheet';
 import { SelectionBar } from './SelectionBar';
 import { SpotRow } from './SpotRow';
 import { SpotsMap } from './SpotsMap';
@@ -38,10 +36,8 @@ export function SpotBrowser({ spots, allowMap, showSearch = true }: SpotBrowserP
   const [isFilterOpen, setFilterOpen] = useState(false);
   const [pinned, setPinned] = useState<string | null>(null);
   const [toAdd, setToAdd] = useState<Spot[]>([]);
-  const [isInvited, setInvited] = useState(false);
   const clips = useClips();
   const selection = useSelection();
-  const { isAuthenticated } = useAuth();
   const { showWarning } = useToast();
 
   const shown = filterSpots(spots, filters);
@@ -158,18 +154,14 @@ export function SpotBrowser({ spots, allowMap, showSearch = true }: SpotBrowserP
       ))}
 
       <OpenDataCredit spots={shown} />
-      {shown.some(spot => spot.descriptionSource === 'ai') && (
-        <p className="mg-fine">紹介文はAIが作成しました。行く前に公式の情報も見てください。</p>
-      )}
 
       {selection.isSelecting && (
         <SelectionBar spots={selection.spots} onRemove={spot => selection.toggle(spot)} onCreate={createPlan}
-          onAddToTrip={() => (isAuthenticated ? setToAdd(selection.spots) : setInvited(true))} />
+          onAddToTrip={() => setToAdd(selection.spots)} />
       )}
 
       <FilterSheet isOpen={isFilterOpen} spots={spots} filters={filters} onApply={setFilters} onClose={() => setFilterOpen(false)} />
       <ClipInvite spotId={clips.invited} onClose={clips.closeInvite} />
-      <LoginSheet isOpen={isInvited} title="しおりに足すには" reason="ログインすると、しおりに予定を足せます。" onClose={() => setInvited(false)} />
       <AddToTripSheet spots={toAdd} onClose={() => setToAdd([])} onAdded={selection.stop} />
     </div>
   );

@@ -13,11 +13,14 @@ export interface SpotFilters {
 
 export const NO_FILTERS: SpotFilters = { words: '', cities: [], categories: [], openOnly: false };
 
+/** 名前の途中に「市」や「郡」があり、そこで切ってしまう市 */
+const TRICKY_CITIES = /^(四日市市|廿日市市|野々市市|蒲郡市|小郡市|大和郡山市)/;
+
 /** 市町村名。分からなければ null（都道府県名だけのものも） */
 export function cityOf(spot: Pick<Spot, 'area' | 'address'>): string | null {
   for (const text of [spot.area, spot.address]) {
     const rest = (text ?? '').replace(/^.*?(北海道|東京都|京都府|大阪府|[^\s\d〒、,]{2,3}県)/, '').trim();
-    const city = rest.match(/^([^\s\d、,]+?郡[^\s\d、,]+?[町村]|[^\s\d、,]+?市|[^\s\d、,]+?[町村区])/);
+    const city = rest.match(TRICKY_CITIES) ?? rest.match(/^([^\s\d、,]+?郡[^\s\d、,]+?[町村]|[^\s\d、,]+?市|[^\s\d、,]+?[町村区])/);
     if (city) return city[1];
   }
   return null;
