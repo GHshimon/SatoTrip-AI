@@ -1,8 +1,9 @@
 import type { PlanGenerateRequest } from '../api/plans';
-import type { PlanRequest, Spot } from '../../types';
+import type { Plan, PlanRequest, Spot } from '../../types';
 import { joinAreas } from './prefectures';
 
-export const TRANSPORTS = ['車', '電車', 'バス', '徒歩'] as const;
+/** 「おまかせ」は、近ければ徒歩、遠ければ車のように、区間ごとに決める */
+export const TRANSPORTS = ['おまかせ', '車', '電車', 'バス', '徒歩'] as const;
 export const BUDGETS = [
   { id: 'budget', label: '節約' },
   { id: 'standard', label: '標準' },
@@ -39,9 +40,13 @@ export const guestsOf = (request: PlanRequest) => request.numGuests || 2;
 export const transportOf = (request: PlanRequest) =>
   TRANSPORTS.find(mode => mode === request.transportation) ?? TRANSPORTS[0];
 
+/** 要約に出す移動手段 */
+export const transportLabel = (request: PlanRequest) =>
+  (transportOf(request) === 'おまかせ' ? '移動はおまかせ' : transportOf(request));
+
 /** 下の帯に出す1行。「鹿児島県・宮崎県・2泊3日・2人・車」 */
 export const summaryLine = (request: PlanRequest) =>
-  [joinAreas(request.areas) || '行き先は未選択', nightsLabel(request.days), `${guestsOf(request)}人`, transportOf(request)].join('・');
+  [joinAreas(request.areas) || '行き先は未選択', nightsLabel(request.days), `${guestsOf(request)}人`, transportLabel(request)].join('・');
 
 const spotPayload = (spot: Spot) => ({
   id: spot.id,
@@ -71,7 +76,8 @@ export const buildPlanRequest = (request: PlanRequest, spots: Spot[]): PlanGener
     // サーバーは同じ日の帰りを断るので、日帰りでは送らない
     check_out_date: checkInDate && days > 1 ? lastDayOf(checkInDate, days) : undefined,
     num_guests: guestsOf(request),
-    transportation: transportOf(request),
+    // 送らないと、サーバーが電車に決める。null なら区間の距離で決まる
+    transportation: transportOf(request) === 'おまかせ' ? null : transportOf(request),
     include_hotels: days > 1 && (request.includeHotels ?? true),
   };
 };
@@ -87,7 +93,8 @@ export interface PlanFailure {
 export const planFailure = (error: unknown, spots: Spot[]): PlanFailure => {
   const { status, detail } = (error ?? {}) as { status?: number; detail?: unknown };
   const text = typeof detail === 'string' ? detail : '';
-  if (status === 0) {
+  // 502 と 504 は、途中の中継が待ちきれなかったとき。サーバーでは作り終えていることがある
+  if (status === 0 || status === 502 || status === 504) {
     return { kind: 'noReply', message: 'できたかどうか、返事が届きませんでした。先にマイしおりを確かめてください。' };
   }
   if ((status === 403 || status === 429) && text) {
@@ -102,6 +109,10 @@ export const planFailure = (error: unknown, spots: Spot[]): PlanFailure => {
   }
   return { kind: 'other', message: 'プランを作れませんでした。条件は残っています。' };
 };
+
+/** 選んだのに、できたしおりに入らなかったスポット。サーバーの excluded_spots は、AIが挙げた知らない名前なので使わない */
+export const missingSpots = (plan: Pick<Plan, 'spots'>, picked: Spot[]): Spot[] =>
+  picked.filter(spot => !plan.spots.some(visit => visit.spotId === spot.id || visit.spot?.name === spot.name));
 
 const EXCLUDED_KEY = 'satotrip_excluded_notice';
 

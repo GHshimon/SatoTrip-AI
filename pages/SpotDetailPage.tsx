@@ -80,7 +80,7 @@ export const SpotDetailPage: React.FC<{ id: string }> = ({ id }) => {
       {back}
       <div className="mg-split">
         <div className="mg-stack">
-          <SpotPhoto src={spot.image} alt="" galleryName={spot.name} frameClassName="mg-hero mg-dots"
+          <SpotPhoto src={spot.image} alt="" galleryName={spot.name} frameClassName={spot.image ? 'mg-hero mg-dots' : 'mg-hero mg-hero--glyph mg-dots'}
             fallback={<SpotGlyph category={spot.category} />} />
           <PageTitle title={spot.name} />
           <p className="mg-note">{[categoryLabel(spot.category), cityOf(spot)].filter(Boolean).join('・')}</p>

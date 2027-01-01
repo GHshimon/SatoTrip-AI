@@ -298,6 +298,8 @@ html:has(dialog.mg-sheet[open]) { overflow: hidden; }
 .mg-picked { max-height: 30vh; overflow-y: auto; }
 .mg-picked li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .mg-hero { display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; border: var(--manga-edge) solid var(--manga-ink); border-radius: .75rem; background-color: #fff; color: #181510; }
+/* 写真の無いスポットが多いので、図だけのときは低くして、時間と場所を先に見せる */
+.mg-hero--glyph { aspect-ratio: 16 / 5; }
 .mg-hero > svg { width: 6rem; height: 6rem; }
 .mg-hero > img { width: 100%; height: 100%; object-fit: cover; }
 .mg-map { position: relative; isolation: isolate; height: min(60vh, 28rem); overflow: hidden; border: var(--manga-edge) solid var(--manga-ink); border-radius: .75rem; }
