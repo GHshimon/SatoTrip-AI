@@ -36,7 +36,7 @@
 
   /* --- 書体（明朝=声 / ゴシック=道具）--- */
   --st-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
-  --st-gothic: "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Noto Sans JP", system-ui, sans-serif;
+  --st-gothic: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
 }
 
 /* 新デザイン画面のルート要素に .st-theme-dark を付与したときだけ反転 */

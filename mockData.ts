@@ -1,4 +1,4 @@
-import { Plan, Spot, Hotel, AdminStat, User } from './types';
+import { Plan, Spot, AdminStat, User } from './types';
 
 export const currentUser = {
   id: 'u1',
@@ -189,33 +189,6 @@ export const plans: Plan[] = [
       { id: 'ps3', spotId: 's5', spot: spots[4], day: 1, startTime: '10:00', transportMode: 'walk', transportDuration: 15, note: '自然を楽しむ' },
       { id: 'ps4', spotId: 's6', spot: spots[5], day: 1, startTime: '13:00', transportMode: 'train', transportDuration: 20, note: '観光' },
     ]
-  }
-];
-
-export const hotels: Hotel[] = [
-  {
-    id: 'h1',
-    name: 'Sato Hotel Tokyo',
-    area: 'Tokyo',
-    address: '東京都千代田区',
-    pricePerNight: 15000,
-    rating: 4.5,
-    reviewCount: 1234,
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDMjgHh5XErj1TJHzRctMbR89Yvvj-9ka5W6xaF72eWfDbhAdr6wchWnP7tLm308JeN7lqQ8rlXMHKWHE5Cb9lr5bzPzQiYVoyC_FLv1jtQQ6QzZBQ7TcdSoo4qGhYSKSICIY9bCwOnPLto0rYHaTMDiysOu56HglNuUJs3C64YMFCjzY2dJNkgFOIb7Xsgx7uGDpJCDTXwLPFzwVA2PED5GpY-m_mWm8BA70RDj9LvY9iQNj3Y1z9t_4v6fEa8AGnU8CXu9Gmct1o',
-    tags: ['駅近', 'ビジネス利用に最適'],
-    features: ['Wi-Fi', '朝食付き', '駐車場']
-  },
-  {
-    id: 'h2',
-    name: 'Urban Escape Akasaka',
-    area: 'Tokyo',
-    address: '東京都港区',
-    pricePerNight: 25000,
-    rating: 4.8,
-    reviewCount: 2456,
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBxysaFCq49iaFTD9ChHv6_v960-d4guEv0VwFdmxi7cKtHtPaIka3bjZEASPaaH8RQu9ss6MgccxczvXraFXY9M_ZyF-7JBYtSNzVtDi8dJZj7cDmf8QdQmrzAsISWnHOtENoa2hX6Bd4hujwrE5DLlRdfuKrO7XlW4L24SzqZxChxPWOXVHTkxbxqDTpKnunHuxHYITOGdISbzk6u2y88TnF0nOzFFwjqiMpBbemYFCgBqGLoBVZvRzEkRd6ZVNB4AHTArraj5QU',
-    tags: ['カップルにおすすめ'],
-    features: ['Wi-Fi', 'プール', '朝食付き']
   }
 ];
 

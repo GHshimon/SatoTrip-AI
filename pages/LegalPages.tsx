@@ -1,27 +1,21 @@
 import React from 'react';
+import { PageTitle } from '../components/manga/PageTitle';
 
 // 共通レイアウト（法務・情報ページ用）
 const LegalLayout: React.FC<{
   title: string;
-  onNavigate: (path: string) => void;
   children: React.ReactNode;
-}> = ({ title, onNavigate, children }) => (
-  <div className="max-w-3xl mx-auto px-4 py-12">
-    <button
-      onClick={() => onNavigate('/')}
-      className="text-text-muted hover:text-primary text-sm flex items-center gap-1 mb-6"
-    >
-      <span className="material-symbols-outlined text-base">arrow_back</span> トップへ戻る
-    </button>
-    <h1 className="text-3xl font-bold mb-8">{title}</h1>
-    <div className="space-y-6 text-text-light leading-relaxed">{children}</div>
+}> = ({ title, children }) => (
+  <div className="mg-main mg-main--reading">
+    <PageTitle title={title} />
+    <div className="mg-stack">{children}</div>
   </div>
 );
 
 const Section: React.FC<{ heading: string; children: React.ReactNode }> = ({ heading, children }) => (
-  <section>
-    <h2 className="text-lg font-bold mb-2">{heading}</h2>
-    <div className="text-text-muted space-y-2">{children}</div>
+  <section className="mg-stack">
+    <h2 className="mg-heading">{heading}</h2>
+    <div className="mg-stack">{children}</div>
   </section>
 );
 
@@ -53,9 +47,9 @@ const OPERATOR = {
 // 利用規約・プライバシーポリシーの制定日（内容を改定したらここを更新する）
 const LEGAL_REVISION_DATE = '2026年7月11日';
 
-export const TermsOfService: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => (
-  <LegalLayout title="利用規約" onNavigate={onNavigate}>
-    <p className="text-text-muted">
+export const TermsOfService: React.FC = () => (
+  <LegalLayout title="利用規約">
+    <p>
       本利用規約（以下「本規約」）は、SatoTrip AI（以下「本サービス」）の利用条件を定めるものです。
       利用者は、本規約に同意のうえ本サービスを利用するものとします。
     </p>
@@ -84,13 +78,13 @@ export const TermsOfService: React.FC<{ onNavigate: (path: string) => void }> = 
     <Section heading="第6条（規約の変更）">
       <p>運営者は、必要と判断した場合、利用者への通知のうえ本規約を変更できるものとします。</p>
     </Section>
-    <p className="text-sm text-text-muted pt-4">最終改定日: {LEGAL_REVISION_DATE}</p>
+    <p className="mg-note">最終改定日: {LEGAL_REVISION_DATE}</p>
   </LegalLayout>
 );
 
-export const PrivacyPolicy: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => (
-  <LegalLayout title="プライバシーポリシー" onNavigate={onNavigate}>
-    <p className="text-text-muted">
+export const PrivacyPolicy: React.FC = () => (
+  <LegalLayout title="プライバシーポリシー">
+    <p>
       本サービスは、利用者の個人情報を以下の方針に基づき適切に取り扱います。
     </p>
     <Section heading="1. 取得する情報">
@@ -117,18 +111,18 @@ export const PrivacyPolicy: React.FC<{ onNavigate: (path: string) => void }> = (
     <Section heading="6. お問い合わせ窓口">
       <p>メール: {OPERATOR.email}</p>
     </Section>
-    <p className="text-sm text-text-muted pt-4">最終改定日: {LEGAL_REVISION_DATE}</p>
+    <p className="mg-note">最終改定日: {LEGAL_REVISION_DATE}</p>
   </LegalLayout>
 );
 
 // 特定商取引法に基づく表記（有料サービス提供時は法律上の必須項目。運営者が実値を記入すること）
-export const CommercialTransactionAct: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => (
-  <LegalLayout title="特定商取引法に基づく表記" onNavigate={onNavigate}>
-    <p className="text-text-muted">
+export const CommercialTransactionAct: React.FC = () => (
+  <LegalLayout title="特定商取引法に基づく表記">
+    <p>
       有料プランを提供する場合、以下の項目は特定商取引法により表示が義務付けられています。
       公開前に実際の情報を必ず記入してください。
     </p>
-    <div className="border border-gray-200 rounded-lg divide-y">
+    <dl className="mg-facts">
       {[
         ['販売事業者', OPERATOR.seller],
         ['運営統括責任者', OPERATOR.manager],
@@ -149,25 +143,25 @@ export const CommercialTransactionAct: React.FC<{ onNavigate: (path: string) => 
           'デジタルサービスの性質上、決済完了後の返金には応じられません。解約後も、お支払い済みの請求期間の末日まではサービスをご利用いただけます。',
         ],
       ].map(([label, value]) => (
-        <div key={label} className="grid grid-cols-3 gap-2 p-4 text-sm">
-          <div className="font-bold text-text-light col-span-1">{label}</div>
-          <div className="text-text-muted col-span-2">{value}</div>
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   </LegalLayout>
 );
 
-export const Contact: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => (
-  <LegalLayout title="お問い合わせ" onNavigate={onNavigate}>
-    <p className="text-text-muted">
+export const Contact: React.FC = () => (
+  <LegalLayout title="お問い合わせ">
+    <p>
       本サービスに関するご質問・ご要望は、以下の窓口までご連絡ください。
     </p>
     <Section heading="お問い合わせ窓口">
       <p>メール: {OPERATOR.email}</p>
       <p>受付時間: {OPERATOR.contactHours}</p>
     </Section>
-    <p className="text-sm text-text-muted pt-4">
+    <p className="mg-note">
       ※ お問い合わせフォームは今後提供予定です。現時点では上記メール窓口をご利用ください。
     </p>
   </LegalLayout>

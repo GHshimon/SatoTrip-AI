@@ -3,6 +3,7 @@
  * リクエスト/レスポンスのインターセプターとエラーハンドリング
  */
 import { AppConfig } from '../../config';
+import { loginPath } from '../data/loginPath';
 
 export interface ApiError {
   detail: string;
@@ -11,8 +12,16 @@ export interface ApiError {
 
 // 通常リクエストの既定タイムアウト（ms）。バックエンド無応答時に無限に待つのを防ぐ。
 const DEFAULT_TIMEOUT_MS = 30000;
+// GET は、休んでいるサーバーが起きるまで（最大1分ほど）待つ
+const GET_TIMEOUT_MS = 75000;
 // タイムアウト/ネットワーク断を表すダミーステータス
 const NETWORK_ERROR_STATUS = 0;
+
+/** ログイン画面へ移す。ログインのあとは今の画面へ戻る */
+function goToLogin(): void {
+  const current = window.location.hash.replace('#', '');
+  if (!current.startsWith('/login')) window.location.hash = loginPath(current);
+}
 
 class ApiClient {
   private baseURL: string;
@@ -74,13 +83,13 @@ class ApiClient {
         signal: controller.signal,
       });
 
-      // 401エラー（認証エラー）の処理
-      if (response.status === 401) {
+      // 401エラー（認証エラー）の処理。
+      // ログインそのものの401は入力の間違いなので、画面を移さず、下でサーバーの文を出す
+      if (response.status === 401 && endpoint !== '/auth/login') {
         this.clearToken();
-        // ログインページにリダイレクト（必要に応じて）
-        if (window.location.hash !== '#/login') {
-          window.location.hash = '#/login';
-        }
+        // 起動時に「今の人」を確かめただけのときは、表紙や一覧を見ている人を追い出さない。
+        // ログインが要る画面では、App.tsx が誘いを出す
+        if (endpoint !== '/api/users/me' || options.method !== 'GET') goToLogin();
         // status を保持して throw（errorHandler.isAuthError が判定できるように）
         throw { detail: '認証が必要です。再度ログインしてください。', status: 401 } as ApiError;
       }
@@ -132,7 +141,7 @@ class ApiClient {
   /**
    * GETリクエスト
    */
-  async get<T>(endpoint: string, timeoutMs?: number): Promise<T> {
+  async get<T>(endpoint: string, timeoutMs: number = GET_TIMEOUT_MS): Promise<T> {
     return this.request<T>(endpoint, { method: 'GET' }, timeoutMs);
   }
 
@@ -182,7 +191,7 @@ class ApiClient {
       const response = await fetch(url, { method: 'POST', headers, body: formData, signal: controller.signal });
       if (response.status === 401) {
         this.clearToken();
-        if (window.location.hash !== '#/login') window.location.hash = '#/login';
+        goToLogin();
         throw { detail: '認証が必要です。再度ログインしてください。', status: 401 } as ApiError;
       }
       if (!response.ok) {
