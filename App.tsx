@@ -4,7 +4,10 @@ import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { PlanList, PrefectureSpots, FavoriteSpots } from './pages/FeaturePages';
+import { PlanList } from './pages/FeaturePages';
+import { SpotsPage } from './pages/SpotsPage';
+import { SpotDetailPage } from './pages/SpotDetailPage';
+import { MySpotsPage } from './pages/MySpotsPage';
 import { PlanDetail, CreatePlan } from './pages/PlanPages';
 import { PlanItinerary } from './pages/PlanItinerary';
 import { LandingPage } from './pages/LandingPage';
@@ -128,9 +131,8 @@ const AppContent: React.FC = () => {
     // Static Layout Routes
     if (path === '/plans') return forMember('マイしおり', '作ったしおりを見るには、ログインしてください。',
       () => inLayout(<PlanList onNavigate={navigate} />));
-    // クリップの一覧。マイスポットの画面を作り直すまでは、今までのお気に入りの画面を出す
     if (path === '/myspots') return forMember('マイスポット', 'クリップしたスポットを見るには、ログインしてください。',
-      () => inLayout(<FavoriteSpots onNavigate={navigate} />));
+      () => inLayout(<MySpotsPage />));
     if (path === '/profile') return forMember('プロフィール', 'プロフィールを見るには、ログインしてください。',
       () => inLayout(<ProfilePage />));
     if (path === '/settings') return forMember('設定', '設定を変えるには、ログインしてください。',
@@ -163,7 +165,12 @@ const AppContent: React.FC = () => {
 
     if (path.startsWith('/prefecture/')) {
       const area = decodeURIComponent(path.split('/')[2]);
-      return inLayout(<PrefectureSpots area={area} onNavigate={navigate} />);
+      return inLayout(<SpotsPage key={area} area={area} />);
+    }
+
+    if (path.startsWith('/spot/')) {
+      const id = decodeURIComponent(path.split('/')[2] ?? '');
+      return inLayout(<SpotDetailPage key={id} id={id} />);
     }
 
     return inLayout(<NotFoundPage />);

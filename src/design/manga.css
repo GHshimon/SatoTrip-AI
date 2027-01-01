@@ -269,14 +269,8 @@
   background: var(--manga-red);
 }
 
-.manga-spot-card { border: var(--manga-edge) solid var(--manga-ink); }
-.manga-spot-select { min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
-.manga-spot-select[aria-pressed="true"] { color: var(--manga-red); font-weight: 800; }
-
 @media (prefers-reduced-motion: reduce) {
   .manga-action, .manga-action:hover { transform: none; transition: none; }
-  .manga-spot-card, .manga-spot-card img, .manga-spot-selection { animation: none; transition: none; }
-  .st-manga .manga-spot-card:hover, .st-manga .manga-spot-card:hover img { transform: none; }
 }
 
 .manga-route-title--center::before { margin-inline: auto; }

@@ -30,15 +30,15 @@ export const OpenDataCredit: React.FC<{ spots: Spot[] }> = ({ spots }) => {
   }
   if (credits.length === 0) return null;
   return (
-    <p className="text-[11px] text-text-muted">
+    <p className="mg-fine">
       出典：
       {credits.map((credit, i) => (
         <React.Fragment key={credit.title}>
           {i > 0 && '、'}
-          <a href={credit.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{credit.title}</a>
+          <a href={credit.url} target="_blank" rel="noopener noreferrer" className="underline">{credit.title}</a>
         </React.Fragment>
       ))}
-      （<a href={OPEN_DATA_LICENSE_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">CC BY 4.0</a>）を加工して作成
+      （<a href={OPEN_DATA_LICENSE_URL} target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a>）を加工して作成
     </p>
   );
 };
